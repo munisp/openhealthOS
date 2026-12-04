@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medproof — OpenHealth OS</title>
+<link rel="stylesheet" href="css/depth-theme.css">
+<link id="brandcss" rel="stylesheet" href="css/brand.cv.css">
+</head>
+<body>
+<header>
+  <h1>Medproof — MedGemma as an external inference artifact behind inferlock</h1>
+  <div class="meta" id="hdr">loading…</div>
+</header>
+<main>
+  <div class="demo-banner">Deterministic fixture: five tasks replaying pinned canned outputs, registered with inferlock as a sha256-pinned artifact. ADR-0091: MedGemma weights ship under the <b>HAI-DEF licence</b> — a custom licence with a use policy, not Apache-2.0 — so weights are <b>never vendored, never redistributed</b>: the operator downloads and accepts the use policy. Every inference runs behind inferlock with a pinned artifact and contract; drift is <b>named by layer</b>; sampling is a stated <b>amber</b> verdict, never green. Every output is <b>DRAFT-only</b> — writegate and a named human reviewer gate every commit (ADR-0062). Tier policy is data: the <b>4B offline facility tier</b> serves offline/low-resource sites, the <b>27B hub tier</b> carries EHR summarisation (EHR data appears only in the 27B multimodal mixture), and agentic encounters are <b>refused on 4B</b> — the refusal names the AgentClinic evidence. Weights absent is a <b>stated amber</b>: production refuses loudly, never silently falls back to canned replay.</div>
+
+  <div class="card">
+    <h2>The live census — licence posture and tiers as data</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-num" id="k-licence"></div><div class="kpi-label">licence</div></div>
+      <div class="kpi"><div class="kpi-num" id="k-tiers"></div><div class="kpi-label">tiers</div></div>
+      <div class="kpi"><div class="kpi-num" id="k-entries"></div><div class="kpi-label">task entries</div></div>
+      <div class="kpi"><div class="kpi-num" id="k-seed"></div><div class="kpi-label">contract seed</div></div>
+    </div>
+    <div id="census" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Seven drills — replay deterministic, refusals stated, sampling amber</h2>
+    <div id="drills"></div>
+  </div>
+
+  <div class="card">
+    <h2>The mechanism — external artifact, pinned contract</h2>
+    <div id="mechanism"></div>
+  </div>
+
+  <div class="card">
+    <h2>The doctrine</h2>
+    <div id="doctrine"></div>
+  </div>
+
+  <div class="card">
+    <h2>Integrity</h2>
+    <div class="row"><b>Payload sha256</b><span class="mono" id="sha"></span></div>
+    <div class="row"><b>Stamp contract</b><span class="mono" id="contract"></span></div>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const badge = (sev) => sev === "green" ? "ok" :
+  sev === "amber" ? "warn" : "bad";
+
+fetch("./medproof.json", { cache: "no-store" }).then((r) => r.json()).then((p) => {
+  $("hdr").textContent = p.demo + " · generated " + p.generated_at +
+    " · sha256 " + p.sha256.slice(0, 12) + "…";
+
+  const a = p.adapter;
+  $("k-licence").textContent = a.licence.name;
+  $("k-tiers").textContent = a.tier_count;
+  $("k-entries").textContent = a.entry_count;
+  $("k-seed").textContent = a.seed;
+  $("census").innerHTML =
+    '<div class="row"><span class="badge ' + (a.weights_present ? "ok" : "warn") + '">' +
+    (a.weights_present ? "weights present" : "weights absent") + '</span><span>adapter_live ' +
+    esc(a.adapter_live) + " · adapter_canned " + esc(a.adapter_canned) +
+    " · vendored " + esc(a.licence.vendored) + " · redistribute " +
+    esc(a.licence.redistribute) + " · acceptance " + esc(a.licence.acceptance) + "</span></div>" +
+    '<div class="row"><b>tiers</b><span class="mono">' +
+    esc(a.tiers.join(", ")) + "</span></div>" +
+    '<div class="row"><b>draft-only tasks</b><span class="mono">' +
+    esc(a.registry_entries.join(", ")) +
+    " — all draft_only, min_tier ranked data, refusals name the evidence</span></div>" +
+    '<div class="row"><b>canned artifact</b><span class="mono">' +
+    esc(a.canned_artifact.model_id) + " · fmt " + esc(a.canned_artifact.fmt) +
+    " · sha256 " + esc(a.canned_artifact.sha256.slice(0, 16)) + "…</span></div>";
+
+  $("drills").innerHTML = p.drills.map((d) =>
+    '<div class="row"><span class="badge ' + badge(d.severity) + '">' +
+    esc(d.severity) + "</span><span><b>" + esc(d.name) + "</b> — " +
+    esc((d.evidence || []).join(" · ")) + "</span></div>").join("");
+
+  const m = p.mechanism;
+  $("mechanism").innerHTML =
+    '<div class="row"><b>mechanism</b><span class="mono">' + esc(m.name) + "</span></div>" +
+    '<div class="row"><b>port</b><span class="mono">' + esc(m.port) + "</span></div>" +
+    '<div class="row"><b>rail</b><span>' + esc(m.rail) + "</span></div>" +
+    '<div class="row"><b>weights</b><span>' + esc(m.weights) + "</span></div>" +
+    '<div class="row"><b>registry scope</b><span>' + esc(p.registry_scope.entries) +
+    " entries · " + esc(p.registry_scope.tiers) + " tiers · draft_only " +
+    esc(p.registry_scope.draft_only) + "</span></div>";
+
+  $("doctrine").innerHTML = p.doctrine.map((line) =>
+    '<div class="row"><span class="badge ok">doctrine</span><span>' +
+    esc(line) + "</span></div>").join("");
+
+  $("sha").textContent = p.sha256;
+  $("contract").textContent = p.self_integrity.contract;
+}).catch((e) => { $("hdr").textContent = "failed to load medproof.json: " + e; });
+</script>
+</body>
+</html>
