@@ -1,0 +1,529 @@
+"""CSVPath clean-room validation port (ADR-0092).
+
+CSV validation for bulk ingest — facility imports, claims batches, CHW
+rosters — as a clean-room, stdlib-only re-implementation. The LGPL CSVPath
+library is refused with a stated reason (ADR-0092): it is never embedded,
+never wrapped, never linked. There is exactly one adapter, stdlib-cleanroom,
+and it is not a degraded fallback of anything.
+
+Doctrines honoured:
+- ADR-0005: stdlib-only packages. The csv module is the whole engine;
+  no wheel, no fallback adapter, no amendment needed.
+- Fail-closed: unknown ruleset, unknown rule kind, undeclared encoding,
+  header-contract mismatch — every one refuses and names its reason.
+- Absence is not a value: an empty cell is a not_empty violation named
+  by row and column, never silently coerced to zero or "N/A".
+- No silent coercion: "1,450" is not an integer (thousands-separator
+  coercion refused), "14/03/2026" is not a date (format-guessing refused),
+  "45.0" is not an integer (truncation refused), " Name" is not the name
+  column (header normalisation refused).
+- The checksum is the contract: every ruleset is sha256-pinned and
+  registered with inferlock as a "ruleset"-format artifact; any edit
+  moves the pin and fails loudly.
+- ADR-0071 / inferlock: the artifact registry is the only pinning rail.
+- Adoption is census data, not a claim: the estate's existing CSV ingest
+  sites are named with their adoption status — a stated remainder, never
+  a hidden one.
+"""
+
+import csv
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+from datetime import datetime
+
+__version__ = "1.0.0"
+
+# ---------------------------------------------------------------------------
+# Adapter declaration. Unlike storageport/sketchport there is no wheel;
+# unlike medgemma there is no external runtime. The LGPL CSVPath library is
+# refused (ADR-0092) and this stdlib re-implementation is the ONLY adapter.
+# ---------------------------------------------------------------------------
+
+ADAPTER = "stdlib-cleanroom"
+REFUSED_LIBRARY = "csvpath (LGPL) — refused: never embedded, never wrapped"
+
+# ---------------------------------------------------------------------------
+# Rule vocabulary as data. A ruleset may use only these kinds; anything
+# else refuses fail-closed with the kind named. Closed, like every other
+# registry vocabulary on this estate.
+# ---------------------------------------------------------------------------
+
+KINDS = (
+    "present",    # the column exists in the header contract
+    "not_empty",  # the cell is not empty — absence is not a value
+    "integer",    # ^-?\d+$ — no thousands separators, no decimals
+    "decimal",    # ^-?\d+(\.\d+)?$ — no thousands separators
+    "date",       # ISO YYYY-MM-DD — no format guessing
+    "datetime",   # ISO 8601 via datetime.fromisoformat
+    "enum",       # value in params["values"] — allowed set is data
+    "regex",      # full match against params["pattern"]
+    "range",      # params["min"] <= numeric(value) <= params["max"]
+    "unique",     # no duplicate values across the file
+)
+
+RE_INTEGER = re.compile(r"^-?\d+$")
+RE_DECIMAL = re.compile(r"^-?\d+(\.\d+)?$")
+RE_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+RE_SLASH_DATE = re.compile(r"^\d{1,2}/\d{1,2}/\d{4}$")
+
+_PREVIEW = 40  # violations show a truncated preview, never the whole cell
+
+
+class CsvError(Exception):
+    """Generic port failure."""
+
+
+class CsvRefusal(CsvError):
+    """Stated refusal — always names its reason."""
+
+
+def _canon(obj):
+    return hashlib.sha256(
+        json.dumps(obj, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+
+def _preview(value):
+    text = str(value)
+    return text if len(text) <= _PREVIEW else text[:_PREVIEW] + "…"
+
+
+# ---------------------------------------------------------------------------
+# States as registry data. Enum values belong to a deployment, never to a
+# code branch — Nigeria's 36 states + FCT are a registry entry, swappable
+# by a deployment without touching code.
+# ---------------------------------------------------------------------------
+
+NG_STATES = (
+    "Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa",
+    "Benue", "Borno", "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti",
+    "Enugu", "Federal Capital Territory", "Gombe", "Imo", "Jigawa",
+    "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Kwara", "Lagos",
+    "Nasarawa", "Niger", "Ogun", "Ondo", "Osun", "Oyo", "Plateau",
+    "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara",
+)
+
+SCHEMES = ("NHIA", "HMO")
+
+# ---------------------------------------------------------------------------
+# Rulesets as data. Each is versioned; the digest is computed from the data,
+# so any edit moves the pin. allow_extra and delimiter are declared — never
+# sniffed, never silently relaxed.
+# ---------------------------------------------------------------------------
+
+RULESETS = {
+    "facility-import": {
+        "version": "1.0.0",
+        "description": "Facility registry bulk import",
+        "delimiter": ",",
+        "encoding": "utf-8",
+        "allow_extra": False,
+        "columns": [
+            {"name": "facility_id", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"},
+                {"kind": "unique"}]},
+            {"name": "name", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"}]},
+            {"name": "lga", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"}]},
+            {"name": "state", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"},
+                {"kind": "enum", "values": list(NG_STATES)}]},
+            {"name": "latitude", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"},
+                {"kind": "decimal"},
+                {"kind": "range", "min": -90.0, "max": 90.0}]},
+            {"name": "longitude", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"},
+                {"kind": "decimal"},
+                {"kind": "range", "min": -180.0, "max": 180.0}]},
+            {"name": "beds", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"},
+                {"kind": "integer"},
+                {"kind": "range", "min": 0, "max": 100000}]},
+        ],
+    },
+    "claims-batch": {
+        "version": "1.0.0",
+        "description": "Claims batch ingest",
+        "delimiter": ",",
+        "encoding": "utf-8",
+        "allow_extra": False,
+        "columns": [
+            {"name": "claim_id", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"},
+                {"kind": "unique"}]},
+            {"name": "member_id", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"}]},
+            {"name": "scheme", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"},
+                {"kind": "enum", "values": list(SCHEMES)}]},
+            {"name": "service_date", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"},
+                {"kind": "date"}]},
+            {"name": "tariff_kobo", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"},
+                {"kind": "integer"},
+                {"kind": "range", "min": 0, "max": 10 ** 12}]},
+            {"name": "facility_id", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"}]},
+        ],
+    },
+    "chw-roster": {
+        "version": "1.0.0",
+        "description": "Community health worker roster import",
+        "delimiter": ",",
+        "encoding": "utf-8",
+        "allow_extra": True,  # rosters often carry HR extras — stated
+        "columns": [
+            {"name": "chw_id", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"},
+                {"kind": "unique"}]},
+            {"name": "full_name", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"}]},
+            {"name": "phone", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"},
+                {"kind": "regex", "pattern": r"^\d{7,15}$"}]},
+            {"name": "lga", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"}]},
+            {"name": "state", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"},
+                {"kind": "enum", "values": list(NG_STATES)}]},
+            {"name": "training_date", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"},
+                {"kind": "date"}]},
+        ],
+    },
+}
+
+# Digests computed from data — an edit moves the pin and fails loudly.
+RULESET_DIGESTS = {
+    name: _canon(dict(ruleset, name=name)) for name, ruleset in RULESETS.items()
+}
+
+ARTIFACTS = {
+    name: {
+        "model_id": "csvpath-ruleset-%s" % name,
+        "version": ruleset["version"],
+        "fmt": "ruleset",
+        "sha256": RULESET_DIGESTS[name],
+        "size_bytes": len(json.dumps(
+            dict(ruleset, name=name), sort_keys=True, separators=(",", ":")
+        )),
+        "licence_class": "compose-only",
+        "evidence_ref": "clean-room ruleset registry — ADR-0092",
+    }
+    for name, ruleset in RULESETS.items()
+}
+
+# ---------------------------------------------------------------------------
+# Adoption census as data. The estate's existing CSV ingest sites are named
+# with their adoption status. Today: zero adopted — a stated remainder,
+# never a hidden one (a seam unadopted by its own estate is decoration;
+# the roadmap is stated here).
+# ---------------------------------------------------------------------------
+
+ADOPTION = {
+    "sites": [
+        {"path": "packages/graphspike/lakefeed_bridge.py", "adopted": False},
+        {"path": "packages/graphspike/synthdata.py", "adopted": False},
+        {"path": "packages/graphspike/test_bridge_fallback.py",
+         "adopted": False},
+        {"path": "packages/travelpass/vhpsp.py", "adopted": False},
+    ],
+    "adopted_count": 0,
+    "remainder": (
+        "stated — adoption roadmap for the 4 existing CSV ingest sites; "
+        "recorded as census data, never claimed as done"
+    ),
+}
+
+
+def get_ruleset(name):
+    if name not in RULESETS:
+        raise CsvRefusal(
+            "unknown ruleset %r — refused: registry is closed data, not a "
+            "code path" % name
+        )
+    return RULESETS[name]
+
+
+def _check_kinds(ruleset, name):
+    for column in ruleset["columns"]:
+        for rule in column["kinds"]:
+            if rule["kind"] not in KINDS:
+                raise CsvRefusal(
+                    "unknown rule kind %r in ruleset %r — refused "
+                    "fail-closed: KINDS is a closed vocabulary"
+                    % (rule["kind"], name)
+                )
+
+
+def _decode(data, declared):
+    """Decode with the declared encoding. BOM handled and stated; any other
+    encoding is a stated refusal — the operator converts upstream. Never a
+    guess."""
+    if isinstance(data, str):
+        return data, False
+    if data.startswith(b"\xff\xfe") or data.startswith(b"\xfe\xff"):
+        raise CsvRefusal(
+            "utf-16 BOM detected — refused: declared encoding is %s and "
+            "encoding is never guessed; the operator converts upstream"
+            % declared
+        )
+    bom = data.startswith(b"\xef\xbb\xbf")
+    try:
+        text = data.decode("utf-8-sig" if bom else declared)
+    except UnicodeDecodeError as exc:
+        raise CsvRefusal(
+            "decode failure at byte %d — refused: declared encoding is %s "
+            "and encoding is never guessed; the operator converts upstream"
+            % (exc.start, declared)
+        )
+    return text, bom
+
+
+def _violation(row, column, rule, value, reason):
+    return {
+        "row": row,
+        "column": column,
+        "rule": rule,
+        "value_preview": _preview(value),
+        "reason": reason,
+    }
+
+
+def _apply_rule(rule, value, row, col_name, seen):
+    kind = rule["kind"]
+    if kind == "not_empty":
+        if value == "":
+            return _violation(row, col_name, kind, value,
+                              "absence is not a value — empty cell")
+        return None
+    if value == "":
+        return None  # absence already ruled by not_empty; never double-flag
+    if kind == "integer":
+        if not RE_INTEGER.match(value):
+            if re.match(r"^-?\d{1,3}(,\d{3})+$", value):
+                return _violation(row, col_name, kind, value,
+                                  "thousands-separator coercion refused")
+            if RE_DECIMAL.match(value):
+                return _violation(row, col_name, kind, value,
+                                  "silent truncation refused — not an "
+                                  "integer")
+            return _violation(row, col_name, kind, value,
+                              "not an integer")
+        return None
+    if kind == "decimal":
+        if not RE_DECIMAL.match(value):
+            if re.match(r"^-?\d{1,3}(,\d{3})+(\.\d+)?$", value):
+                return _violation(row, col_name, kind, value,
+                                  "thousands-separator coercion refused")
+            return _violation(row, col_name, kind, value,
+                              "not a decimal")
+        return None
+    if kind == "date":
+        if not RE_DATE.match(value):
+            if RE_SLASH_DATE.match(value):
+                return _violation(row, col_name, kind, value,
+                                  "date-format guessing refused — ISO "
+                                  "YYYY-MM-DD required")
+            return _violation(row, col_name, kind, value,
+                              "not ISO YYYY-MM-DD")
+        try:
+            datetime.strptime(value, "%Y-%m-%d")
+        except ValueError:
+            return _violation(row, col_name, kind, value,
+                              "calendar-invalid date")
+        return None
+    if kind == "datetime":
+        try:
+            datetime.fromisoformat(value)
+        except ValueError:
+            return _violation(row, col_name, kind, value,
+                              "not ISO 8601 datetime")
+        return None
+    if kind == "enum":
+        if value not in rule["values"]:
+            return _violation(row, col_name, kind, value,
+                              "not in enum (%d allowed values are registry "
+                              "data)" % len(rule["values"]))
+        return None
+    if kind == "regex":
+        if not re.match(rule["pattern"], value):
+            return _violation(row, col_name, kind, value,
+                              "does not match pattern %r" % rule["pattern"])
+        return None
+    if kind == "range":
+        if not RE_DECIMAL.match(value):
+            return _violation(row, col_name, kind, value,
+                              "range rule over non-numeric value")
+        number = float(value)
+        if not (rule["min"] <= number <= rule["max"]):
+            return _violation(row, col_name, kind, value,
+                              "outside range [%s, %s]"
+                              % (rule["min"], rule["max"]))
+        return None
+    if kind == "unique":
+        if value in seen:
+            return _violation(row, col_name, kind, value,
+                              "duplicate — first seen at row %d"
+                              % seen[value])
+        seen[value] = row
+        return None
+    # present is header-stage; unreachable here because _check_kinds is
+    # fail-closed, but a rule that reaches here unhandled is a defect.
+    raise CsvRefusal("rule kind %r reached the cell stage unhandled — "
+                     "refused fail-closed" % kind)
+
+
+def validate(data, ruleset_name):
+    """Validate CSV text or bytes against a registered ruleset.
+
+    Returns a deterministic report dict — a pure function of the input and
+    the ruleset, no clock, no randomness. Verdict pass/fail; violations name
+    row, column, rule, and reason; previews truncated, never whole cells.
+    """
+    ruleset = get_ruleset(ruleset_name)
+    _check_kinds(ruleset, ruleset_name)
+    text, bom = _decode(data, ruleset["encoding"])
+    reader = csv.reader(io.StringIO(text), delimiter=ruleset["delimiter"])
+    rows = list(reader)
+    header = rows[0] if rows else []
+    blank_rows = sum(1 for r in rows[1:] if not r or all(c == "" for c in r))
+    data_rows = [r for r in rows[1:] if r and any(c != "" for c in r)]
+
+    violations = []
+    columns = ruleset["columns"]
+    required = [c["name"] for c in columns
+                if any(rule["kind"] == "present" for rule in c["kinds"])]
+    missing = [c for c in required if c not in header]
+    extras = [h for h in header if h not in [c["name"] for c in columns]]
+    extra_allowed = ruleset["allow_extra"]
+    duplicates = sorted({h for h in header if header.count(h) > 1})
+
+    for name in missing:
+        violations.append(_violation(
+            0, name, "present", "",
+            "required column absent from header — header contract"))
+    if extras and not extra_allowed:
+        for name in extras:
+            violations.append(_violation(
+                0, name, "header-contract", "",
+                "extra column refused — allow_extra is false (no silent "
+                "header normalisation)"))
+    for name in duplicates:
+        violations.append(_violation(
+            0, name, "header-contract", "",
+            "duplicate header name refused"))
+
+    checks = {c["name"]: len([r for r in c["kinds"]
+                              if r["kind"] != "present"]) for c in columns}
+    seen = {c["name"]: {} for c in columns}
+
+    if not missing:
+        col_index = {h: i for i, h in enumerate(header)}
+        for offset, row in enumerate(data_rows, start=2):
+            if len(row) != len(header):
+                violations.append(_violation(
+                    offset, "(row)", "width", ",".join(row),
+                    "row width %d != header width %d — a shifted row is "
+                    "a different row; cell checks skipped, repair width "
+                    "first" % (len(row), len(header))))
+                continue
+            for column in columns:
+                name = column["name"]
+                idx = col_index[name]
+                value = row[idx] if idx < len(row) else ""
+                for rule in column["kinds"]:
+                    if rule["kind"] == "present":
+                        continue
+                    found = _apply_rule(rule, value, offset, name,
+                                        seen[name])
+                    if found is not None:
+                        violations.append(found)
+
+    verdict = "pass" if not violations else "fail"
+    return {
+        "verdict": verdict,
+        "ruleset": {
+            "name": ruleset_name,
+            "version": ruleset["version"],
+            "sha256": RULESET_DIGESTS[ruleset_name],
+        },
+        "rows": len(data_rows),
+        "blank_rows": blank_rows,
+        "encoding": {
+            "declared": ruleset["encoding"],
+            "bom": bom,
+            "stated": "utf-8 BOM accepted and stated"
+                      if bom else "declared encoding, no BOM",
+        },
+        "delimiter": ruleset["delimiter"],
+        "header": {
+            "required_ok": not missing,
+            "missing": missing,
+            "extra": extras,
+            "extra_allowed": extra_allowed,
+            "duplicates": duplicates,
+        },
+        "checks": checks,
+        "violations": violations,
+        "violation_count": len(violations),
+    }
+
+
+def validate_digest(report):
+    """Canonical digest of a report — determinism is provable."""
+    return _canon(report)
+
+
+def register_artifacts(registry):
+    """Register every ruleset with inferlock as a sha256-pinned artifact in
+    the closed 'ruleset' format class. The checksum is the contract."""
+    return [
+        registry.register(
+            artifact["model_id"],
+            version=artifact["version"],
+            fmt=artifact["fmt"],
+            sha256=artifact["sha256"],
+            size_bytes=artifact["size_bytes"],
+            licence_class=artifact["licence_class"],
+            evidence_ref=artifact["evidence_ref"],
+        )
+        for artifact in ARTIFACTS.values()
+    ]
+
+
+def census():
+    """Everything the demo pins is computed here."""
+    return {
+        "adapter": ADAPTER,
+        "version": __version__,
+        "refused_library": REFUSED_LIBRARY,
+        "kinds": list(KINDS),
+        "kind_count": len(KINDS),
+        "rulesets": sorted(RULESETS.keys()),
+        "ruleset_count": len(RULESETS),
+        "digests": {name: digest[:16]
+                    for name, digest in RULESET_DIGESTS.items()},
+        "states_count": len(NG_STATES),
+        "adoption": {
+            "sites": [dict(site) for site in ADOPTION["sites"]],
+            "adopted_count": ADOPTION["adopted_count"],
+            "remainder": ADOPTION["remainder"],
+        },
+    }
+
+
+__all__ = [
+    "ADAPTER", "REFUSED_LIBRARY", "KINDS", "NG_STATES", "SCHEMES",
+    "RULESETS", "RULESET_DIGESTS", "ARTIFACTS", "ADOPTION",
+    "CsvError", "CsvRefusal",
+    "get_ruleset", "validate", "validate_digest", "register_artifacts",
+    "census",
+]

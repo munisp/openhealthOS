@@ -4,7 +4,7 @@
 - Date: 2026-12-05
 - Wave: 27 (README row 232)
 - Refuses: vendoring or redistributing HAI-DEF-licensed model weights; silent fallback from live inference to canned replay in production runs; agentic encounters on the 4B tier; any commit of a MedGemma output without writegate and a named human reviewer
-- References: ADR-0005 (stdlib-only packages), ADR-0062 (writegate), ADR-0082 (inferlock), aigov licence classes
+- References: ADR-0005 (stdlib-only packages), ADR-0062 (writegate), ADR-0071 (inferlock), aigov licence classes
 
 ## Context
 

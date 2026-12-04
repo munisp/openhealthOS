@@ -10,7 +10,7 @@ Doctrines honoured:
   redistributed by this repository; the operator downloads them and
   accepts the use policy. The adapter code here is stdlib-only Python
   (ADR-0005) and carries no HAI-DEF material.
-- ADR-0082 / inferlock: every inference runs through inferlock.run with
+- ADR-0071 / inferlock: every inference runs through inferlock.run with
   a sha256-pinned artifact and a pinned contract; drift is named by
   layer; sampling is a stated amber verdict, never silently green.
 - ADR-0062 / writegate: every output is DRAFT-only. Drafts never commit;
