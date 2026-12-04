@@ -51,6 +51,13 @@ Doctrines honoured:
   through the pinned acroform-fields-v1 ruleset from birth: ADOPTION
   gains its 7th site, adopted from birth. Prose is never data — only
   declared form fields become rows.
+
+1.5.0 (wave 33, ADR-0097) — the presentation wave:
+- The PPTX bridge (packages/pptxport) validates declared a:tbl table
+  rows through the pinned slide-indicators-v1 ruleset from birth:
+  ADOPTION gains its 8th site, adopted from birth. Prose is never
+  data — only declared tables become rows, and merges are never
+  flattened.
 """
 
 import csv
@@ -62,7 +69,7 @@ import re
 import sys
 from datetime import datetime
 
-__version__ = "1.4.0"
+__version__ = "1.5.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. Unlike storageport/sketchport there is no wheel;
@@ -295,6 +302,24 @@ RULESETS = {
                 {"kind": "present"}, {"kind": "not_empty"}]},
         ],
     },
+    "slide-indicators-v1": {
+        "version": "1.0.0",
+        "description": "PPTX slide indicator pairs — ministry reporting "
+                       "decks (row order follows the declared a:tr "
+                       "order, never sorted)",
+        "delimiter": ",",
+        "encoding": "utf-8",
+        "allow_extra": False,
+        "columns": [
+            {"name": "indicator_name", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"},
+                {"kind": "unique"},
+                {"kind": "regex",
+                 "pattern": r"^[A-Za-z][A-Za-z0-9_.\-() ]*$"}]},
+            {"name": "indicator_value", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"}]},
+        ],
+    },
 }
 
 # Digests computed from data — an edit moves the pin and fails loudly.
@@ -360,12 +385,19 @@ ADOPTION = {
          "via": "AcroForm /Fields rows validate through csvpath "
                 "rulesets from birth — the bridge never parses without "
                 "the pinned contract, and prose is never data"},
+        {"path": "packages/pptxport/pptxport.py",
+         "adopted": True,
+         "via": "declared a:tbl table rows validate through csvpath "
+                "rulesets from birth — the bridge never parses without "
+                "the pinned contract, prose is never data, and merges "
+                "are never flattened"},
     ],
-    "adopted_count": 7,
+    "adopted_count": 8,
     "remainder": (
-        "stated — zero remain; all 7 sites adopted (4 closed in wave 29, "
-        "3 adopted from birth in waves 30, 31 and 32, ADR-0094/ADR-0095/"
-        "ADR-0096); new CSV ingest sites enter this census by name"
+        "stated — zero remain; all 8 sites adopted (4 closed in wave "
+        "29, 4 adopted from birth in waves 30, 31, 32 and 33, "
+        "ADR-0094/ADR-0095/ADR-0096/ADR-0097); new CSV ingest sites "
+        "enter this census by name"
     ),
 }
 

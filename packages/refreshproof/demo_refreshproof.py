@@ -37,16 +37,16 @@ CLOCK = "2026-11-11T19:45:00Z"
 OUT = os.path.join(_HERE, "..", "..", "apps", "pwa",
                    "refreshproof.json")
 
-# The wave-32 state of the real tree, as data.
+# The wave-33 state of the real tree, as data.
 CENSUS = {
-    "scope": ("all 42 proofindex-registered payloads via 35 recipes "
-              "(30 file-kind, 5 hash-kind covering 12 payloads)"),
+    "scope": ("all 43 proofindex-registered payloads via 36 recipes "
+              "(31 file-kind, 5 hash-kind covering 12 payloads)"),
     "method": ("gate and rail read ONE recipe book (recipes.py); "
                "hash-family probe snippets are byte-identical to the "
                "determinism gate's — pinned by cross-check test"),
-    "payloads": 42,
-    "recipes": 35,
-    "file_kind": 30,
+    "payloads": 43,
+    "recipes": 36,
+    "file_kind": 31,
     "hash_kind": 5,
     "hash_kind_payloads": 12,
     "recipe_less_payloads": ("none — the coverage pin fails the suite "

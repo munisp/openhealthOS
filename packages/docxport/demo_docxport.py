@@ -19,8 +19,8 @@ Seven drills:
 6. paragraphs-are-prose-never-data — prose paragraphs are counted and
    stated, never rows: a prose document digests identically to the
    clean table-only document.
-7. adoption-census-seven-sites — the census names 7 ingest sites, all
-   adopted; pdfport adopted from birth (wave 32, ADR-0096); the drill
+7. adoption-census-eight-sites — the census names 8 ingest sites, all
+   adopted; pptxport adopted from birth (wave 33, ADR-0097); the drill
    is self-retiring — any regression turns it amber.
 """
 
@@ -204,7 +204,7 @@ TRUTH = {
         "multi-table-declared-never-guessed",
         "merged-cells-refused-never-flattened",
         "paragraphs-are-prose-never-data",
-        "adoption-census-seven-sites",
+        "adoption-census-eight-sites",
     ],
     "severities": ["green", "green", "green", "green",
                    "green", "green", "green"],
@@ -447,11 +447,12 @@ def _drill_paragraphs_are_prose_never_data():
     }
 
 
-def _drill_adoption_census_seven_sites():
-    """The census names 7 ingest sites, all adopted — docxport adopted
+def _drill_adoption_census_eight_sites():
+    """The census names 8 ingest sites, all adopted — docxport adopted
     from birth (wave 31, ADR-0095), pdfport adopted from birth
-    (wave 32, ADR-0096). Self-retiring: any site regressing turns the
-    drill amber again."""
+    (wave 32, ADR-0096), pptxport adopted from birth (wave 33,
+    ADR-0097). Self-retiring: any site regressing turns the drill
+    amber again."""
     adoption = csvpath.census()["adoption"]
     all_adopted = all(site["adopted"] is True
                       for site in adoption["sites"])
@@ -459,7 +460,7 @@ def _drill_adoption_census_seven_sites():
                      for site in adoption["sites"])
     severity = "green" if all_adopted else "amber"
     return {
-        "name": "adoption-census-seven-sites",
+        "name": "adoption-census-eight-sites",
         "fate": severity,
         "severity": severity,
         "sites_count": len(adoption["sites"]),
@@ -497,7 +498,7 @@ def run_demo() -> dict:
             _drill_multi_table_declared_never_guessed(),
             _drill_merged_cells_refused_never_flattened(),
             _drill_paragraphs_are_prose_never_data(),
-            _drill_adoption_census_seven_sites(),
+            _drill_adoption_census_eight_sites(),
         ],
         "doctrine": [
             "python-docx is refused for dependency purity, not licence "
@@ -514,7 +515,7 @@ def run_demo() -> dict:
             "and .rtf are operator-converts-upstream, never sniffed",
             "the checksum is the contract — rows validate through "
             "csvpath's sha256-pinned rulesets; adoption is census data "
-            "— pdfport adopted from birth; the census names 7 sites, "
+            "— pdfport adopted from birth; the census names 8 sites, "
             "all adopted",
         ],
         "self_integrity": {"contract": "compact"},

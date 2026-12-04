@@ -28,7 +28,7 @@ class TestDeterminism(unittest.TestCase):
     def test_clock_and_version_pinned(self):
         body = demo_csvpath.run_demo()
         self.assertEqual(body["generated_at"], "2026-12-05T00:00:00Z")
-        self.assertEqual(body["demo"], "csvproof-demo@1.4.0")
+        self.assertEqual(body["demo"], "csvproof-demo@1.5.0")
 
     def test_truth_pins_match_payload(self):
         body = demo_csvpath.run_demo()
@@ -100,8 +100,8 @@ class TestPayloadShape(unittest.TestCase):
         drill = next(d for d in body["drills"]
                      if d["name"] == "adoption-census-complete")
         self.assertEqual(drill["severity"], "green")
-        self.assertEqual(drill["sites_count"], 7)
-        self.assertEqual(drill["adopted_count"], 7)
+        self.assertEqual(drill["sites_count"], 8)
+        self.assertEqual(drill["adopted_count"], 8)
         self.assertTrue(drill["all_sites_named"])
         self.assertTrue(drill["all_adopted"])
 
@@ -130,7 +130,7 @@ class TestPayloadShape(unittest.TestCase):
         body = demo_csvpath.run_demo()
         self.assertEqual(body["adapter"]["adapter"], csvpath.ADAPTER)
         self.assertEqual(body["adapter"]["kind_count"], 10)
-        self.assertEqual(body["adapter"]["ruleset_count"], 7)
+        self.assertEqual(body["adapter"]["ruleset_count"], 8)
         self.assertIn("LGPL", body["adapter"]["refused_library"])
         self.assertEqual(body["mechanism"]["port"], "packages/csvpath")
 

@@ -114,15 +114,15 @@ class TestPayloadShape(unittest.TestCase):
         self.assertTrue(drill["both_pass"])
         self.assertTrue(drill["same_digest"])
 
-    def test_adoption_census_seven_sites_green(self):
+    def test_adoption_census_eight_sites_green(self):
         body = demo_xlsxport.run_demo()
         drill = next(d for d in body["drills"]
-                     if d["name"] == "adoption-census-seven-sites")
-        self.assertEqual(drill["sites_count"], 7)
-        self.assertEqual(drill["adopted_count"], 7)
+                     if d["name"] == "adoption-census-eight-sites")
+        self.assertEqual(drill["sites_count"], 8)
+        self.assertEqual(drill["adopted_count"], 8)
         self.assertTrue(drill["xlsxport_named"])
         self.assertTrue(drill["all_adopted"])
-        self.assertIn("ADR-0096", drill["remainder"])
+        self.assertIn("ADR-0097", drill["remainder"])
 
     def test_adapter_block_carries_bridge_census(self):
         body = demo_xlsxport.run_demo()
@@ -135,7 +135,7 @@ class TestPayloadShape(unittest.TestCase):
 
     def test_registry_scope_counts_pinned(self):
         body = demo_xlsxport.run_demo()
-        self.assertEqual(body["registry_scope"]["entries"], 7)
+        self.assertEqual(body["registry_scope"]["entries"], 8)
         self.assertEqual(body["registry_scope"]["kinds"], 10)
         self.assertTrue(body["registry_scope"]["fail_closed"])
 

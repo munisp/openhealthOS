@@ -49,13 +49,14 @@ class TestRuleVocabulary(unittest.TestCase):
 
 
 class TestRegistryHygiene(unittest.TestCase):
-    def test_seven_rulesets_pinned(self):
-        self.assertEqual(len(csvpath.RULESETS), 7)
+    def test_eight_rulesets_pinned(self):
+        self.assertEqual(len(csvpath.RULESETS), 8)
         self.assertEqual(sorted(csvpath.RULESETS.keys()),
                          ["acroform-fields-v1", "chw-roster",
                           "claims-batch", "facility-import",
                           "graph-edges", "graph-nodes",
-                          "psp-settlement-csv-v1"])
+                          "psp-settlement-csv-v1",
+                          "slide-indicators-v1"])
 
     def test_digests_64_lowercase_hex(self):
         for digest in csvpath.RULESET_DIGESTS.values():
@@ -341,20 +342,21 @@ class TestCensus(unittest.TestCase):
         c = csvpath.census()
         self.assertEqual(c["adapter"], "stdlib-cleanroom")
         self.assertEqual(c["kind_count"], 10)
-        self.assertEqual(c["ruleset_count"], 7)
-        self.assertEqual(len(c["digests"]), 7)
+        self.assertEqual(c["ruleset_count"], 8)
+        self.assertEqual(len(c["digests"]), 8)
 
     def test_adoption_census_complete(self):
         c = csvpath.census()
         adoption = c["adoption"]
-        self.assertEqual(len(adoption["sites"]), 7)
-        self.assertEqual(adoption["adopted_count"], 7)
+        self.assertEqual(len(adoption["sites"]), 8)
+        self.assertEqual(adoption["adopted_count"], 8)
         self.assertIn("stated", adoption["remainder"])
-        self.assertIn("ADR-0096", adoption["remainder"])
+        self.assertIn("ADR-0097", adoption["remainder"])
         paths = [site["path"] for site in adoption["sites"]]
         self.assertIn("packages/xlsxport/xlsxport.py", paths)
         self.assertIn("packages/docxport/docxport.py", paths)
         self.assertIn("packages/pdfport/pdfport.py", paths)
+        self.assertIn("packages/pptxport/pptxport.py", paths)
         for site in adoption["sites"]:
             self.assertTrue(site["adopted"])
             self.assertTrue(site["path"])
