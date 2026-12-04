@@ -83,7 +83,7 @@
    }
   ],
   "registry": {
-   "version": "vhpsp@1.1.0",
+   "version": "vhpsp@1.2.0",
    "adapters": {
     "csv-v1": {
      "status": "ratified",
@@ -190,9 +190,9 @@
   "snapshot": "offline cache cannot carry key 'hsm-cover' \u2014 custody lives in an HSM; escrow a verification copy or verify online"
  },
  "versions": {
-  "vhpsp": "vhpsp@1.1.0",
+  "vhpsp": "vhpsp@1.2.0",
   "vhease": "vhc-ease@1.1.0",
   "vhpkcs11": "vhpkcs11@1.0.0"
  },
- "sha256": "840facbc79abd67224a21ff36ed09e4a619d1f356cd78afa5671b32ec4d2ed93"
+ "sha256": "084c930e07d7ae1580f2f9b006738579d1f5c6d8f8035b58459d718db1a67957"
 }

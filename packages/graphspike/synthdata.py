@@ -3,12 +3,25 @@
 Mirrors synthseed doctrine: seeded, honest, no real identifiers. Plants
 exactly one fraud ring, one contact cluster, and a plausible referral
 network so the three killer queries have known-correct answers (goldens).
+
+Wave 29 (ADR-0093): to_csvs validates its output against the pinned
+csvpath rulesets (graph-nodes / graph-edges) before returning — a golden
+dataset that fails its own contract refuses loudly, never ships silently.
 """
 import csv
 import io
+import os
 import random
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "csvpath"))
+import csvpath  # noqa: E402
 
 SEED = 20261021
+
+
+class SynthError(Exception):
+    """Stated refusal — always names its reason."""
 
 
 def generate(seed: int = SEED) -> dict:
@@ -119,7 +132,9 @@ def generate(seed: int = SEED) -> dict:
 
 
 def to_csvs(data: dict) -> dict:
-    """Render nodes/edges as CSV text for AGE bulk load."""
+    """Render nodes/edges as CSV text for AGE bulk load — validated
+    against the pinned csvpath rulesets before returning (ADR-0093):
+    the writer proves its own output; the checksum is the contract."""
     out = {}
     for key in ("nodes", "edges"):
         buf = io.StringIO()
@@ -128,7 +143,16 @@ def to_csvs(data: dict) -> dict:
         w = csv.DictWriter(buf, fieldnames=cols)
         w.writeheader()
         w.writerows(rows)
-        out[key] = buf.getvalue()
+        text = buf.getvalue()
+        report = csvpath.validate(text, "graph-%s" % key)
+        if report["verdict"] != "pass":
+            first = report["violations"][0]
+            raise SynthError(
+                "%s.csv failed its own pinned contract: %d violations — "
+                "first at row %d column %s rule %s: %s"
+                % (key, report["violation_count"], first["row"],
+                   first["column"], first["rule"], first["reason"]))
+        out[key] = text
     return out
 
 

@@ -1,7 +1,9 @@
 """test_vhdeploy.py — the deployment residuals, pinned closed.
 
 Three seams that were "deployment-side only" get their closable halves:
-  1. vhpsp@1.1.0 — real PSP export formats as four-eyes-gated entries
+  1. vhpsp@1.2.0 — real PSP export formats as four-eyes-gated entries
+     (1.2.0: csvpath adoption — raw settlement bytes validated against
+     the pinned psp-settlement-csv-v1 ruleset before parsing, ADR-0093)
   2. vhease@1.1.0 — durable outbox: persist-before-send, restart replay
   3. vhpkcs11@1.0.0 — real Cryptoki ABI, proven against a COMPILED C
      fixture (mock_pkcs11.c) — the same path a vendor .so takes
@@ -102,7 +104,7 @@ class TestPspGovernance(unittest.TestCase):
 
     def test_report_states_status_and_source(self):
         rep = vhpsp.report()
-        self.assertEqual(rep["version"], "vhpsp@1.1.0")
+        self.assertEqual(rep["version"], "vhpsp@1.2.0")
         self.assertEqual(rep["adapters"]["csv-v1"]["status"], "ratified")
         self.assertIn("Paystack",
                       rep["adapters"]["paystack-settlement-csv-v1"]["source"])
@@ -292,7 +294,7 @@ class TestDemoDeploy(unittest.TestCase):
         self.assertEqual(len(parsed[0]["rows"]), 2)  # failed never settles
         self.assertEqual(parsed[1]["rows"][0]["amount_minor"], 150000)
         # the registry is read back as data, not narrated
-        self.assertEqual(p["psp"]["registry"]["version"], "vhpsp@1.1.0")
+        self.assertEqual(p["psp"]["registry"]["version"], "vhpsp@1.2.0")
 
         self.assertIn("VOLATILE", p["ease"]["volatile_report"]
                       ["durability"])

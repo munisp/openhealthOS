@@ -49,10 +49,12 @@ class TestRuleVocabulary(unittest.TestCase):
 
 
 class TestRegistryHygiene(unittest.TestCase):
-    def test_three_rulesets_pinned(self):
-        self.assertEqual(len(csvpath.RULESETS), 3)
+    def test_six_rulesets_pinned(self):
+        self.assertEqual(len(csvpath.RULESETS), 6)
         self.assertEqual(sorted(csvpath.RULESETS.keys()),
-                         ["chw-roster", "claims-batch", "facility-import"])
+                         ["chw-roster", "claims-batch", "facility-import",
+                          "graph-edges", "graph-nodes",
+                          "psp-settlement-csv-v1"])
 
     def test_digests_64_lowercase_hex(self):
         for digest in csvpath.RULESET_DIGESTS.values():
@@ -248,6 +250,50 @@ class TestRefusals(unittest.TestCase):
         self.assertIn("decode failure", str(ctx.exception))
 
 
+class TestWave29Rulesets(unittest.TestCase):
+    """Estate-owned rulesets added in wave 29 (ADR-0093)."""
+
+    def test_psp_settlement_ruleset_passes_reference_sample(self):
+        report = csvpath.validate(
+            b"payer,amount_minor,currency,ref\n"
+            b"Pax-0001,1200000,NGN,PSP-111\n",
+            "psp-settlement-csv-v1")
+        self.assertEqual(report["verdict"], "pass")
+        self.assertEqual(report["rows"], 1)
+
+    def test_psp_settlement_non_integer_amount_named(self):
+        report = csvpath.validate(
+            b"payer,amount_minor,currency,ref\nPax-1,abc,NGN,r1\n",
+            "psp-settlement-csv-v1")
+        self.assertEqual(report["verdict"], "fail")
+        viol = next(v for v in report["violations"]
+                    if v["rule"] == "integer")
+        self.assertEqual(viol["column"], "amount_minor")
+        self.assertEqual(viol["row"], 2)
+
+    def test_psp_settlement_extra_column_refused(self):
+        report = csvpath.validate(
+            b"payer,amount_minor,currency,ref,note\nPax,5,NGN,r1,x\n",
+            "psp-settlement-csv-v1")
+        self.assertEqual(report["verdict"], "fail")
+        self.assertEqual(report["header"]["extra"], ["note"])
+
+    def test_graph_rulesets_pass_bridge_shape(self):
+        nodes = "amount,id,label\n100,C-1,Claim\n"
+        edges = "dst,src,type\nF-1,C-1,FILED_BY\n"
+        self.assertEqual(csvpath.validate(nodes, "graph-nodes")
+                         ["verdict"], "pass")
+        self.assertEqual(csvpath.validate(edges, "graph-edges")
+                         ["verdict"], "pass")
+
+    def test_graph_ruleset_absent_id_named(self):
+        report = csvpath.validate(b"id,label\n,Facility\n", "graph-nodes")
+        self.assertEqual(report["verdict"], "fail")
+        viol = report["violations"][0]
+        self.assertEqual(viol["column"], "id")
+        self.assertEqual(viol["rule"], "not_empty")
+
+
 class TestDigestPinning(unittest.TestCase):
     def setUp(self):
         self.reg = ArtifactRegistry()
@@ -294,18 +340,19 @@ class TestCensus(unittest.TestCase):
         c = csvpath.census()
         self.assertEqual(c["adapter"], "stdlib-cleanroom")
         self.assertEqual(c["kind_count"], 10)
-        self.assertEqual(c["ruleset_count"], 3)
-        self.assertEqual(len(c["digests"]), 3)
+        self.assertEqual(c["ruleset_count"], 6)
+        self.assertEqual(len(c["digests"]), 6)
 
-    def test_adoption_census_stated(self):
+    def test_adoption_census_complete(self):
         c = csvpath.census()
         adoption = c["adoption"]
         self.assertEqual(len(adoption["sites"]), 4)
-        self.assertEqual(adoption["adopted_count"], 0)
+        self.assertEqual(adoption["adopted_count"], 4)
         self.assertIn("stated", adoption["remainder"])
         for site in adoption["sites"]:
-            self.assertFalse(site["adopted"])
+            self.assertTrue(site["adopted"])
             self.assertTrue(site["path"])
+            self.assertTrue(site["via"])
 
 
 if __name__ == "__main__":

@@ -53,6 +53,26 @@ class TestPspAdapters(unittest.TestCase):
         with self.assertRaises(PSPError):
             conformance("csv-v1", self.CSV, [])
 
+    def test_shape_violation_named_before_parse(self):
+        # csvpath adoption (ADR-0093): a non-integer amount is refused
+        # against the pinned ruleset with row/column/rule named — never
+        # an int() crash on a coerced file.
+        dirty = b"payer,amount_minor,currency,ref\nPax-1,abc,NGN,r1\n"
+        with self.assertRaises(PSPError) as ctx:
+            parse_settlement_file(dirty, format_id="csv-v1")
+        msg = str(ctx.exception)
+        self.assertIn("psp-settlement-csv-v1", msg)
+        self.assertIn("amount_minor", msg)
+        self.assertIn("integer", msg)
+
+    def test_missing_column_refused_by_ruleset_named(self):
+        # The ruleset names the absent column at row 0 — the header
+        # contract is fail-closed before any row is parsed.
+        with self.assertRaises(PSPError) as ctx:
+            parse_settlement_file(b"payer,amount_minor\nPax,5\n",
+                                  format_id="csv-v1")
+        self.assertIn("currency", str(ctx.exception))
+
 
 class TestHsmSeam(unittest.TestCase):
     class FakePkcs11:

@@ -24,6 +24,17 @@ Doctrines honoured:
 - Adoption is census data, not a claim: the estate's existing CSV ingest
   sites are named with their adoption status — a stated remainder, never
   a hidden one.
+
+1.1.0 (wave 29, ADR-0093) — the adoption wave:
+- Three estate-owned rulesets added as registry data: graph-nodes and
+  graph-edges (AGE bulk-load CSVs) and psp-settlement-csv-v1 (the
+  platform reference settlement contract). Digests and inferlock
+  artifacts derive from RULESETS, so the new pins are automatic — and
+  any edit moves them.
+- ADOPTION census flips: all 4 ingest sites adopted. The writers prove
+  their own output before bytes reach disk; the settlement parser
+  validates raw bytes before parsing — shape violations named, never an
+  int() crash.
 """
 
 import csv
@@ -35,7 +46,7 @@ import re
 import sys
 from datetime import datetime
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. Unlike storageport/sketchport there is no wheel;
@@ -198,6 +209,58 @@ RULESETS = {
                 {"kind": "date"}]},
         ],
     },
+    # --------------------------------------------------------- wave 29
+    # Estate-owned rulesets (ADR-0093): the adoption wave. The estate's own
+    # CSV contracts are registry data like every other ruleset — pinned,
+    # inferlocked, and refusing drift loudly.
+    "graph-nodes": {
+        "version": "1.0.0",
+        "description": "Graph bulk-load node CSV (AGE ingest)",
+        "delimiter": ",",
+        "encoding": "utf-8",
+        "allow_extra": True,  # per-label properties vary — stated
+        "columns": [
+            {"name": "id", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"}]},
+            {"name": "label", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"}]},
+        ],
+    },
+    "graph-edges": {
+        "version": "1.0.0",
+        "description": "Graph bulk-load edge CSV (AGE ingest)",
+        "delimiter": ",",
+        "encoding": "utf-8",
+        "allow_extra": True,  # per-type properties vary — stated
+        "columns": [
+            {"name": "type", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"}]},
+            {"name": "src", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"}]},
+            {"name": "dst", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"}]},
+        ],
+    },
+    "psp-settlement-csv-v1": {
+        "version": "1.0.0",
+        "description": "PSP settlement file — platform reference contract "
+                       "(amounts already minor units)",
+        "delimiter": ",",
+        "encoding": "utf-8",
+        "allow_extra": False,
+        "columns": [
+            {"name": "payer", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"}]},
+            {"name": "amount_minor", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"},
+                {"kind": "integer"},
+                {"kind": "range", "min": 0, "max": 10 ** 15}]},
+            {"name": "currency", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"}]},
+            {"name": "ref", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"}]},
+        ],
+    },
 }
 
 # Digests computed from data — an edit moves the pin and fails loudly.
@@ -222,23 +285,38 @@ ARTIFACTS = {
 
 # ---------------------------------------------------------------------------
 # Adoption census as data. The estate's existing CSV ingest sites are named
-# with their adoption status. Today: zero adopted — a stated remainder,
-# never a hidden one (a seam unadopted by its own estate is decoration;
-# the roadmap is stated here).
+# with their adoption status and the seam they adopted through. Wave 28
+# recorded zero adopted as a stated remainder; wave 29 (ADR-0093) closes it —
+# a seam unadopted by its own estate is decoration, and adoption is census
+# data, never a claim.
 # ---------------------------------------------------------------------------
 
 ADOPTION = {
     "sites": [
-        {"path": "packages/graphspike/lakefeed_bridge.py", "adopted": False},
-        {"path": "packages/graphspike/synthdata.py", "adopted": False},
+        {"path": "packages/graphspike/lakefeed_bridge.py",
+         "adopted": True,
+         "via": "write_csvs validates every emitted node/edge CSV against "
+                "the pinned graph-nodes/graph-edges rulesets before bytes "
+                "reach disk — the writer proves its own output"},
+        {"path": "packages/graphspike/synthdata.py",
+         "adopted": True,
+         "via": "to_csvs validates the golden dataset's CSVs before "
+                "returning — a golden dataset that fails its own contract "
+                "refuses loudly"},
         {"path": "packages/graphspike/test_bridge_fallback.py",
-         "adopted": False},
-        {"path": "packages/travelpass/vhpsp.py", "adopted": False},
+         "adopted": True,
+         "via": "the IO test re-reads written CSVs and demands a pass "
+                "verdict; a tampered CSV fails with named violations"},
+        {"path": "packages/travelpass/vhpsp.py",
+         "adopted": True,
+         "via": "_parse_csv_v1 validates raw settlement bytes against the "
+                "pinned psp-settlement-csv-v1 ruleset before parsing — "
+                "violations named, never an int() crash"},
     ],
-    "adopted_count": 0,
+    "adopted_count": 4,
     "remainder": (
-        "stated — adoption roadmap for the 4 existing CSV ingest sites; "
-        "recorded as census data, never claimed as done"
+        "stated — zero remain; all 4 sites adopted in wave 29 (ADR-0093); "
+        "new CSV ingest sites enter this census by name"
     ),
 }
 

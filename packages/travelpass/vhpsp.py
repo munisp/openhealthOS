@@ -23,15 +23,29 @@ cannot parse is not a settlement, it is a story.
     unknown currency refuses — a guessed exponent is a wrong amount.
   - csv-v1 / json-v1 remain the platform's own ratified reference
     contract.
+
+1.2.0 (wave 29, ADR-0093) — csvpath adoption:
+
+  - _parse_csv_v1 validates raw settlement bytes against the pinned
+    csvpath ruleset psp-settlement-csv-v1 BEFORE parsing. A shape
+    violation is named row/column/rule/reason — never an int() crash on
+    a shifted or coerced file. Semantic refusals (unknown currency,
+    negative amounts, missing keys) stay in vhpsp: the ruleset checks
+    shape, the adapter checks semantics — layered refusal.
 """
 
 import csv
 import io
 import json
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "csvpath"))
+import csvpath  # noqa: E402
 
 import vhmarkets
 
-PSP_VERSION = "vhpsp@1.1.0"
+PSP_VERSION = "vhpsp@1.2.0"
 
 REQUIRED_KEYS = ("payer", "amount_minor", "currency", "ref")
 
@@ -82,7 +96,18 @@ def _to_minor(amount_text, currency, *, format_id, row):
 
 
 def _parse_csv_v1(raw, *, format_id):
-    """Header: payer,amount_minor,currency,ref — amounts already minor."""
+    """Header: payer,amount_minor,currency,ref — amounts already minor.
+    Raw bytes are validated against the pinned psp-settlement-csv-v1
+    ruleset first (ADR-0093): shape violations are named, never an
+    int() crash on a coerced file."""
+    report = csvpath.validate(raw, "psp-settlement-csv-v1")
+    if report["verdict"] != "pass":
+        first = report["violations"][0]
+        _refuse(f"{format_id}: {report['violation_count']} shape "
+                f"violations against the pinned psp-settlement-csv-v1 "
+                f"ruleset — first at row {first['row']} column "
+                f"{first['column']} rule {first['rule']}: "
+                f"{first['reason']}")
     rows = []
     for r in csv.DictReader(io.StringIO(raw.decode())):
         rows.append({"payer": r.get("payer", "").strip(),

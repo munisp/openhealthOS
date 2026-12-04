@@ -6,6 +6,8 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "csvpath"))
+import csvpath  # noqa: E402
 from lakefeed_bridge import bridge, read_silver_jsonl, write_csvs  # noqa: E402
 from sql_fallback import QUERIES, parity_report                    # noqa: E402
 from spike import run_spike                                        # noqa: E402
@@ -68,6 +70,25 @@ class TestBridge(unittest.TestCase):
             assert os.path.exists(os.path.join(outdir, "nodes.csv"))
             with open(os.path.join(outdir, "edges.csv")) as fh:
                 assert "REFERRED_TO" in fh.read()
+
+    def test_written_csvs_pass_pinned_contract(self):
+        # Adoption (ADR-0093): written CSVs re-read through csvpath must
+        # pass the pinned graph-nodes/graph-edges rulesets.
+        with tempfile.TemporaryDirectory() as d:
+            outdir = write_csvs(self.graph, os.path.join(d, "csv"))
+            for key in ("nodes", "edges"):
+                with open(os.path.join(outdir, "%s.csv" % key), "rb") as fh:
+                    report = csvpath.validate(fh.read(), "graph-%s" % key)
+                assert report["verdict"] == "pass", report["violations"]
+
+    def test_tampered_csv_fails_named(self):
+        # A CSV with an absent id fails and names row, column, rule —
+        # absence is not a value.
+        report = csvpath.validate(b"id,label\n,Facility\n", "graph-nodes")
+        assert report["verdict"] == "fail"
+        viol = report["violations"][0]
+        assert viol["column"] == "id" and viol["rule"] == "not_empty"
+        assert "absence is not a value" in viol["reason"]
 
 
 class TestFallbackParity(unittest.TestCase):

@@ -1,8 +1,8 @@
-"""Csvproof demo (ADR-0092): the clean-room CSV validator — deterministic
-validation reports, stated refusals for everything coercion cannot honestly
-do.
+"""Csvproof demo (ADR-0092 / ADR-0093): the clean-room CSV validator —
+deterministic validation reports, stated refusals for everything coercion
+cannot honestly do.
 
-Seven drills:
+Eight drills:
 1. valid-file-passes-deterministic — two runs, byte-identical report
    digests; BOM accepted and stated.
 2. violations-named-row-column-rule — every violation names row, column,
@@ -12,27 +12,38 @@ Seven drills:
    and names the column.
 5. encoding-stated-never-guessed — utf-16 bytes refuse and name the
    operator-converts-upstream doctrine; the utf-8 BOM is stated.
-6. adoption-census-stated (amber) — the 4 existing CSV ingest sites are
-   named, zero adopted: a stated remainder, never a hidden one.
+6. adoption-census-complete — the 4 CSV ingest sites are named, ALL
+   adopted (wave 29, ADR-0093): the stated remainder is closed; any
+   regression turns this drill amber again — self-retiring.
 7. ruleset-digest-pinning — rulesets are sha256-pinned in inferlock;
    malformed digests and unknown formats refuse at the door; an edit moves
    the pin.
+8. adopters-enforce-contract — the census sites enforce through the seam:
+   vhpsp refuses a coerced settlement file naming the violation; the
+   golden dataset and the bridge's written CSVs pass the pinned graph
+   rulesets.
 """
 
 import hashlib
 import json
 import os
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "payloadio"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "csvpath"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "inferlock"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "travelpass"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "graphspike"))
 
 import payloadio  # noqa: E402
 import csvpath  # noqa: E402
+import vhpsp  # noqa: E402
+import synthdata  # noqa: E402
+import lakefeed_bridge  # noqa: E402
 from inferlock import ArtifactRegistry, InferlockError  # noqa: E402
 
-DEMO_VERSION = "csvproof-demo@1.0.0"
+DEMO_VERSION = "csvproof-demo@1.1.0"
 CLOCK = "2026-12-05T00:00:00Z"
 OUT = os.path.join(
     os.path.dirname(__file__), "..", "..", "apps", "pwa", "csvproof.json"
@@ -103,11 +114,12 @@ TRUTH = {
         "unknown-kind-refused",
         "header-contract-fail-closed",
         "encoding-stated-never-guessed",
-        "adoption-census-stated",
+        "adoption-census-complete",
         "ruleset-digest-pinning",
+        "adopters-enforce-contract",
     ],
     "severities": ["green", "green", "green", "green",
-                   "green", "amber", "green"],
+                   "green", "green", "green", "green"],
 }
 
 
@@ -275,28 +287,88 @@ def _drill_encoding_stated_never_guessed():
     }
 
 
-def _drill_adoption_census_stated():
-    """Amber: adoption is census data, not a claim. The 4 existing CSV
-    ingest sites are named, zero adopted — a stated remainder, never a
-    hidden one."""
+def _drill_adoption_census_complete():
+    """Adoption is census data, not a claim. Wave 28 recorded the 4 sites
+    as a stated remainder (amber); wave 29 (ADR-0093) closed it. The
+    drill is self-retiring: any site regressing to adopted=False turns
+    it amber again."""
     c = csvpath.census()
     adoption = c["adoption"]
-    all_named = all(site["path"] and site["adopted"] is False
-                    for site in adoption["sites"])
+    all_adopted = all(site["adopted"] is True
+                      for site in adoption["sites"])
+    severity = "green" if all_adopted else "amber"
     return {
-        "name": "adoption-census-stated",
-        "fate": "amber",
-        "severity": "amber",
+        "name": "adoption-census-complete",
+        "fate": severity,
+        "severity": severity,
         "sites_count": len(adoption["sites"]),
         "adopted_count": adoption["adopted_count"],
-        "all_sites_named": all_named,
+        "all_sites_named": all(site["path"] for site in adoption["sites"]),
+        "all_adopted": all_adopted,
         "remainder": adoption["remainder"],
         "evidence": [
-            "%d ingest sites named, %d adopted — stated remainder, not a "
-            "claim" % (len(adoption["sites"]), adoption["adopted_count"]),
-            "a seam unadopted by its own estate is decoration; the "
-            "roadmap is recorded as data",
+            "%d ingest sites named, %d adopted — the stated remainder is "
+            "closed" % (len(adoption["sites"]), adoption["adopted_count"]),
+            "a seam unadopted by its own estate is decoration; adoption "
+            "is census data, never a claim",
             "sites: %s" % "; ".join(s["path"] for s in adoption["sites"]),
+        ],
+    }
+
+
+def _drill_adopters_enforce_contract():
+    """The census sites enforce through the seam. vhpsp refuses a coerced
+    settlement file with the shape violation named (never an int()
+    crash); the synthdata golden CSVs pass the pinned graph rulesets; the
+    bridge's written CSVs re-read clean."""
+    refused = False
+    message = ""
+    try:
+        vhpsp.parse_settlement_file(
+            b"payer,amount_minor,currency,ref\nPax-1,abc,NGN,r1\n",
+            format_id="csv-v1")
+    except vhpsp.PSPError as exc:
+        refused = True
+        message = str(exc)
+    csvs = synthdata.to_csvs(synthdata.generate())
+    nodes_report = csvpath.validate(csvs["nodes"], "graph-nodes")
+    edges_report = csvpath.validate(csvs["edges"], "graph-edges")
+    golden_pass = (nodes_report["verdict"] == "pass"
+                   and edges_report["verdict"] == "pass")
+    written_pass = False
+    with tempfile.TemporaryDirectory() as tmp:
+        outdir = lakefeed_bridge.write_csvs(
+            lakefeed_bridge.bridge([
+                {"event_type": "claim_filed", "claim_id": "C-1",
+                 "facility_id": "F-1", "prescriber_id": "P-1",
+                 "amount": 100, "paid_to": "A-1"},
+            ]), tmp)
+        written_pass = True
+        for key in ("nodes", "edges"):
+            with open(os.path.join(outdir, "%s.csv" % key)) as fh:
+                if csvpath.validate(
+                        fh.read(), "graph-%s" % key)["verdict"] != "pass":
+                    written_pass = False
+    ok = (refused and golden_pass and written_pass
+          and "amount_minor" in message and "integer" in message)
+    return {
+        "name": "adopters-enforce-contract",
+        "fate": "green" if ok else "red",
+        "severity": "green" if ok else "red",
+        "vhpsp_refuses_coerced": refused,
+        "names_violation": "amount_minor" in message
+                           and "integer" in message,
+        "golden_csvs_pass": golden_pass,
+        "golden_nodes_rows": nodes_report["rows"],
+        "golden_edges_rows": edges_report["rows"],
+        "bridge_written_csvs_pass": written_pass,
+        "evidence": [
+            "vhpsp refused a coerced amount: %s" % message[:96],
+            "synthdata golden CSVs pass the pinned graph rulesets "
+            "(%d node rows, %d edge rows)"
+            % (nodes_report["rows"], edges_report["rows"]),
+            "bridge written CSVs re-read clean — the writer proves its "
+            "own output before bytes reach disk",
         ],
     }
 
@@ -367,8 +439,9 @@ def run_demo() -> dict:
             _drill_unknown_kind_refused(),
             _drill_header_contract_fail_closed(),
             _drill_encoding_stated_never_guessed(),
-            _drill_adoption_census_stated(),
+            _drill_adoption_census_complete(),
             _drill_ruleset_digest_pinning(),
+            _drill_adopters_enforce_contract(),
         ],
         "doctrine": [
             "the LGPL csvpath library is refused with a stated reason — "
@@ -385,7 +458,8 @@ def run_demo() -> dict:
             "the checksum is the contract — every ruleset is sha256-pinned "
             "in inferlock; any edit moves the pin and fails loudly",
             "adoption is census data — ingest sites are named with their "
-            "status; a stated remainder, never a hidden one",
+            "status; wave 29 (ADR-0093) closed the stated remainder: all "
+            "4 sites enforce through the seam",
         ],
         "self_integrity": {"contract": "compact"},
     }

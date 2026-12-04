@@ -14,7 +14,7 @@ import demo_csvpath  # noqa: E402
 import csvpath  # noqa: E402
 
 SEVERITIES = ["green", "green", "green", "green",
-              "green", "amber", "green"]
+              "green", "green", "green", "green"]
 
 
 class TestDeterminism(unittest.TestCase):
@@ -28,7 +28,7 @@ class TestDeterminism(unittest.TestCase):
     def test_clock_and_version_pinned(self):
         body = demo_csvpath.run_demo()
         self.assertEqual(body["generated_at"], "2026-12-05T00:00:00Z")
-        self.assertEqual(body["demo"], "csvproof-demo@1.0.0")
+        self.assertEqual(body["demo"], "csvproof-demo@1.1.0")
 
     def test_truth_pins_match_payload(self):
         body = demo_csvpath.run_demo()
@@ -51,9 +51,9 @@ class TestStampContract(unittest.TestCase):
 
 
 class TestPayloadShape(unittest.TestCase):
-    def test_seven_drills_exact_severities(self):
+    def test_eight_drills_exact_severities(self):
         body = demo_csvpath.run_demo()
-        self.assertEqual(len(body["drills"]), 7)
+        self.assertEqual(len(body["drills"]), 8)
         self.assertEqual([d["severity"] for d in body["drills"]],
                          SEVERITIES)
 
@@ -95,14 +95,27 @@ class TestPayloadShape(unittest.TestCase):
         self.assertTrue(drill["names_doctrine"])
         self.assertTrue(drill["never_guessed"])
 
-    def test_adoption_census_is_amber_and_stated(self):
+    def test_adoption_census_is_green_and_complete(self):
         body = demo_csvpath.run_demo()
         drill = next(d for d in body["drills"]
-                     if d["name"] == "adoption-census-stated")
-        self.assertEqual(drill["severity"], "amber")
+                     if d["name"] == "adoption-census-complete")
+        self.assertEqual(drill["severity"], "green")
         self.assertEqual(drill["sites_count"], 4)
-        self.assertEqual(drill["adopted_count"], 0)
+        self.assertEqual(drill["adopted_count"], 4)
         self.assertTrue(drill["all_sites_named"])
+        self.assertTrue(drill["all_adopted"])
+
+    def test_adopters_enforce_contract_green(self):
+        body = demo_csvpath.run_demo()
+        drill = next(d for d in body["drills"]
+                     if d["name"] == "adopters-enforce-contract")
+        self.assertEqual(drill["severity"], "green")
+        self.assertTrue(drill["vhpsp_refuses_coerced"])
+        self.assertTrue(drill["names_violation"])
+        self.assertTrue(drill["golden_csvs_pass"])
+        self.assertTrue(drill["bridge_written_csvs_pass"])
+        self.assertGreater(drill["golden_nodes_rows"], 0)
+        self.assertGreater(drill["golden_edges_rows"], 0)
 
     def test_digest_pinning_green(self):
         body = demo_csvpath.run_demo()
@@ -117,7 +130,7 @@ class TestPayloadShape(unittest.TestCase):
         body = demo_csvpath.run_demo()
         self.assertEqual(body["adapter"]["adapter"], csvpath.ADAPTER)
         self.assertEqual(body["adapter"]["kind_count"], 10)
-        self.assertEqual(body["adapter"]["ruleset_count"], 3)
+        self.assertEqual(body["adapter"]["ruleset_count"], 6)
         self.assertIn("LGPL", body["adapter"]["refused_library"])
         self.assertEqual(body["mechanism"]["port"], "packages/csvpath")
 

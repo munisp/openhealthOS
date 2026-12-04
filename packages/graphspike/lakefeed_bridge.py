@@ -12,12 +12,25 @@ Event shapes consumed (silver contract):
   encounter_held    {encounter_id, facility_id, kind, attendees: [patient_ref]}
   referral_made     {from_facility, to_facility, count}
   staff_posting     {prescriber_id, facility_id}
+
+Wave 29 (ADR-0093): write_csvs validates every emitted CSV against the
+pinned csvpath rulesets (graph-nodes / graph-edges) BEFORE bytes reach
+disk — the writer proves its own output; the checksum is the contract.
 """
 import csv
+import io
 import json
 import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "csvpath"))
+import csvpath  # noqa: E402
 
 EVENT_BUILDERS = ("claim_filed", "encounter_held", "referral_made", "staff_posting")
+
+
+class BridgeError(Exception):
+    """Stated refusal — always names its reason."""
 
 
 def bridge(events):
@@ -84,16 +97,32 @@ def read_silver_jsonl(path):
 
 
 def write_csvs(graph, outdir):
-    """Render nodes/edges as CSV files for AGE bulk load."""
+    """Render nodes/edges as CSV files for AGE bulk load. Non-empty CSVs
+    are validated against the pinned csvpath rulesets before bytes reach
+    disk (ADR-0093) — a writer that cannot pass its own pinned contract
+    refuses loudly instead of shipping a shifted file. An empty graph
+    writes header-only CSVs unvalidated: absence is stated, not checked."""
     os.makedirs(outdir, exist_ok=True)
     for key in ("nodes", "edges"):
         rows = graph[key]
         cols = sorted({k for r in rows for k in r}) or ["id"]
+        buf = io.StringIO()
+        w = csv.DictWriter(buf, fieldnames=cols)
+        w.writeheader()
+        w.writerows(rows)
+        text = buf.getvalue()
+        if rows:
+            report = csvpath.validate(text, "graph-%s" % key)
+            if report["verdict"] != "pass":
+                first = report["violations"][0]
+                raise BridgeError(
+                    "%s.csv failed its own pinned contract: %d violations "
+                    "— first at row %d column %s rule %s: %s"
+                    % (key, report["violation_count"], first["row"],
+                       first["column"], first["rule"], first["reason"]))
         with open(os.path.join(outdir, f"{key}.csv"), "w", newline="",
                   encoding="utf-8") as fh:
-            w = csv.DictWriter(fh, fieldnames=cols)
-            w.writeheader()
-            w.writerows(rows)
+            fh.write(text)
     return outdir
 
 
