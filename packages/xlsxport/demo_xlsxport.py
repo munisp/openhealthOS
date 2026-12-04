@@ -18,8 +18,8 @@ Seven drills:
    never an evaluation.
 6. shared-strings-resolved — inline-string and shared-string encodings
    resolve to the same rows: one report digest.
-7. adoption-census-five-sites — the census names 5 ingest sites, all
-   adopted; xlsxport adopted from birth (wave 30, ADR-0094); the drill
+7. adoption-census-six-sites — the census names 6 ingest sites, all
+   adopted; docxport adopted from birth (wave 31, ADR-0095); the drill
    is self-retiring — any regression turns it amber.
 """
 
@@ -223,7 +223,7 @@ TRUTH = {
         "multi-sheet-declared-never-guessed",
         "formula-cells-stated-never-evaluated",
         "shared-strings-resolved",
-        "adoption-census-five-sites",
+        "adoption-census-six-sites",
     ],
     "severities": ["green", "green", "green", "green",
                    "green", "green", "green"],
@@ -429,10 +429,11 @@ def _drill_shared_strings_resolved():
     }
 
 
-def _drill_adoption_census_five_sites():
-    """The census names 5 ingest sites, all adopted — xlsxport adopted
-    from birth (wave 30, ADR-0094). Self-retiring: any site regressing
-    turns the drill amber again."""
+def _drill_adoption_census_six_sites():
+    """The census names 6 ingest sites, all adopted — xlsxport adopted
+    from birth (wave 30, ADR-0094), docxport adopted from birth
+    (wave 31, ADR-0095). Self-retiring: any site regressing turns the
+    drill amber again."""
     adoption = csvpath.census()["adoption"]
     all_adopted = all(site["adopted"] is True
                       for site in adoption["sites"])
@@ -440,7 +441,7 @@ def _drill_adoption_census_five_sites():
                      for site in adoption["sites"])
     severity = "green" if all_adopted else "amber"
     return {
-        "name": "adoption-census-five-sites",
+        "name": "adoption-census-six-sites",
         "fate": severity,
         "severity": severity,
         "sites_count": len(adoption["sites"]),
@@ -478,7 +479,7 @@ def run_demo() -> dict:
             _drill_multi_sheet_declared_never_guessed(),
             _drill_formula_cells_stated_never_evaluated(),
             _drill_shared_strings_resolved(),
-            _drill_adoption_census_five_sites(),
+            _drill_adoption_census_six_sites(),
         ],
         "doctrine": [
             "openpyxl is refused for dependency purity, not licence — "
@@ -495,7 +496,7 @@ def run_demo() -> dict:
             "csvpath's sha256-pinned rulesets; any edit moves the pin "
             "and fails loudly",
             "adoption is census data — xlsxport adopted from birth; the "
-            "census names 5 sites, all adopted",
+            "census names 6 sites, all adopted",
         ],
         "self_integrity": {"contract": "compact"},
     }

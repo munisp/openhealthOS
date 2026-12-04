@@ -114,15 +114,15 @@ class TestPayloadShape(unittest.TestCase):
         self.assertTrue(drill["both_pass"])
         self.assertTrue(drill["same_digest"])
 
-    def test_adoption_census_five_sites_green(self):
+    def test_adoption_census_six_sites_green(self):
         body = demo_xlsxport.run_demo()
         drill = next(d for d in body["drills"]
-                     if d["name"] == "adoption-census-five-sites")
-        self.assertEqual(drill["sites_count"], 5)
-        self.assertEqual(drill["adopted_count"], 5)
+                     if d["name"] == "adoption-census-six-sites")
+        self.assertEqual(drill["sites_count"], 6)
+        self.assertEqual(drill["adopted_count"], 6)
         self.assertTrue(drill["xlsxport_named"])
         self.assertTrue(drill["all_adopted"])
-        self.assertIn("ADR-0094", drill["remainder"])
+        self.assertIn("ADR-0095", drill["remainder"])
 
     def test_adapter_block_carries_bridge_census(self):
         body = demo_xlsxport.run_demo()

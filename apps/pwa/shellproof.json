@@ -50,9 +50,9 @@
  "live_audit": {
   "summary": {
    "shells": 2,
-   "shell_entries": 112,
-   "targets": 86,
-   "cached_targets": 85,
+   "shell_entries": 114,
+   "targets": 88,
+   "cached_targets": 87,
    "install_killers": 0,
    "uncached": 0,
    "excluded": 1,
@@ -96,5 +96,5 @@
   "Exclusions are stated data with reasons; silence is not an exclusion.",
   "The audit reads the real shells at export: if the estate drifts, this payload goes stale and the freshness gate names it."
  ],
- "sha256": "4500fd19e7b8a312415bc9c17616d40e40e3a08a5600645f0b175140a0fa7584"
+ "sha256": "12e9f3a6260e56a0d18c8d9976b567363a9d67165a8c6d5cb41a0032b71ff4c0"
 }

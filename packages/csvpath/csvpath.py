@@ -40,6 +40,11 @@ Doctrines honoured:
 - The XLSX bridge (packages/xlsxport) validates rows through the pinned
   rulesets from birth: ADOPTION gains its 5th site, adopted from birth —
   a bridge that never parses without the pinned contract.
+
+1.3.0 (wave 31, ADR-0095) — the document wave:
+- The DOCX bridge (packages/docxport) validates table rows through the
+  pinned rulesets from birth: ADOPTION gains its 6th site, adopted from
+  birth. Prose is never data — only w:tbl rows become rows.
 """
 
 import csv
@@ -51,7 +56,7 @@ import re
 import sys
 from datetime import datetime
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. Unlike storageport/sketchport there is no wheel;
@@ -321,12 +326,17 @@ ADOPTION = {
          "adopted": True,
          "via": "rows validate through csvpath rulesets from birth — the "
                 "bridge never parses without the pinned contract"},
+        {"path": "packages/docxport/docxport.py",
+         "adopted": True,
+         "via": "table rows validate through csvpath rulesets from "
+                "birth — the bridge never parses without the pinned "
+                "contract, and prose is never data"},
     ],
-    "adopted_count": 5,
+    "adopted_count": 6,
     "remainder": (
-        "stated — zero remain; all 5 sites adopted (4 closed in wave 29, "
-        "1 adopted from birth in wave 30, ADR-0094); new CSV ingest sites "
-        "enter this census by name"
+        "stated — zero remain; all 6 sites adopted (4 closed in wave 29, "
+        "2 adopted from birth in waves 30 and 31, ADR-0094/ADR-0095); "
+        "new CSV ingest sites enter this census by name"
     ),
 }
 
