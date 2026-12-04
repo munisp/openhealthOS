@@ -43,7 +43,7 @@ import synthdata  # noqa: E402
 import lakefeed_bridge  # noqa: E402
 from inferlock import ArtifactRegistry, InferlockError  # noqa: E402
 
-DEMO_VERSION = "csvproof-demo@1.3.0"
+DEMO_VERSION = "csvproof-demo@1.4.0"
 CLOCK = "2026-12-05T00:00:00Z"
 OUT = os.path.join(
     os.path.dirname(__file__), "..", "..", "apps", "pwa", "csvproof.json"
@@ -291,7 +291,8 @@ def _drill_adoption_census_complete():
     """Adoption is census data, not a claim. Wave 28 recorded the 4 sites
     as a stated remainder (amber); wave 29 (ADR-0093) closed it; wave 30
     (ADR-0094) added the workbook bridge adopted from birth; wave 31
-    (ADR-0095) added the document bridge adopted from birth — 6 sites.
+    (ADR-0095) added the document bridge adopted from birth; wave 32
+    (ADR-0096) added the PDF bridge adopted from birth — 7 sites.
     The drill is self-retiring: any site regressing to adopted=False turns
     it amber again."""
     c = csvpath.census()
@@ -461,9 +462,9 @@ def run_demo() -> dict:
             "in inferlock; any edit moves the pin and fails loudly",
             "adoption is census data — ingest sites are named with their "
             "status; wave 29 (ADR-0093) closed the stated remainder and "
-            "waves 30/31 (ADR-0094/ADR-0095) adopted the workbook and "
-            "document bridges from birth: "
-            "all 6 sites enforce through the seam",
+            "waves 30/31/32 (ADR-0094/ADR-0095/ADR-0096) adopted the "
+            "workbook, document and PDF bridges from birth: all 7 sites "
+            "enforce through the seam",
         ],
         "self_integrity": {"contract": "compact"},
     }

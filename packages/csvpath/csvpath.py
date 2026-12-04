@@ -45,6 +45,12 @@ Doctrines honoured:
 - The DOCX bridge (packages/docxport) validates table rows through the
   pinned rulesets from birth: ADOPTION gains its 6th site, adopted from
   birth. Prose is never data — only w:tbl rows become rows.
+
+1.4.0 (wave 32, ADR-0096) — the PDF wave:
+- The PDF bridge (packages/pdfport) validates AcroForm /Fields rows
+  through the pinned acroform-fields-v1 ruleset from birth: ADOPTION
+  gains its 7th site, adopted from birth. Prose is never data — only
+  declared form fields become rows.
 """
 
 import csv
@@ -56,7 +62,7 @@ import re
 import sys
 from datetime import datetime
 
-__version__ = "1.3.0"
+__version__ = "1.4.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. Unlike storageport/sketchport there is no wheel;
@@ -271,6 +277,24 @@ RULESETS = {
                 {"kind": "present"}, {"kind": "not_empty"}]},
         ],
     },
+    "acroform-fields-v1": {
+        "version": "1.0.0",
+        "description": "PDF AcroForm field pairs — ministry PDF forms "
+                       "(field order follows the declared /Fields array, "
+                       "never sorted)",
+        "delimiter": ",",
+        "encoding": "utf-8",
+        "allow_extra": False,
+        "columns": [
+            {"name": "field_name", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"},
+                {"kind": "unique"},
+                {"kind": "regex",
+                 "pattern": r"^[A-Za-z][A-Za-z0-9_.\- ]*$"}]},
+            {"name": "field_value", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"}]},
+        ],
+    },
 }
 
 # Digests computed from data — an edit moves the pin and fails loudly.
@@ -331,12 +355,17 @@ ADOPTION = {
          "via": "table rows validate through csvpath rulesets from "
                 "birth — the bridge never parses without the pinned "
                 "contract, and prose is never data"},
+        {"path": "packages/pdfport/pdfport.py",
+         "adopted": True,
+         "via": "AcroForm /Fields rows validate through csvpath "
+                "rulesets from birth — the bridge never parses without "
+                "the pinned contract, and prose is never data"},
     ],
-    "adopted_count": 6,
+    "adopted_count": 7,
     "remainder": (
-        "stated — zero remain; all 6 sites adopted (4 closed in wave 29, "
-        "2 adopted from birth in waves 30 and 31, ADR-0094/ADR-0095); "
-        "new CSV ingest sites enter this census by name"
+        "stated — zero remain; all 7 sites adopted (4 closed in wave 29, "
+        "3 adopted from birth in waves 30, 31 and 32, ADR-0094/ADR-0095/"
+        "ADR-0096); new CSV ingest sites enter this census by name"
     ),
 }
 

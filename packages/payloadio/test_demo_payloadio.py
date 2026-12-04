@@ -67,12 +67,12 @@ class TestDemoPayloadio(unittest.TestCase):
         p = demo_payloadio.run_demo()
         census = {d["name"]: d for d in p["drills"]}["adoption-census"]
         # post-registration live state (wave-20 gotcha applied):
-        # 41 registered payloads + 1 self-excluded = 42; 35 writer
+        # 42 registered payloads + 1 self-excluded = 43; 36 writer
         # modules, all via the seam; the one raw write-open is the
         # declared ledgeranchor tmpdir exception.
-        self.assertEqual(census["payloads"], 42)
-        self.assertEqual(census["writer_modules"], 35)
-        self.assertEqual(census["via_seam"], 35)
+        self.assertEqual(census["payloads"], 43)
+        self.assertEqual(census["writer_modules"], 36)
+        self.assertEqual(census["via_seam"], 36)
         self.assertEqual(census["raw_write_opens"], 4)
         self.assertEqual(census["declared_exceptions"], 2)
         self.assertEqual(census["offenders"], [])

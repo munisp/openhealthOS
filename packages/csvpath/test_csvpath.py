@@ -49,10 +49,11 @@ class TestRuleVocabulary(unittest.TestCase):
 
 
 class TestRegistryHygiene(unittest.TestCase):
-    def test_six_rulesets_pinned(self):
-        self.assertEqual(len(csvpath.RULESETS), 6)
+    def test_seven_rulesets_pinned(self):
+        self.assertEqual(len(csvpath.RULESETS), 7)
         self.assertEqual(sorted(csvpath.RULESETS.keys()),
-                         ["chw-roster", "claims-batch", "facility-import",
+                         ["acroform-fields-v1", "chw-roster",
+                          "claims-batch", "facility-import",
                           "graph-edges", "graph-nodes",
                           "psp-settlement-csv-v1"])
 
@@ -340,19 +341,20 @@ class TestCensus(unittest.TestCase):
         c = csvpath.census()
         self.assertEqual(c["adapter"], "stdlib-cleanroom")
         self.assertEqual(c["kind_count"], 10)
-        self.assertEqual(c["ruleset_count"], 6)
-        self.assertEqual(len(c["digests"]), 6)
+        self.assertEqual(c["ruleset_count"], 7)
+        self.assertEqual(len(c["digests"]), 7)
 
     def test_adoption_census_complete(self):
         c = csvpath.census()
         adoption = c["adoption"]
-        self.assertEqual(len(adoption["sites"]), 6)
-        self.assertEqual(adoption["adopted_count"], 6)
+        self.assertEqual(len(adoption["sites"]), 7)
+        self.assertEqual(adoption["adopted_count"], 7)
         self.assertIn("stated", adoption["remainder"])
-        self.assertIn("ADR-0095", adoption["remainder"])
+        self.assertIn("ADR-0096", adoption["remainder"])
         paths = [site["path"] for site in adoption["sites"]]
         self.assertIn("packages/xlsxport/xlsxport.py", paths)
         self.assertIn("packages/docxport/docxport.py", paths)
+        self.assertIn("packages/pdfport/pdfport.py", paths)
         for site in adoption["sites"]:
             self.assertTrue(site["adopted"])
             self.assertTrue(site["path"])
