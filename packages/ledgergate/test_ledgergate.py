@@ -89,12 +89,12 @@ class TestRealTree(unittest.TestCase):
         self.assertEqual(self.summary["red_verdicts"], 0)
 
     def test_census_pins(self):
-        # wave-23 normalised ledger: 231 parent rows (incl. this wave's
+        # wave-23 normalised ledger: 232 parent rows (incl. this wave's
         # own row), 3 sub-rows, no
         # duplicates, no gaps, fully ascending
-        self.assertEqual(self.summary["rows"], 234)
+        self.assertEqual(self.summary["rows"], 235)
         self.assertEqual(self.summary["sub_rows"], 3)
-        self.assertEqual(self.summary["max_number"], 234)
+        self.assertEqual(self.summary["max_number"], 235)
         self.assertEqual(self.summary["duplicates"], [])
         self.assertEqual(self.summary["gaps"], [])
         self.assertEqual(self.summary["out_of_order"], [])

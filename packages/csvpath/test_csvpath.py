@@ -346,9 +346,12 @@ class TestCensus(unittest.TestCase):
     def test_adoption_census_complete(self):
         c = csvpath.census()
         adoption = c["adoption"]
-        self.assertEqual(len(adoption["sites"]), 4)
-        self.assertEqual(adoption["adopted_count"], 4)
+        self.assertEqual(len(adoption["sites"]), 5)
+        self.assertEqual(adoption["adopted_count"], 5)
         self.assertIn("stated", adoption["remainder"])
+        self.assertIn("ADR-0094", adoption["remainder"])
+        paths = [site["path"] for site in adoption["sites"]]
+        self.assertIn("packages/xlsxport/xlsxport.py", paths)
         for site in adoption["sites"]:
             self.assertTrue(site["adopted"])
             self.assertTrue(site["path"])

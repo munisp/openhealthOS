@@ -40,6 +40,7 @@ RECIPES = [
     {'name': 'sketchproof', 'package': 'packages/sketchport', 'kind': 'file', 'write': "__import__('demo_sketchport').main()", 'paths': ['apps/pwa/sketchproof.json']},
     {'name': 'medproof', 'package': 'packages/medgemma', 'kind': 'file', 'write': "__import__('demo_medgemma').main()", 'paths': ['apps/pwa/medproof.json']},
     {'name': 'csvproof', 'package': 'packages/csvpath', 'kind': 'file', 'write': "__import__('demo_csvpath').main()", 'paths': ['apps/pwa/csvproof.json']},
+    {'name': 'xlsxproof', 'package': 'packages/xlsxport', 'kind': 'file', 'write': "__import__('demo_xlsxport').main()", 'paths': ['apps/pwa/xlsxproof.json']},
     {'name': 'agentwrite', 'package': 'packages/agentwrite', 'kind': 'file', 'write': "__import__('demo_agentwrite').main()", 'paths': ['apps/pwa/agentwrite.json']},
     {'name': 'appmarket', 'package': 'packages/appmarket', 'kind': 'file', 'write': "import os; import demo_appmarket as d; d.export_appmarket(d.seed_appmarket(), os.path.join(os.getcwd(), '..', '..', 'apps', 'pwa', 'appmarket.json'))", 'paths': ['apps/pwa/appmarket.json']},
     {'name': 'charting', 'package': 'packages/charting', 'kind': 'file', 'write': "import os; import demo_charting as d; d.export_charting(d.seed_charting(), os.path.join(os.getcwd(), '..', '..', 'apps', 'pwa', 'charting.json'))", 'paths': ['apps/pwa/charting.json']},

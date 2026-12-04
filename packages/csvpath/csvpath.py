@@ -35,6 +35,11 @@ Doctrines honoured:
   their own output before bytes reach disk; the settlement parser
   validates raw bytes before parsing — shape violations named, never an
   int() crash.
+
+1.2.0 (wave 30, ADR-0094) — the workbook wave:
+- The XLSX bridge (packages/xlsxport) validates rows through the pinned
+  rulesets from birth: ADOPTION gains its 5th site, adopted from birth —
+  a bridge that never parses without the pinned contract.
 """
 
 import csv
@@ -46,7 +51,7 @@ import re
 import sys
 from datetime import datetime
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. Unlike storageport/sketchport there is no wheel;
@@ -312,11 +317,16 @@ ADOPTION = {
          "via": "_parse_csv_v1 validates raw settlement bytes against the "
                 "pinned psp-settlement-csv-v1 ruleset before parsing — "
                 "violations named, never an int() crash"},
+        {"path": "packages/xlsxport/xlsxport.py",
+         "adopted": True,
+         "via": "rows validate through csvpath rulesets from birth — the "
+                "bridge never parses without the pinned contract"},
     ],
-    "adopted_count": 4,
+    "adopted_count": 5,
     "remainder": (
-        "stated — zero remain; all 4 sites adopted in wave 29 (ADR-0093); "
-        "new CSV ingest sites enter this census by name"
+        "stated — zero remain; all 5 sites adopted (4 closed in wave 29, "
+        "1 adopted from birth in wave 30, ADR-0094); new CSV ingest sites "
+        "enter this census by name"
     ),
 }
 
