@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dicomproof — OpenHealth OS</title>
+<link rel="stylesheet" href="css/depth-theme.css">
+<link id="brandcss" rel="stylesheet" href="css/brand.cv.css">
+</head>
+<body>
+<header>
+  <h1>Dicomproof — clean-room imaging bridge behind pinned rulesets</h1>
+  <div class="meta" id="hdr">loading…</div>
+</header>
+<main>
+  <div class="demo-banner">Deterministic fixture: ministry-style Part-10 imaging files built and read entirely in the stdlib, validated through csvpath's sha256-pinned rulesets. ADR-0098: a pinned <b>DICOM subset</b> — 128-byte preamble, DICM prefix, file-meta group, one data set in Explicit VR Little Endian — is the whole reader. pydicom is <b>refused for dependency purity, not licence</b> (ADR-0005): a wheel would demand another amendment; the subset needs none — so this clean-room bridge is the <b>only adapter</b>, not a degraded fallback of anything. <b>The transfer syntax is declared, never sniffed</b>: only Explicit VR Little Endian is read; implicit, big-endian and deflated refuse naming the UID — declaration is an operator act, never inference. <b>Pixel data is never data</b> — bytes and frames are counted and stated, never decoded; a pixel-only file refuses naming its pixel count. <b>Absence is not a value</b>: a required tag absent from the data set is named in absent_tags and its empty row fails the pinned not_empty rule — stated twice, never silently filled. <b>Sequences are never flattened</b>: SQ refuses naming the tag; binary VRs refuse naming the VR; private and unknown tags refuse — the registry is closed data. <b>Refusals name the doctrine</b>: encapsulated transfer syntaxes are operator-transcodes-upstream; encapsulated pixel data refuses the same way. Rows serialize deterministically into the pinned rulesets — <b>the checksum is the contract</b>; any ruleset edit moves the pin and fails loudly. Adoption is census data: the bridge is adopted from birth — the census names 9 ingest sites, all adopted.</div>
+
+  <div class="card">
+    <h2>The live census — rulesets as data, the bridge adopted from birth</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-num" id="k-adapter"></div><div class="kpi-label">adapter</div></div>
+      <div class="kpi"><div class="kpi-num" id="k-kinds"></div><div class="kpi-label">rule kinds</div></div>
+      <div class="kpi"><div class="kpi-num" id="k-rulesets"></div><div class="kpi-label">rulesets</div></div>
+      <div class="kpi"><div class="kpi-num" id="k-sites"></div><div class="kpi-label">ingest sites</div></div>
+    </div>
+    <div id="census" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Eight drills — deterministic files, stated refusals, adoption from birth</h2>
+    <div id="drills"></div>
+  </div>
+
+  <div class="card">
+    <h2>The mechanism — clean room, pinned contract</h2>
+    <div id="mechanism"></div>
+  </div>
+
+  <div class="card">
+    <h2>The doctrine</h2>
+    <div id="doctrine"></div>
+  </div>
+
+  <div class="card">
+    <h2>Integrity</h2>
+    <div class="row"><b>Payload sha256</b><span class="mono" id="sha"></span></div>
+    <div class="row"><b>Stamp contract</b><span class="mono" id="contract"></span></div>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const badge = (sev) => sev === "green" ? "ok" :
+  sev === "amber" ? "warn" : "bad";
+
+fetch("./dicomproof.json", { cache: "no-store" }).then((r) => r.json()).then((p) => {
+  $("hdr").textContent = p.demo + " · generated " + p.generated_at +
+    " · sha256 " + p.sha256.slice(0, 12) + "…";
+
+  const a = p.adapter;
+  $("k-adapter").textContent = a.adapter;
+  $("k-kinds").textContent = a.kind_count;
+  $("k-rulesets").textContent = a.ruleset_count;
+  $("k-sites").textContent = a.adoption.sites.length;
+  $("census").innerHTML =
+    '<div class="row"><span class="badge ' +
+    (a.adoption.adopted_count === a.adoption.sites.length ? "ok" : "warn") +
+    '">' +
+    a.adoption.sites.length + " ingest sites · " + a.adoption.adopted_count +
+    (a.adoption.adopted_count === a.adoption.sites.length
+     ? " adopted — census complete" : " adopted — stated remainder") +
+    "</span><span>adapter " + esc(a.adapter) +
+    " · refused library: " + esc(a.refused_library) + "</span></div>" +
+    '<div class="row"><b>bridge</b><span>refused dependency: ' +
+    esc(a.bridge.refused_dependency) + "</span></div>" +
+    '<div class="row"><b>subset</b><span>' +
+    esc(a.bridge.subset) + "</span></div>" +
+    '<div class="row"><b>pixels</b><span>extracts_pixels ' +
+    esc(a.bridge.extracts_pixels) +
+    " — pixel data is never data; only declared tags become rows</span></div>" +
+    '<div class="row"><b>sequences</b><span>flattens_sequences ' +
+    esc(a.bridge.flattens_sequences) +
+    " — sequences refuse naming the tag; the operator expands upstream</span></div>" +
+    '<div class="row"><b>registry</b><span>' +
+    esc(a.bridge.registry_tags) + " tags declared · " +
+    esc(a.bridge.required_tags) + " required (type 1)</span></div>" +
+    '<div class="row"><b>rule kinds</b><span class="mono">' +
+    esc(a.kinds.join(", ")) + "</span></div>" +
+    '<div class="row"><b>rulesets</b><span class="mono">' +
+    esc(a.rulesets.join(", ")) +
+    " — sha256-pinned in inferlock as fmt ruleset</span></div>" +
+    '<div class="row"><b>adoption sites</b><span class="mono">' +
+    esc(a.adoption.sites.map((s) => s.path).join(" · ")) + "</span></div>";
+
+  $("drills").innerHTML = p.drills.map((d) =>
+    '<div class="row"><span class="badge ' + badge(d.severity) + '">' +
+    esc(d.severity) + "</span><span><b>" + esc(d.name) + "</b> — " +
+    esc((d.evidence || []).join(" · ")) + "</span></div>").join("");
+
+  const m = p.mechanism;
+  $("mechanism").innerHTML =
+    '<div class="row"><b>mechanism</b><span class="mono">' + esc(m.name) + "</span></div>" +
+    '<div class="row"><b>port</b><span class="mono">' + esc(m.port) + "</span></div>" +
+    '<div class="row"><b>rail</b><span>' + esc(m.rail) + "</span></div>" +
+    '<div class="row"><b>licence</b><span>' + esc(m.licence) + "</span></div>" +
+    '<div class="row"><b>guessing</b><span>' + esc(m.guessing) + "</span></div>" +
+    '<div class="row"><b>registry scope</b><span>' + esc(p.registry_scope.entries) +
+    " rulesets · " + esc(p.registry_scope.kinds) + " kinds · fail_closed " +
+    esc(p.registry_scope.fail_closed) + "</span></div>";
+
+  $("doctrine").innerHTML = p.doctrine.map((line) =>
+    '<div class="row"><span class="badge ok">doctrine</span><span>' +
+    esc(line) + "</span></div>").join("");
+
+  $("sha").textContent = p.sha256;
+  $("contract").textContent = p.self_integrity.contract;
+}).catch((e) => { $("hdr").textContent = "failed to load dicomproof.json: " + e; });
+</script>
+</body>
+</html>

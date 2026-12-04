@@ -58,6 +58,12 @@ Doctrines honoured:
   ADOPTION gains its 8th site, adopted from birth. Prose is never
   data — only declared tables become rows, and merges are never
   flattened.
+
+1.6.0 (wave 34, ADR-0098) — the imaging wave:
+- The DICOM bridge (packages/dicomport) validates declared tag rows
+  through the pinned dicom-tags-v1 ruleset from birth: ADOPTION gains
+  its 9th site, adopted from birth. Pixel data is never data — only
+  declared tags become rows, and sequences are never flattened.
 """
 
 import csv
@@ -69,7 +75,7 @@ import re
 import sys
 from datetime import datetime
 
-__version__ = "1.5.0"
+__version__ = "1.6.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. Unlike storageport/sketchport there is no wheel;
@@ -320,6 +326,24 @@ RULESETS = {
                 {"kind": "present"}, {"kind": "not_empty"}]},
         ],
     },
+    "dicom-tags-v1": {
+        "version": "1.0.0",
+        "description": "DICOM tag pairs — imaging metadata ingest "
+                       "(row order follows the declared data-element "
+                       "order in the file, never sorted)",
+        "delimiter": ",",
+        "encoding": "utf-8",
+        "allow_extra": False,
+        "columns": [
+            {"name": "tag_name", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"},
+                {"kind": "unique"},
+                {"kind": "regex",
+                 "pattern": r"^[A-Za-z][A-Za-z0-9_.\-() ]*$"}]},
+            {"name": "tag_value", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"}]},
+        ],
+    },
 }
 
 # Digests computed from data — an edit moves the pin and fails loudly.
@@ -391,13 +415,19 @@ ADOPTION = {
                 "rulesets from birth — the bridge never parses without "
                 "the pinned contract, prose is never data, and merges "
                 "are never flattened"},
+        {"path": "packages/dicomport/dicomport.py",
+         "adopted": True,
+         "via": "declared tag rows validate through csvpath rulesets "
+                "from birth — the bridge never parses without the "
+                "pinned contract, pixel data is never data, and "
+                "sequences are never flattened"},
     ],
-    "adopted_count": 8,
+    "adopted_count": 9,
     "remainder": (
-        "stated — zero remain; all 8 sites adopted (4 closed in wave "
-        "29, 4 adopted from birth in waves 30, 31, 32 and 33, "
-        "ADR-0094/ADR-0095/ADR-0096/ADR-0097); new CSV ingest sites "
-        "enter this census by name"
+        "stated — zero remain; all 9 sites adopted (4 closed in wave "
+        "29, 5 adopted from birth in waves 30, 31, 32, 33 and 34, "
+        "ADR-0094/ADR-0095/ADR-0096/ADR-0097/ADR-0098); new CSV ingest "
+        "sites enter this census by name"
     ),
 }
 

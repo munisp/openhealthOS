@@ -25,7 +25,7 @@ Eight drills:
 7. absence-is-not-a-value — an empty cell is named in absent_cells and
    its empty string fails the pinned not_empty rule: stated twice,
    never silently filled.
-8. adoption-census-eight-sites — the census names 8 ingest sites, all
+8. adoption-census-nine-sites — the census names 9 ingest sites, all
    adopted; pptxport adopted from birth (wave 33, ADR-0097); the drill
    is self-retiring — any regression turns it amber.
 """
@@ -241,7 +241,7 @@ TRUTH = {
         "prose-never-data",
         "merges-refused-never-flattened",
         "absence-is-not-a-value",
-        "adoption-census-eight-sites",
+        "adoption-census-nine-sites",
     ],
     "severities": ["green", "green", "green", "green",
                    "green", "green", "green", "green"],
@@ -533,9 +533,10 @@ def _drill_absence_is_not_a_value():
     }
 
 
-def _drill_adoption_census_eight_sites():
-    """The census names 8 ingest sites, all adopted — pptxport adopted
-    from birth (wave 33, ADR-0097). Self-retiring: any site regressing
+def _drill_adoption_census_nine_sites():
+    """The census names 9 ingest sites, all adopted — pptxport adopted
+    from birth (wave 33, ADR-0097), dicomport adopted from birth
+    (wave 34, ADR-0098). Self-retiring: any site regressing
     turns the drill amber again."""
     adoption = csvpath.census()["adoption"]
     all_adopted = all(site["adopted"] is True
@@ -544,7 +545,7 @@ def _drill_adoption_census_eight_sites():
                      for site in adoption["sites"])
     severity = "green" if all_adopted else "amber"
     return {
-        "name": "adoption-census-eight-sites",
+        "name": "adoption-census-nine-sites",
         "fate": severity,
         "severity": severity,
         "sites_count": len(adoption["sites"]),
@@ -583,7 +584,7 @@ def run_demo() -> dict:
             _drill_prose_never_data(),
             _drill_merges_refused_never_flattened(),
             _drill_absence_is_not_a_value(),
-            _drill_adoption_census_eight_sites(),
+            _drill_adoption_census_nine_sites(),
         ],
         "doctrine": [
             "python-pptx is refused for dependency purity, not licence "
@@ -604,7 +605,7 @@ def run_demo() -> dict:
             "strips-macros-upstream",
             "the checksum is the contract — rows validate through "
             "csvpath's sha256-pinned rulesets; adoption is census data "
-            "— pptxport adopted from birth; the census names 8 sites, "
+            "— pptxport adopted from birth; the census names 9 sites, "
             "all adopted",
         ],
         "self_integrity": {"contract": "compact"},

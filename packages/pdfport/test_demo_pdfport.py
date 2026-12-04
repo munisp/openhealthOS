@@ -115,12 +115,12 @@ class TestPayloadShape(unittest.TestCase):
         self.assertTrue(drill["absence_named_in_violations"])
         self.assertEqual(drill["verdict"], "fail")
 
-    def test_adoption_census_eight_sites_green(self):
+    def test_adoption_census_nine_sites_green(self):
         body = demo_pdfport.run_demo()
         drill = next(d for d in body["drills"]
-                     if d["name"] == "adoption-census-eight-sites")
-        self.assertEqual(drill["sites_count"], 8)
-        self.assertEqual(drill["adopted_count"], 8)
+                     if d["name"] == "adoption-census-nine-sites")
+        self.assertEqual(drill["sites_count"], 9)
+        self.assertEqual(drill["adopted_count"], 9)
         self.assertTrue(drill["pdfport_named"])
         self.assertTrue(drill["all_adopted"])
         self.assertIn("ADR-0097", drill["remainder"])
@@ -138,7 +138,7 @@ class TestPayloadShape(unittest.TestCase):
 
     def test_registry_scope_counts_pinned(self):
         body = demo_pdfport.run_demo()
-        self.assertEqual(body["registry_scope"]["entries"], 8)
+        self.assertEqual(body["registry_scope"]["entries"], 9)
         self.assertEqual(body["registry_scope"]["kinds"], 10)
         self.assertTrue(body["registry_scope"]["fail_closed"])
 
