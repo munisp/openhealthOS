@@ -64,6 +64,11 @@ Doctrines honoured:
   through the pinned dicom-tags-v1 ruleset from birth: ADOPTION gains
   its 9th site, adopted from birth. Pixel data is never data — only
   declared tags become rows, and sequences are never flattened.
+1.7.0 (wave 35, ADR-0099) — the messaging wave:
+- The HL7 v2 bridge (packages/hl7port) validates declared field rows
+  through the pinned hl7-fields-v1 ruleset from birth: ADOPTION gains
+  its 10th site, adopted from birth. Components are never exploded —
+  only declared fields become rows, and batches are never split.
 """
 
 import csv
@@ -75,7 +80,7 @@ import re
 import sys
 from datetime import datetime
 
-__version__ = "1.6.0"
+__version__ = "1.7.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. Unlike storageport/sketchport there is no wheel;
@@ -344,6 +349,24 @@ RULESETS = {
                 {"kind": "present"}, {"kind": "not_empty"}]},
         ],
     },
+    "hl7-fields-v1": {
+        "version": "1.0.0",
+        "description": "HL7 v2.x field pairs — clinical messaging "
+                       "ingest (row order follows the wire order, "
+                       "never sorted; repetitions are legal — no "
+                       "unique rule, duplicates are the shape of the "
+                       "wire)",
+        "delimiter": ",",
+        "encoding": "utf-8",
+        "allow_extra": False,
+        "columns": [
+            {"name": "field_name", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"},
+                {"kind": "regex", "pattern": r"^[A-Z0-9]{3}-[0-9]+$"}]},
+            {"name": "field_value", "kinds": [
+                {"kind": "present"}, {"kind": "not_empty"}]},
+        ],
+    },
 }
 
 # Digests computed from data — an edit moves the pin and fails loudly.
@@ -421,13 +444,19 @@ ADOPTION = {
                 "from birth — the bridge never parses without the "
                 "pinned contract, pixel data is never data, and "
                 "sequences are never flattened"},
+        {"path": "packages/hl7port/hl7port.py",
+         "adopted": True,
+         "via": "declared field rows validate through csvpath rulesets "
+                "from birth — the bridge never parses without the "
+                "pinned contract, components are never exploded, and "
+                "batches are never split"},
     ],
-    "adopted_count": 9,
+    "adopted_count": 10,
     "remainder": (
-        "stated — zero remain; all 9 sites adopted (4 closed in wave "
-        "29, 5 adopted from birth in waves 30, 31, 32, 33 and 34, "
-        "ADR-0094/ADR-0095/ADR-0096/ADR-0097/ADR-0098); new CSV ingest "
-        "sites enter this census by name"
+        "stated — zero remain; all 10 sites adopted (4 closed in wave "
+        "29, 6 adopted from birth in waves 30, 31, 32, 33, 34 and 35, "
+        "ADR-0094/ADR-0095/ADR-0096/ADR-0097/ADR-0098/ADR-0099); new "
+        "CSV ingest sites enter this census by name"
     ),
 }
 

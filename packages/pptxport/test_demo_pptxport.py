@@ -126,20 +126,20 @@ class TestPayloadShape(unittest.TestCase):
         self.assertTrue(drill["absence_named_in_violations"])
         self.assertEqual(drill["verdict"], "fail")
 
-    def test_adoption_census_nine_sites_green(self):
+    def test_adoption_census_ten_sites_green(self):
         body = demo_pptxport.run_demo()
         drill = next(d for d in body["drills"]
-                     if d["name"] == "adoption-census-nine-sites")
+                     if d["name"] == "adoption-census-ten-sites")
         self.assertEqual(drill["severity"], "green")
-        self.assertEqual(drill["sites_count"], 9)
-        self.assertEqual(drill["adopted_count"], 9)
+        self.assertEqual(drill["sites_count"], 10)
+        self.assertEqual(drill["adopted_count"], 10)
         self.assertTrue(drill["pptxport_named"])
         self.assertTrue(drill["all_adopted"])
         self.assertIn("ADR-0097", drill["remainder"])
 
     def test_registry_scope_counts_pinned(self):
         body = demo_pptxport.run_demo()
-        self.assertEqual(body["registry_scope"]["entries"], 9)
+        self.assertEqual(body["registry_scope"]["entries"], 10)
         self.assertEqual(body["registry_scope"]["kinds"], 10)
         self.assertTrue(body["registry_scope"]["fail_closed"])
 
@@ -161,7 +161,7 @@ class TestPayloadShape(unittest.TestCase):
         self.assertIn("prose is never data", joined)
         self.assertIn("absence is not a value", joined)
         self.assertIn("merges are never flattened", joined)
-        self.assertIn("9 sites", joined)
+        self.assertIn("10 sites", joined)
 
 
 class TestFileEmission(unittest.TestCase):

@@ -44,6 +44,7 @@ RECIPES = [
     {'name': 'docxproof', 'package': 'packages/docxport', 'kind': 'file', 'write': "__import__('demo_docxport').main()", 'paths': ['apps/pwa/docxproof.json']},
     {'name': 'slidesproof', 'package': 'packages/pptxport', 'kind': 'file', 'write': "__import__('demo_pptxport').main()", 'paths': ['apps/pwa/slidesproof.json']},
     {'name': 'dicomproof', 'package': 'packages/dicomport', 'kind': 'file', 'write': "__import__('demo_dicomport').main()", 'paths': ['apps/pwa/dicomproof.json']},
+    {'name': 'hl7proof', 'package': 'packages/hl7port', 'kind': 'file', 'write': "__import__('demo_hl7port').main()", 'paths': ['apps/pwa/hl7proof.json']},
     {'name': 'pdfproof', 'package': 'packages/pdfport', 'kind': 'file', 'write': "__import__('demo_pdfport').main()", 'paths': ['apps/pwa/pdfproof.json']},
     {'name': 'agentwrite', 'package': 'packages/agentwrite', 'kind': 'file', 'write': "__import__('demo_agentwrite').main()", 'paths': ['apps/pwa/agentwrite.json']},
     {'name': 'appmarket', 'package': 'packages/appmarket', 'kind': 'file', 'write': "import os; import demo_appmarket as d; d.export_appmarket(d.seed_appmarket(), os.path.join(os.getcwd(), '..', '..', 'apps', 'pwa', 'appmarket.json'))", 'paths': ['apps/pwa/appmarket.json']},

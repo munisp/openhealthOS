@@ -49,13 +49,13 @@ class TestRuleVocabulary(unittest.TestCase):
 
 
 class TestRegistryHygiene(unittest.TestCase):
-    def test_nine_rulesets_pinned(self):
-        self.assertEqual(len(csvpath.RULESETS), 9)
+    def test_ten_rulesets_pinned(self):
+        self.assertEqual(len(csvpath.RULESETS), 10)
         self.assertEqual(sorted(csvpath.RULESETS.keys()),
                          ["acroform-fields-v1", "chw-roster",
                           "claims-batch", "dicom-tags-v1",
                           "facility-import", "graph-edges", "graph-nodes",
-                          "psp-settlement-csv-v1",
+                          "hl7-fields-v1", "psp-settlement-csv-v1",
                           "slide-indicators-v1"])
 
     def test_digests_64_lowercase_hex(self):
@@ -342,22 +342,23 @@ class TestCensus(unittest.TestCase):
         c = csvpath.census()
         self.assertEqual(c["adapter"], "stdlib-cleanroom")
         self.assertEqual(c["kind_count"], 10)
-        self.assertEqual(c["ruleset_count"], 9)
-        self.assertEqual(len(c["digests"]), 9)
+        self.assertEqual(c["ruleset_count"], 10)
+        self.assertEqual(len(c["digests"]), 10)
 
     def test_adoption_census_complete(self):
         c = csvpath.census()
         adoption = c["adoption"]
-        self.assertEqual(len(adoption["sites"]), 9)
-        self.assertEqual(adoption["adopted_count"], 9)
+        self.assertEqual(len(adoption["sites"]), 10)
+        self.assertEqual(adoption["adopted_count"], 10)
         self.assertIn("stated", adoption["remainder"])
-        self.assertIn("ADR-0098", adoption["remainder"])
+        self.assertIn("ADR-0099", adoption["remainder"])
         paths = [site["path"] for site in adoption["sites"]]
         self.assertIn("packages/xlsxport/xlsxport.py", paths)
         self.assertIn("packages/docxport/docxport.py", paths)
         self.assertIn("packages/pdfport/pdfport.py", paths)
         self.assertIn("packages/pptxport/pptxport.py", paths)
         self.assertIn("packages/dicomport/dicomport.py", paths)
+        self.assertIn("packages/hl7port/hl7port.py", paths)
         for site in adoption["sites"]:
             self.assertTrue(site["adopted"])
             self.assertTrue(site["path"])
