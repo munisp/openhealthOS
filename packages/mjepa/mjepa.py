@@ -43,6 +43,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "inferlock"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "vectorport"))
 
 from inferlock import (  # noqa: E402
     ArtifactRegistry,
@@ -51,8 +52,9 @@ from inferlock import (  # noqa: E402
     run as _inferlock_run,
     verify_rerun,
 )
+import vectorport  # noqa: E402
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. There is no wheel to install: the production path is
@@ -290,19 +292,74 @@ CANNED_OUTPUTS = {
     "ministry-av-retrieval": {
         "draft": True,
         "modality": "audio-video",
-        "matches": [
-            {"content_id": "chw-training-av-0017", "score": 0.93},
-            {"content_id": "chw-training-av-0102", "score": 0.88},
-            {"content_id": "ministry-campaign-av-0009", "score": 0.81},
-        ],
+        "retrieval_via": "vectorport:ministry-av-embeddings",
+        "note": (
+            "matches are COMPUTED through vectorport at execution time "
+            "(ADR-0101) — never replayed from an inline canned list"
+        ),
     },
+}
+
+# ---------------------------------------------------------------------------
+# Retrieval adoption (ADR-0101, wave 37): ministry-av-retrieval is the
+# FIRST adopter of the estate embedding index — from vectorport's birth.
+# The canned rail derives the query embedding deterministically from the
+# query reference (sha256-seeded fixture derivation, not a trained
+# encoder) and ranks a pinned canned corpus through vectorport exact
+# scan. A seam unadopted by its own estate is decoration.
+# ---------------------------------------------------------------------------
+
+RETRIEVAL_INDEX = {
+    "engine": "vectorport",
+    "engine_version": vectorport.__version__,
+    "index": "ministry-av-embeddings",
+    "dims": 8,
+    "metric": "cosine",
+    "k": 3,
+    "adopted_from_birth": "wave 37 (ADR-0101)",
+}
+
+
+def _derive_canned_embedding(ref):
+    """Deterministic fixture derivation: sha256 of the reference mapped
+    to an 8-dim vector in [-1, 1). This is a pinned fixture, not a
+    trained encoder — it exists so the canned rail exercises the REAL
+    index instead of replaying inline matches."""
+    digest = hashlib.sha256(
+        ("mjepa-canned-query:" + str(ref)).encode("utf-8")).digest()
+    return [(digest[i] / 255.0) * 2.0 - 1.0 for i in range(8)]
+
+
+def _corpus_digest(content_id):
+    return hashlib.sha256(
+        ("mjepa-canned-corpus:" + content_id).encode("utf-8")).hexdigest()
+
+
+CANNED_CORPUS = {
+    "ministry-training-av": (
+        {"content_id": "chw-training-av-0017",
+         "vector": [0.412, -0.221, 0.638, 0.105, -0.553, 0.287, 0.190,
+                    -0.074]},
+        {"content_id": "chw-training-av-0102",
+         "vector": [0.377, -0.264, 0.601, 0.142, -0.498, 0.311, 0.228,
+                    -0.091]},
+        {"content_id": "ministry-campaign-av-0009",
+         "vector": [0.298, -0.183, 0.540, 0.087, -0.441, 0.246, 0.319,
+                    -0.132]},
+        {"content_id": "ministry-campaign-av-0021",
+         "vector": [-0.512, 0.388, -0.094, 0.633, 0.217, -0.356, 0.101,
+                    0.274]},
+        {"content_id": "chw-training-av-0033",
+         "vector": [-0.044, 0.519, -0.287, -0.401, 0.362, 0.048, -0.522,
+                    0.309]},
+    ),
 }
 
 CANNED_DIGEST = _canon(CANNED_OUTPUTS)
 
 CANNED_ARTIFACT = {
     "model_id": "mjepa-canned-fixture",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "fmt": "ruleset",
     "sha256": CANNED_DIGEST,
     "size_bytes": len(
@@ -432,7 +489,10 @@ def register_artifacts(registry):
 
 def canned_executor(contract, input_obj, artifact):
     """Deterministic replay: the suite/demonstration executor. Replays
-    the pinned canned output for the requested task. Unknown task
+    the pinned canned output for the requested task — except retrieval,
+    whose matches are COMPUTED through vectorport (ADR-0101): the query
+    embedding is a deterministic fixture derivation and the corpus is
+    pinned data, so the rail is still byte-deterministic. Unknown task
     refuses — absence is not a value."""
     task = input_obj.get("task")
     if task not in CANNED_OUTPUTS:
@@ -440,6 +500,38 @@ def canned_executor(contract, input_obj, artifact):
             "no canned output for task %r — refused: canned replay is a "
             "pinned fixture, not a trained encoder" % task
         )
+    if REGISTRY[task]["kind"] == "retrieval":
+        corpus_name = input_obj.get("corpus", "ministry-training-av")
+        if corpus_name not in CANNED_CORPUS:
+            raise JepaRefusal(
+                "unknown canned corpus %r — refused: closed fixture "
+                "data; candidates: %s"
+                % (corpus_name, sorted(CANNED_CORPUS))
+            )
+        query_vector = _derive_canned_embedding(
+            input_obj.get("query_ref", task))
+        index = vectorport.make_from_registry(RETRIEVAL_INDEX["index"])
+        for entry in CANNED_CORPUS[corpus_name]:
+            vectorport.add(index, entry["content_id"], entry["vector"],
+                           _corpus_digest(entry["content_id"]))
+        result = vectorport.query(index, query_vector,
+                                  k=RETRIEVAL_INDEX["k"])
+        return {
+            "executor": ADAPTER_CANNED,
+            "task": task,
+            "output": {
+                "draft": True,
+                "modality": CANNED_OUTPUTS[task]["modality"],
+                "index": RETRIEVAL_INDEX["index"],
+                "index_engine": vectorport.ADAPTER,
+                "metric": result["metric"],
+                "corpus": corpus_name,
+                "corpus_size": result["population"],
+                "returned": result["returned"],
+                "truncated": result["truncated"],
+                "matches": result["matches"],
+            },
+        }
     return {
         "executor": ADAPTER_CANNED,
         "task": task,
@@ -584,6 +676,13 @@ def census(provider=None):
         "registry_entries": sorted(REGISTRY.keys()),
         "entry_count": len(REGISTRY),
         "all_draft_only": all(e["draft_only"] for e in REGISTRY.values()),
+        "retrieval_index": {
+            "engine": RETRIEVAL_INDEX["engine"],
+            "engine_version": RETRIEVAL_INDEX["engine_version"],
+            "index": RETRIEVAL_INDEX["index"],
+            "metric": RETRIEVAL_INDEX["metric"],
+            "adopted_from_birth": RETRIEVAL_INDEX["adopted_from_birth"],
+        },
         "canned_artifact": {
             "model_id": CANNED_ARTIFACT["model_id"],
             "fmt": CANNED_ARTIFACT["fmt"],
@@ -601,6 +700,7 @@ __all__ = [
     "MODALITIES", "TIERS", "TIER_ORDER", "REGISTRY", "KINDS",
     "JepaError", "JepaRefusal",
     "CANNED_OUTPUTS", "CANNED_DIGEST", "CANNED_ARTIFACT", "LIVE_MANIFEST",
+    "RETRIEVAL_INDEX", "CANNED_CORPUS",
     "weights_present", "get_task", "check_tier", "check_modality",
     "check_operation", "register_artifacts",
     "canned_executor", "live_executor", "run_task", "rerun_and_verify",

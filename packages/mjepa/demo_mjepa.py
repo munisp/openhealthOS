@@ -38,7 +38,7 @@ import payloadio  # noqa: E402
 import mjepa  # noqa: E402
 from inferlock import ArtifactRegistry, InferenceContract, InferlockError  # noqa: E402
 
-DEMO_VERSION = "mjepaproof-demo@1.0.0"
+DEMO_VERSION = "mjepaproof-demo@1.1.0"
 CLOCK = "2026-12-06T00:00:00Z"
 OUT = os.path.join(
     os.path.dirname(__file__), "..", "..", "apps", "pwa", "mjepaproof.json"
@@ -51,6 +51,9 @@ MECHANISM = {
             "drift named by layer",
     "licence": mjepa.LICENCE["name"],
     "weights": "not published by Meta — operator trains or pins by sha256",
+    "retrieval": "ministry-av-retrieval computes matches through "
+                "vectorport exact scan (ADR-0101) — first adoption "
+                "site, from vectorport's birth",
 }
 
 REGISTRY_SCOPE = {
