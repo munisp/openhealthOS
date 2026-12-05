@@ -35,6 +35,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "groundcite"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "derive"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "imgfinding"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "mcptools"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "cdshooks"))
 
 from inferlock import (  # noqa: E402
     ArtifactRegistry,
@@ -47,8 +48,9 @@ import groundcite  # noqa: E402
 import derive  # noqa: E402
 import imgfinding  # noqa: E402
 import mcptools  # noqa: E402
+import cdshooks  # noqa: E402
 
-__version__ = "1.4.0"
+__version__ = "1.5.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. Unlike storageport/sketchport there is no wheel to
@@ -223,6 +225,21 @@ REGISTRY = {
             "the offline facility tier"
         ),
     },
+    "cds-suggestion-draft": {
+        "kind": "generative",
+        "min_tier": "hub-27b",
+        "draft_only": True,
+        "modality": "text",
+        "tier_reason": (
+            "MedGemma 2 26B MoE (2026-12-03) is the hub tier for "
+            "multi-step clinical reasoning; the estate's answer is "
+            "that generated reasoning PROPOSES suggestions and the "
+            "ratified cdshooks registry SERVES them — cards are "
+            "evidence-bearing proposals, never auto-executed orders; "
+            "AgentClinic evidence: 4B is poorly suited to multi-step "
+            "reasoning — the hub tier only"
+        ),
+    },
 }
 
 KINDS = ("generative", "classifier", "retrieval")
@@ -358,13 +375,28 @@ CANNED_OUTPUTS = {
             "write tool pends, and every outcome is hash-chained"
         ),
     },
+    # Metadata + pointer only: the CDS suggestion is PROPOSED and
+    # SERVED through cdshooks at execution time (ADR-0106) — cards are
+    # evidence-bearing proposals, never auto-executed orders. See the
+    # cds-suggestion branch of canned_executor.
+    "cds-suggestion-draft": {
+        "draft": True,
+        "modality": "text",
+        "cds_via": "cdshooks:news2-early-warning",
+        "note": (
+            "suggestions are PROPOSED and SERVED through cdshooks at "
+            "execution time (ADR-0106) — a card carries summary, "
+            "indicator, and source; unratified service never runs, "
+            "prefetch is a contract, no card auto-executes"
+        ),
+    },
 }
 
 CANNED_DIGEST = _canon(CANNED_OUTPUTS)
 
 CANNED_ARTIFACT = {
     "model_id": "medgemma-canned-fixture",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "fmt": "ruleset",
     "sha256": CANNED_DIGEST,
     "size_bytes": len(
@@ -718,6 +750,77 @@ def _canned_toolcall_answer():
     }
 
 
+# ---------------------------------------------------------------------------
+# Multi-step clinical reasoning (wave 42, ADR-0106). MedGemma 2's 26B
+# MoE headline is multi-step clinical reasoning at the hub tier. The
+# estate's answer: generated reasoning PROPOSES suggestions, the
+# ratified cdshooks registry SERVES them — cards are evidence-bearing
+# proposals, never auto-executed orders. A card carries summary,
+# indicator, and source; prefetch is a contract; an unratified service
+# never runs. medgemma is cdshooks' FIRST LLM adopter — from the
+# rail's demo wave.
+# ---------------------------------------------------------------------------
+
+REASONING = {
+    "engine": "cdshooks",
+    "engine_version": cdshooks.VERSION,
+    "pattern": "medgemma-2-multi-step-clinical-reasoning (2026-12-03)",
+    "service": "news2-early-warning",
+    "hook": "patient-view",
+    "unknown_hook_served": False,
+    "unratified_served": False,
+    "prefetch_improvised": False,
+    "auto_executes": False,
+    "adopted_from_birth": "wave 42 (ADR-0106)",
+}
+
+# Pinned canned CDS fixture: one patient-view call against the
+# news2-early-warning service with the pinned ICU vitals. Deterministic
+# fixture data: the same declared call rebuilds byte-identical cards —
+# NEWS2 14, high risk, single-parameter 3 on AVPU=V.
+CDS_FIXTURE = {
+    "service": "news2-early-warning",
+    "hook": "patient-view",
+    "context": {"patient_ref": "p-0042"},
+    "prefetch": {
+        "vitals": {
+            "rr": 24, "spo2": 92, "temp_c": 38.3, "sbp": 98,
+            "hr": 118, "avpu": "V", "on_oxygen": True,
+        },
+    },
+}
+
+
+def _cds_registry():
+    """A fresh registry with the built-in services ratified four-eyes:
+    proposer and approver are different hands, always."""
+    reg = cdshooks.CDSRegistry()
+    reg.load_builtins(proposer="dr-amina", approver="dr-bello")
+    return reg
+
+
+def _canned_cds_answer():
+    """Serve the fixture's CDS call THROUGH the ratified registry:
+    cards carry summary, indicator, and source; the audit chain
+    verifies. Cards are proposals — no card auto-executes an order."""
+    reg = _cds_registry()
+    result = reg.call(
+        CDS_FIXTURE["service"], hook=CDS_FIXTURE["hook"],
+        context=dict(CDS_FIXTURE["context"]),
+        prefetch={"vitals": dict(CDS_FIXTURE["prefetch"]["vitals"])},
+        caller="medgemma-draft")
+    return {
+        "service": CDS_FIXTURE["service"],
+        "hook": CDS_FIXTURE["hook"],
+        "context": CDS_FIXTURE["context"],
+        "cards": result["cards"],
+        "cards_count": len(result["cards"]),
+        "discovery_count": len(reg.discovery()["services"]),
+        "audit_verified": reg.verify_audit(),
+        "auto_executed": 0,
+    }
+
+
 # Expected live artifacts (operator pins sha256 at download — never vendored).
 LIVE_MANIFEST = [
     {
@@ -950,6 +1053,31 @@ def canned_executor(contract, input_obj, artifact):
                 ),
             },
         }
+    if task == "cds-suggestion-draft":
+        answer = _canned_cds_answer()
+        return {
+            "executor": ADAPTER_CANNED,
+            "task": task,
+            "output": {
+                "draft": True,
+                "modality": CANNED_OUTPUTS[task]["modality"],
+                "service": answer["service"],
+                "hook": answer["hook"],
+                "context": answer["context"],
+                "cards": answer["cards"],
+                "cards_count": answer["cards_count"],
+                "discovery_count": answer["discovery_count"],
+                "audit_verified": answer["audit_verified"],
+                "auto_executed": answer["auto_executed"],
+                "reasoning_engine": "cdshooks:" + cdshooks.VERSION,
+                "note": (
+                    "suggestions are PROPOSED and SERVED through "
+                    "cdshooks at execution time — cards carry summary, "
+                    "indicator, and source; prefetch is a contract; "
+                    "no card auto-executes an order (ADR-0106)"
+                ),
+            },
+        }
     return {
         "executor": ADAPTER_CANNED,
         "task": task,
@@ -1112,6 +1240,18 @@ def census(provider=None):
             "unaudited_outcome": TOOLCALLS["unaudited_outcome"],
             "adopted_from_birth": TOOLCALLS["adopted_from_birth"],
         },
+        "reasoning": {
+            "engine": REASONING["engine"],
+            "engine_version": REASONING["engine_version"],
+            "pattern": REASONING["pattern"],
+            "service": REASONING["service"],
+            "hook": REASONING["hook"],
+            "unknown_hook_served": REASONING["unknown_hook_served"],
+            "unratified_served": REASONING["unratified_served"],
+            "prefetch_improvised": REASONING["prefetch_improvised"],
+            "auto_executes": REASONING["auto_executes"],
+            "adopted_from_birth": REASONING["adopted_from_birth"],
+        },
         "canned_artifact": {
             "model_id": CANNED_ARTIFACT["model_id"],
             "fmt": CANNED_ARTIFACT["fmt"],
@@ -1130,6 +1270,7 @@ __all__ = [
     "DERIVATION", "SCORE_FIXTURE",
     "IMGEVIDENCE", "IMAGE_FIXTURE",
     "TOOLCALLS", "TOOL_FIXTURE",
+    "REASONING", "CDS_FIXTURE",
     "weights_present", "get_task", "check_tier", "register_artifacts",
     "canned_executor", "live_executor", "run_task", "rerun_and_verify",
     "census",

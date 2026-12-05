@@ -48,6 +48,57 @@ HOOKS = ("patient-view", "order-select", "order-sign",
          "encounter-discharge")
 INDICATORS = ("info", "warning", "critical")
 
+# ---------------------------------------------------- census as data
+
+# Adoption census as data: the estate's clinical-AI port adopted the
+# rail from its demo wave (wave 42, ADR-0106). Scope stated: built-in
+# clinical logic (earlywarn, drugkb) serves through this registry
+# directly; medgemma's cds-suggestion-draft is the estate's only LLM
+# task emitting CDS suggestions.
+ADOPTERS = ("packages/medgemma",)
+ADOPTED_FROM_BIRTH = "wave 42 (ADR-0106)"
+ADOPTION_SCOPE = (
+    "medgemma cds-suggestion-draft is the estate's only LLM task that "
+    "emits CDS suggestions; every other decision consumer (charting, "
+    "earlywarn, drugkb) serves through this registry directly — "
+    "census scope stated"
+)
+
+ADAPTER = "stdlib-exact"
+
+
+def census():
+    """The registry reports posture, vocabularies, adopters, and
+    adoption scope as computed data. Posture pins the negatives: an
+    unknown hook is never served, an unratified service never runs,
+    no call improvises its prefetch, and no card auto-executes — a
+    card is an evidence-bearing proposal, never an order."""
+    return {
+        "adapter": ADAPTER,
+        "version": VERSION,
+        "hooks": sorted(HOOKS),
+        "indicators": sorted(INDICATORS),
+        "services": len(BUILTIN_SERVICES),
+        "posture": {
+            "unknown_hook_served": False,
+            "unratified_served": False,
+            "prefetch_improvised": False,
+            "auto_executes": False,
+        },
+        "adopters": list(ADOPTERS),
+        "adopter_count": len(ADOPTERS),
+        "adopted_from_birth": ADOPTED_FROM_BIRTH,
+        "adoption_scope": ADOPTION_SCOPE,
+    }
+
+
+__all__ = [
+    "VERSION", "HOOKS", "INDICATORS", "ADAPTER",
+    "ADOPTERS", "ADOPTED_FROM_BIRTH", "ADOPTION_SCOPE",
+    "CDSError", "make_card", "BUILTIN_SERVICES", "CDSRegistry",
+    "census",
+]
+
 
 class CDSError(Exception):
     pass

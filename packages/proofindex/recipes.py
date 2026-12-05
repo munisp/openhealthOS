@@ -51,6 +51,7 @@ RECIPES = [
     {'name': 'deriveproof', 'package': 'packages/derive', 'kind': 'file', 'write': "__import__('demo_derive').main()", 'paths': ['apps/pwa/deriveproof.json']},
     {'name': 'imgproof', 'package': 'packages/imgfinding', 'kind': 'file', 'write': "__import__('demo_imgfinding').main()", 'paths': ['apps/pwa/imgproof.json']},
     {'name': 'toolproof', 'package': 'packages/mcptools', 'kind': 'file', 'write': "__import__('demo_mcptools').main()", 'paths': ['apps/pwa/toolproof.json']},
+    {'name': 'cdsproof', 'package': 'packages/cdshooks', 'kind': 'file', 'write': "__import__('demo_cdshooks').main()", 'paths': ['apps/pwa/cdsproof.json']},
     {'name': 'pdfproof', 'package': 'packages/pdfport', 'kind': 'file', 'write': "__import__('demo_pdfport').main()", 'paths': ['apps/pwa/pdfproof.json']},
     {'name': 'agentwrite', 'package': 'packages/agentwrite', 'kind': 'file', 'write': "__import__('demo_agentwrite').main()", 'paths': ['apps/pwa/agentwrite.json']},
     {'name': 'appmarket', 'package': 'packages/appmarket', 'kind': 'file', 'write': "import os; import demo_appmarket as d; d.export_appmarket(d.seed_appmarket(), os.path.join(os.getcwd(), '..', '..', 'apps', 'pwa', 'appmarket.json'))", 'paths': ['apps/pwa/appmarket.json']},

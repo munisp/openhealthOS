@@ -112,3 +112,30 @@ def test_audit_chain_verifies(registry):
     trail = registry._audit
     trail[0]["cards"] = 99
     assert not registry.verify_audit()
+
+
+
+def test_census_posture_all_false():
+    from cdshooks import census, VERSION, BUILTIN_SERVICES
+    c = census()
+    assert c["adapter"] == "stdlib-exact"
+    assert c["version"] == VERSION
+    assert c["services"] == len(BUILTIN_SERVICES)
+    assert c["hooks"] == ["encounter-discharge", "order-select",
+                          "order-sign", "patient-view"]
+    assert c["indicators"] == ["critical", "info", "warning"]
+    assert c["posture"] == {
+        "unknown_hook_served": False,
+        "unratified_served": False,
+        "prefetch_improvised": False,
+        "auto_executes": False,
+    }
+
+
+def test_census_adoption_stated():
+    from cdshooks import census
+    c = census()
+    assert c["adopters"] == ["packages/medgemma"]
+    assert c["adopter_count"] == 1
+    assert c["adopted_from_birth"] == "wave 42 (ADR-0106)"
+    assert "cds-suggestion-draft" in c["adoption_scope"]
