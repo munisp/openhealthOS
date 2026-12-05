@@ -34,6 +34,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "inferlock"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "groundcite"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "derive"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "imgfinding"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "mcptools"))
 
 from inferlock import (  # noqa: E402
     ArtifactRegistry,
@@ -45,8 +46,9 @@ from inferlock import (  # noqa: E402
 import groundcite  # noqa: E402
 import derive  # noqa: E402
 import imgfinding  # noqa: E402
+import mcptools  # noqa: E402
 
-__version__ = "1.3.0"
+__version__ = "1.4.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. Unlike storageport/sketchport there is no wheel to
@@ -208,6 +210,19 @@ REGISTRY = {
             "finding drafting fits the offline facility tier"
         ),
     },
+    "tool-call-draft": {
+        "kind": "generative",
+        "min_tier": "mobile-4b",
+        "draft_only": True,
+        "modality": "text",
+        "tier_reason": (
+            "MedGemma 2 (2026-12-03) ships native tool calling; the "
+            "estate's answer is that generated tool calls PROPOSE and "
+            "the governed mcptools registry GATES — deny by default, "
+            "write tools pend to a human — tool-call drafting fits "
+            "the offline facility tier"
+        ),
+    },
 }
 
 KINDS = ("generative", "classifier", "retrieval")
@@ -329,13 +344,27 @@ CANNED_OUTPUTS = {
             "is not a finding"
         ),
     },
+    # Metadata + pointer only: the tool calls are PROPOSED and GATED
+    # through mcptools at execution time (ADR-0105) — deny by default,
+    # write tools pend to a human. See the tool-call branch of
+    # canned_executor.
+    "tool-call-draft": {
+        "draft": True,
+        "modality": "text",
+        "toolcalls_via": "mcptools:facility-tools-v1",
+        "note": (
+            "tool calls are PROPOSED and GATED through mcptools at "
+            "execution time (ADR-0105) — an unknown tool is denied, a "
+            "write tool pends, and every outcome is hash-chained"
+        ),
+    },
 }
 
 CANNED_DIGEST = _canon(CANNED_OUTPUTS)
 
 CANNED_ARTIFACT = {
     "model_id": "medgemma-canned-fixture",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "fmt": "ruleset",
     "sha256": CANNED_DIGEST,
     "size_bytes": len(
@@ -587,6 +616,108 @@ def _canned_image_answer():
     }
 
 
+# ---------------------------------------------------------------------------
+# Native tool calling (wave 41, ADR-0105). MedGemma 2's other headline
+# capability is native tool calling (E4B on-device, 26B MoE at the hub).
+# The estate's answer: generated tool calls PROPOSE, the governed
+# mcptools registry GATES — deny by default, read tools serve, write
+# tools pend to a human, and every outcome is hash-chained. medgemma is
+# mcptools' FIRST LLM adopter — from the rail's demo wave.
+# ---------------------------------------------------------------------------
+
+TOOLCALLS = {
+    "engine": "mcptools",
+    "engine_version": mcptools.VERSION,
+    "pattern": "medgemma-2-native-tool-calling (2026-12-03)",
+    "registry": "facility-tools-v1",
+    "unknown_tool_served": False,
+    "write_executes": False,
+    "unaudited_outcome": False,
+    "adopted_from_birth": "wave 41 (ADR-0105)",
+}
+
+# Pinned canned tool-call fixture: three proposed calls against the
+# facility-tools-v1 registry — two reads (serve) and one write
+# (pends). Deterministic fixture data: the same declared registry
+# rebuilds byte-identical outcomes.
+TOOL_FIXTURE = {
+    "registry": "facility-tools-v1",
+    "actor": "medgemma-draft",
+    "calls": [
+        {"name": "fhir-patient-read",
+         "args": {"patient_ref": "p-0042"}},
+        {"name": "bed-census-read",
+         "args": {"ward": "ward-b"}},
+        {"name": "fhir-observation-write",
+         "args": {"patient_ref": "p-0042", "code": "heart-rate",
+                  "value": "112"}},
+    ],
+}
+
+
+def _tool_registry():
+    """The facility-tools-v1 registry: two read tools with deterministic
+    canned results and one write tool whose function is NEVER executed
+    — writes pend to a human. Deny by default: only the fixture actor
+    is allowlisted."""
+    reg = mcptools.ToolRegistry(actors=(TOOL_FIXTURE["actor"],))
+    reg.register(
+        "fhir-patient-read",
+        description="Read a pinned patient summary from the facility "
+                    "store",
+        risk="read", required_args=("patient_ref",),
+        fn=lambda args: {
+            "patient_ref": args["patient_ref"],
+            "name": "Amina O.",
+            "age_years": 47,
+            "conditions": ["hypertension"],
+        })
+    reg.register(
+        "bed-census-read",
+        description="Read the pinned bed census for a ward",
+        risk="read", required_args=("ward",),
+        fn=lambda args: {
+            "ward": args["ward"],
+            "beds": 24,
+            "occupied": 19,
+            "available": 5,
+        })
+    reg.register(
+        "fhir-observation-write",
+        description="Propose an observation write (pends to a human "
+                    "reviewer)",
+        risk="write",
+        required_args=("patient_ref", "code", "value"),
+        fn=lambda args: {"NEVER": "executed"})
+    return reg
+
+
+def _canned_toolcall_answer():
+    """Propose the fixture's tool calls THROUGH the governed registry:
+    reads serve, the write pends, and the audit chain verifies. The
+    write tool's function is never executed — machines propose, people
+    commit."""
+    reg = _tool_registry()
+    outcomes = []
+    for call in TOOL_FIXTURE["calls"]:
+        outcome = reg.call(call["name"], actor=TOOL_FIXTURE["actor"],
+                           args=dict(call["args"]))
+        outcomes.append({"name": call["name"], "args": call["args"],
+                         "status": outcome["status"],
+                         "outcome": outcome})
+    served = sum(1 for o in outcomes if o["status"] == "ok")
+    pending = sum(1 for o in outcomes if o["status"] == "pending")
+    return {
+        "registry": TOOL_FIXTURE["registry"],
+        "actor": TOOL_FIXTURE["actor"],
+        "calls": outcomes,
+        "reads_served": served,
+        "writes_pending": pending,
+        "audit_verified": reg.verify_audit(),
+        "outcomes_audited": served + pending,
+    }
+
+
 # Expected live artifacts (operator pins sha256 at download — never vendored).
 LIVE_MANIFEST = [
     {
@@ -796,6 +927,29 @@ def canned_executor(contract, input_obj, artifact):
                 ),
             },
         }
+    if task == "tool-call-draft":
+        answer = _canned_toolcall_answer()
+        return {
+            "executor": ADAPTER_CANNED,
+            "task": task,
+            "output": {
+                "draft": True,
+                "modality": CANNED_OUTPUTS[task]["modality"],
+                "registry": answer["registry"],
+                "actor": answer["actor"],
+                "calls": answer["calls"],
+                "reads_served": answer["reads_served"],
+                "writes_pending": answer["writes_pending"],
+                "audit_verified": answer["audit_verified"],
+                "gating_engine": "mcptools:" + mcptools.VERSION,
+                "note": (
+                    "tool calls are PROPOSED and GATED through "
+                    "mcptools at execution time — deny by default, "
+                    "write tools pend to a human, every outcome is "
+                    "hash-chained (ADR-0105)"
+                ),
+            },
+        }
     return {
         "executor": ADAPTER_CANNED,
         "task": task,
@@ -948,6 +1102,16 @@ def census(provider=None):
             "unbound_finding": IMGEVIDENCE["unbound_finding"],
             "adopted_from_birth": IMGEVIDENCE["adopted_from_birth"],
         },
+        "toolcalls": {
+            "engine": TOOLCALLS["engine"],
+            "engine_version": TOOLCALLS["engine_version"],
+            "pattern": TOOLCALLS["pattern"],
+            "registry": TOOLCALLS["registry"],
+            "unknown_tool_served": TOOLCALLS["unknown_tool_served"],
+            "write_executes": TOOLCALLS["write_executes"],
+            "unaudited_outcome": TOOLCALLS["unaudited_outcome"],
+            "adopted_from_birth": TOOLCALLS["adopted_from_birth"],
+        },
         "canned_artifact": {
             "model_id": CANNED_ARTIFACT["model_id"],
             "fmt": CANNED_ARTIFACT["fmt"],
@@ -965,6 +1129,7 @@ __all__ = [
     "GROUNDING", "CANNED_GUIDELINE_SETS",
     "DERIVATION", "SCORE_FIXTURE",
     "IMGEVIDENCE", "IMAGE_FIXTURE",
+    "TOOLCALLS", "TOOL_FIXTURE",
     "weights_present", "get_task", "check_tier", "register_artifacts",
     "canned_executor", "live_executor", "run_task", "rerun_and_verify",
     "census",

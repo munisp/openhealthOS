@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ToolProof — OpenHealth OS</title>
+<link rel="stylesheet" href="css/depth-theme.css">
+<link id="brandcss" rel="stylesheet" href="css/brand.cv.css">
+</head>
+<body>
+<header>
+  <h1>ToolProof — generated tool calls propose; the governed registry gates</h1>
+  <div class="meta" id="hdr">loading…</div>
+</header>
+<main>
+  <div class="demo-banner">Deterministic fixture: the pinned facility-tools-v1 registry — two reads, one write — gated through the rail. ADR-0105 answers MedGemma 2's native tool calling headline with the estate's rail: <b>generated tool calls PROPOSE; the governed registry GATES</b> — an ungoverned tool surface in a clinical platform is how a helpful agent becomes an unaccountable writer. <b>Deny by default</b>: an unregistered tool or an unlisted actor denies; an unlisted tool failing open is how temporary capabilities become permanent shadow ones. <b>Machines propose, people commit</b>: a write tool returns PENDING and its function never executes; the pend defers to a named human reviewer. <b>Structured errors an agent can fix</b>: violations come back as a list, never one-at-a-time — an agent repairing one reason per retry is how error storms start. <b>Every outcome is audited</b>: allow, deny, pend, and error are hash-chained — a denial you can't reconstruct is a policy you can't defend. <b>Risk classes are declared data</b>: "read" serves, "write" pends; an undocumented tool is an unaccountable tool. <b>Absence is not a value</b>: unknown actor, unknown tool, and missing args each name their reason. There is no seed because there is no randomness. A seam unadopted by its own estate is decoration: <b>medgemma@1.4.0's tool-call-draft gates calls through this registry from the rail's demo wave</b>.</div>
+
+  <div class="card">
+    <h2>The live census — posture and adoption as data</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-num" id="k-engine"></div><div class="kpi-label">engine</div></div>
+      <div class="kpi"><div class="kpi-num" id="k-risk"></div><div class="kpi-label">risk classes</div></div>
+      <div class="kpi"><div class="kpi-num" id="k-adopters"></div><div class="kpi-label">adopters</div></div>
+      <div class="kpi"><div class="kpi-num" id="k-posture"></div><div class="kpi-label">posture flags</div></div>
+      <div class="kpi"><div class="kpi-num" id="k-drills"></div><div class="kpi-label">drills</div></div>
+    </div>
+    <div id="census" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Eight drills — every call gated, every denial audited, adoption proven real</h2>
+    <div id="drills"></div>
+  </div>
+
+  <div class="card">
+    <h2>The mechanism — governed tool surface, adopted from the demo wave</h2>
+    <div id="mechanism"></div>
+  </div>
+
+  <div class="card">
+    <h2>The doctrine</h2>
+    <div id="doctrine"></div>
+  </div>
+
+  <div class="card">
+    <h2>Integrity</h2>
+    <div class="row"><b>Payload sha256</b><span class="mono" id="sha"></span></div>
+    <div class="row"><b>Stamp contract</b><span class="mono" id="contract"></span></div>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const badge = (sev) => sev === "green" ? "ok" :
+  sev === "amber" ? "warn" : "bad";
+
+fetch("./toolproof.json", { cache: "no-store" }).then((r) => r.json()).then((p) => {
+  $("hdr").textContent = p.demo + " · generated " + p.generated_at +
+    " · sha256 " + p.sha256.slice(0, 12) + "…";
+
+  const a = p.adapter;
+  $("k-engine").textContent = a.adapter;
+  $("k-risk").textContent = a.risk_classes.length;
+  $("k-adopters").textContent = a.adopter_count;
+  $("k-posture").textContent = "4 × false";
+  $("k-drills").textContent = p.drills.length;
+  $("census").innerHTML =
+    '<div class="row"><b>posture</b><span class="mono">unknown_tool_served ' +
+    esc(a.posture.unknown_tool_served) + " · write_executes " +
+    esc(a.posture.write_executes) + " · unaudited_outcome " +
+    esc(a.posture.unaudited_outcome) + " · unlisted_actor_served " +
+    esc(a.posture.unlisted_actor_served) + "</span></div>" +
+    '<div class="row"><b>risk classes</b><span class="mono">' +
+    esc(a.risk_classes.join(", ")) + " — read serves, write pends</span></div>" +
+    '<div class="row"><b>methods</b><span class="mono">' +
+    esc(a.methods.join(", ")) + "</span></div>" +
+    '<div class="row"><b>adopted</b><span class="mono">' +
+    esc(a.adopters.join(", ")) + " — " + esc(a.adopted_from_birth) + "</span></div>" +
+    '<div class="row"><b>scope</b><span>' + esc(a.adoption_scope) + "</span></div>";
+
+  $("drills").innerHTML = p.drills.map((d) =>
+    '<div class="row"><span class="badge ' + badge(d.severity) + '">' +
+    esc(d.severity) + "</span><span><b>" + esc(d.name) + "</b> — " +
+    esc((d.evidence || []).join(" · ")) + "</span></div>").join("");
+
+  const m = p.mechanism;
+  $("mechanism").innerHTML =
+    '<div class="row"><b>mechanism</b><span class="mono">' + esc(m.name) + "</span></div>" +
+    '<div class="row"><b>port</b><span class="mono">' + esc(m.port) + "</span></div>" +
+    '<div class="row"><b>engine</b><span>' + esc(m.engine) + "</span></div>" +
+    '<div class="row"><b>pattern</b><span>' + esc(m.pattern) + "</span></div>" +
+    '<div class="row"><b>adopted by</b><span>' + esc(m.adopted_by) + "</span></div>";
+
+  $("doctrine").innerHTML = p.doctrine.map((line) =>
+    '<div class="row"><span class="badge ok">doctrine</span><span>' +
+    esc(line) + "</span></div>").join("");
+
+  $("sha").textContent = p.sha256;
+  $("contract").textContent = p.self_integrity.contract;
+}).catch((e) => { $("hdr").textContent = "failed to load toolproof.json: " + e; });
+</script>
+</body>
+</html>

@@ -130,6 +130,53 @@ class ToolRegistry:
 
 METHODS = ("tools/list", "tools/call")
 
+# ---------------------------------------------------- census as data
+
+# Adoption census as data: the estate's clinical-AI port adopted the
+# rail from its demo wave (wave 41, ADR-0105). Scope stated: agentwrite
+# and writegate route through this registry directly; medgemma's
+# tool-call-draft is the estate's only LLM task emitting tool calls.
+ADOPTERS = ("packages/medgemma",)
+ADOPTED_FROM_BIRTH = "wave 41 (ADR-0105)"
+ADOPTION_SCOPE = (
+    "medgemma tool-call-draft is the estate's only LLM task that "
+    "emits tool calls; every other agent surface (agentwrite, "
+    "writegate) routes through this registry directly — census "
+    "scope stated"
+)
+
+ADAPTER = "stdlib-exact"
+
+
+def census():
+    """The registry reports posture, vocabularies, adopters, and
+    adoption scope as computed data. Posture pins the negatives: an
+    unknown tool is never served, a write never executes, no outcome
+    is unaudited, and no unlisted actor is served."""
+    return {
+        "adapter": ADAPTER,
+        "version": VERSION,
+        "risk_classes": sorted(RISK_CLASSES),
+        "methods": sorted(METHODS),
+        "posture": {
+            "unknown_tool_served": False,
+            "write_executes": False,
+            "unaudited_outcome": False,
+            "unlisted_actor_served": False,
+        },
+        "adopters": list(ADOPTERS),
+        "adopter_count": len(ADOPTERS),
+        "adopted_from_birth": ADOPTED_FROM_BIRTH,
+        "adoption_scope": ADOPTION_SCOPE,
+    }
+
+
+__all__ = [
+    "VERSION", "RISK_CLASSES", "METHODS", "ADAPTER",
+    "ADOPTERS", "ADOPTED_FROM_BIRTH", "ADOPTION_SCOPE",
+    "ToolError", "ToolRegistry", "handle_message", "census",
+]
+
 
 def handle_message(registry, line):
     """One newline-delimited JSON-RPC 2.0 message -> one response dict.

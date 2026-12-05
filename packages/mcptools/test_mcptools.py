@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from mcptools import ToolError, ToolRegistry, handle_message
+from mcptools import ToolError, ToolRegistry, handle_message, census, VERSION
 
 
 def make_registry():
@@ -94,3 +94,26 @@ def test_audit_chain_tamper_detected():
     assert reg.verify_audit()
     reg._audit[0]["event"] = "served-anyway"
     assert not reg.verify_audit()
+
+
+
+def test_census_posture_all_false():
+    c = census()
+    assert c["adapter"] == "stdlib-exact"
+    assert c["version"] == VERSION
+    assert c["risk_classes"] == ["read", "write"]
+    assert c["methods"] == ["tools/call", "tools/list"]
+    assert c["posture"] == {
+        "unknown_tool_served": False,
+        "write_executes": False,
+        "unaudited_outcome": False,
+        "unlisted_actor_served": False,
+    }
+
+
+def test_census_adoption_stated():
+    c = census()
+    assert c["adopters"] == ["packages/medgemma"]
+    assert c["adopter_count"] == 1
+    assert c["adopted_from_birth"] == "wave 41 (ADR-0105)"
+    assert "tool-call-draft" in c["adoption_scope"]

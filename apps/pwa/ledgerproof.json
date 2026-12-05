@@ -80,9 +80,9 @@
  },
  "live_audit": {
   "summary": {
-   "rows": 245,
+   "rows": 246,
    "sub_rows": 3,
-   "max_number": 245,
+   "max_number": 246,
    "duplicates": [],
    "gaps": [],
    "out_of_order": [],
@@ -127,5 +127,5 @@
   "Sub-rows attach to their parent and start at 'a' — an orphan is red, a broken suffix sequence is stated amber.",
   "The audit reads the real README at export: if the ledger drifts, this payload goes stale and the freshness gate names it."
  ],
- "sha256": "5dad0eff5ce1eaf8b239c0f352dcf87c5db032c4af14f0c1dba38802c5d1f8a4"
+ "sha256": "7f2768670c9c4c6dd14e59ed3987f224e1b68ac60b5606e3b9dbfa66f61d2e1b"
 }

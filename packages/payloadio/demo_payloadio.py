@@ -164,7 +164,7 @@ def _drill_flake_replayed() -> dict:
     payload while the main thread runs 50 coverage-style membership
     scans. Old bytes or new bytes, but the file is ALWAYS there and
     ALWAYS parses — skipped stays 0."""
-    scans, skipped = 51, 0
+    scans, skipped = 52, 0
     with tempfile.TemporaryDirectory() as td:
         os.makedirs(os.path.join(td, "apps", "pwa"))
         rel = "apps/pwa/proofindex.json"
