@@ -33,6 +33,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "inferlock"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "groundcite"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "derive"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "imgfinding"))
 
 from inferlock import (  # noqa: E402
     ArtifactRegistry,
@@ -43,8 +44,9 @@ from inferlock import (  # noqa: E402
 )
 import groundcite  # noqa: E402
 import derive  # noqa: E402
+import imgfinding  # noqa: E402
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. Unlike storageport/sketchport there is no wheel to
@@ -193,6 +195,19 @@ REGISTRY = {
             "facility tier"
         ),
     },
+    "image-finding-draft": {
+        "kind": "classifier",
+        "min_tier": "mobile-4b",
+        "draft_only": True,
+        "modality": "image",
+        "tier_reason": (
+            "MedGemma 2 (2026-12-03) is multimodal — chest-xray, "
+            "fundus, derm, pathology findings; the estate's answer is "
+            "that a finding is a DRAFT coded observation bound "
+            "byte-exactly to its source image through imgfinding — "
+            "finding drafting fits the offline facility tier"
+        ),
+    },
 }
 
 KINDS = ("generative", "classifier", "retrieval")
@@ -300,13 +315,27 @@ CANNED_OUTPUTS = {
             "snippet ever computes a clinical number"
         ),
     },
+    # Metadata + pointer only: the findings are PROPOSED and BOUND
+    # through imgfinding at execution time (ADR-0104) — the image is
+    # the evidence, the finding is a proposal. See the image-finding
+    # branch of canned_executor.
+    "image-finding-draft": {
+        "draft": True,
+        "modality": "image",
+        "binding_via": "imgfinding:cxr-ministry-v1",
+        "note": (
+            "findings are PROPOSED and BOUND through imgfinding at "
+            "execution time (ADR-0104) — a finding unbound to evidence "
+            "is not a finding"
+        ),
+    },
 }
 
 CANNED_DIGEST = _canon(CANNED_OUTPUTS)
 
 CANNED_ARTIFACT = {
     "model_id": "medgemma-canned-fixture",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "fmt": "ruleset",
     "sha256": CANNED_DIGEST,
     "size_bytes": len(
@@ -475,6 +504,87 @@ def _canned_score_answer():
     reg = _derive_registry()
     result = reg.compute("sofa", dict(SCORE_FIXTURE["inputs"]))
     return result
+
+
+# ---------------------------------------------------------------------------
+# Image-finding evidence (wave 40, ADR-0104). MedGemma 2's multimodal
+# headline is interpreting medical images — chest X-rays, fundus, derm,
+# pathology — and emitting findings. The estate's answer: an image
+# finding is a DRAFT coded observation bound byte-exactly to its source
+# image — the image is the evidence, the finding is a proposal, and a
+# finding unbound to evidence is not a finding. medgemma is
+# imgfinding's FIRST adopter — from the rail's birth wave.
+# ---------------------------------------------------------------------------
+
+IMGEVIDENCE = {
+    "engine": "imgfinding",
+    "engine_version": imgfinding.__version__,
+    "pattern": "medgemma-2-multimodal-findings (2026-12-03)",
+    "source_set": "cxr-ministry-v1",
+    "draft_is_diagnosis": imgfinding.DRAFT_IS_DIAGNOSIS,
+    "confidence_scored": imgfinding.CONFIDENCE_SCORED,
+    "unbound_finding": imgfinding.UNBOUND_FINDING,
+    "adopted_from_birth": "wave 40 (ADR-0104)",
+}
+
+
+def _canned_image_bytes(image_ref):
+    """Deterministic canned source-image bytes. The same reference
+    rebuilds the same bytes every time — the checksum is the contract.
+    These are fixture bytes, never real pixels; the rail binds them
+    exactly as it binds real evidence."""
+    return hashlib.sha256(
+        ("imgfinding-canned:%s" % image_ref).encode("utf-8")
+    ).digest() * 4
+
+
+# Pinned canned imaging fixture: one chest X-ray with two findings
+# (right-sided consolidation and right-sided pleural effusion).
+# Deterministic fixture data — the same declared set rebuilds
+# byte-identical.
+IMAGE_FIXTURE = {
+    "source_set": "cxr-ministry-v1",
+    "image_ref": "cxr-0117",
+    "modality": "chest-xray",
+    "captured_at": "2026-12-01T08:14:00Z",
+    "facility": "lagos-unth-001",
+    "findings": [
+        {"code": "cxr-consolidation", "laterality": "right"},
+        {"code": "cxr-pleural-effusion", "laterality": "right"},
+    ],
+}
+
+
+def _canned_image_answer():
+    """Propose, ratify four-eyes, and bind the fixture findings THROUGH
+    imgfinding at execution time. The proposer is the drafting model's
+    operator surrogate; a different hand ratifies."""
+    data = _canned_image_bytes(IMAGE_FIXTURE["image_ref"])
+    source = imgfinding.make_source_image(
+        IMAGE_FIXTURE["image_ref"], data,
+        modality=IMAGE_FIXTURE["modality"])
+    findings = []
+    for spec in IMAGE_FIXTURE["findings"]:
+        proposed = imgfinding.propose_finding(
+            source, spec["code"],
+            proposer="dr-amina", laterality=spec["laterality"])
+        ratified = imgfinding.ratify_finding(
+            proposed, approver="dr-bello")
+        imgfinding.verify_binding(ratified, data)
+        findings.append(ratified)
+    export = imgfinding.export_findings(findings)
+    return {
+        "image_ref": IMAGE_FIXTURE["image_ref"],
+        "source_sha256": source["sha256"],
+        "modality": source["modality"],
+        "byte_len": source["byte_len"],
+        "captured_at": IMAGE_FIXTURE["captured_at"],
+        "facility": IMAGE_FIXTURE["facility"],
+        "findings": export["findings"],
+        "findings_count": export["count"],
+        "all_ratified": True,
+        "bindings_verified": len(findings),
+    }
 
 
 # Expected live artifacts (operator pins sha256 at download — never vendored).
@@ -661,6 +771,31 @@ def canned_executor(contract, input_obj, artifact):
                 ),
             },
         }
+    if task == "image-finding-draft":
+        answer = _canned_image_answer()
+        return {
+            "executor": ADAPTER_CANNED,
+            "task": task,
+            "output": {
+                "draft": True,
+                "modality": CANNED_OUTPUTS[task]["modality"],
+                "image_ref": answer["image_ref"],
+                "source_sha256": answer["source_sha256"],
+                "captured_at": answer["captured_at"],
+                "facility": answer["facility"],
+                "findings": answer["findings"],
+                "findings_count": answer["findings_count"],
+                "all_ratified": answer["all_ratified"],
+                "bindings_verified": answer["bindings_verified"],
+                "evidence_engine": "imgfinding:" + imgfinding.__version__,
+                "note": (
+                    "findings are PROPOSED and BOUND through imgfinding "
+                    "at execution time — the image is the evidence, the "
+                    "finding is a proposal; draft is not a diagnosis "
+                    "(ADR-0104)"
+                ),
+            },
+        }
     return {
         "executor": ADAPTER_CANNED,
         "task": task,
@@ -803,6 +938,16 @@ def census(provider=None):
             "unratified_computes": DERIVATION["unratified_computes"],
             "adopted_from_birth": DERIVATION["adopted_from_birth"],
         },
+        "imaging": {
+            "engine": IMGEVIDENCE["engine"],
+            "engine_version": IMGEVIDENCE["engine_version"],
+            "pattern": IMGEVIDENCE["pattern"],
+            "source_set": IMGEVIDENCE["source_set"],
+            "draft_is_diagnosis": IMGEVIDENCE["draft_is_diagnosis"],
+            "confidence_scored": IMGEVIDENCE["confidence_scored"],
+            "unbound_finding": IMGEVIDENCE["unbound_finding"],
+            "adopted_from_birth": IMGEVIDENCE["adopted_from_birth"],
+        },
         "canned_artifact": {
             "model_id": CANNED_ARTIFACT["model_id"],
             "fmt": CANNED_ARTIFACT["fmt"],
@@ -819,6 +964,7 @@ __all__ = [
     "CANNED_OUTPUTS", "CANNED_DIGEST", "CANNED_ARTIFACT", "LIVE_MANIFEST",
     "GROUNDING", "CANNED_GUIDELINE_SETS",
     "DERIVATION", "SCORE_FIXTURE",
+    "IMGEVIDENCE", "IMAGE_FIXTURE",
     "weights_present", "get_task", "check_tier", "register_artifacts",
     "canned_executor", "live_executor", "run_task", "rerun_and_verify",
     "census",

@@ -31,7 +31,7 @@ import payloadio  # noqa: E402
 import medgemma  # noqa: E402
 from inferlock import ArtifactRegistry, InferenceContract, InferlockError  # noqa: E402
 
-DEMO_VERSION = "medproof-demo@1.2.0"
+DEMO_VERSION = "medproof-demo@1.3.0"
 CLOCK = "2026-12-05T00:00:00Z"
 OUT = os.path.join(
     os.path.dirname(__file__), "..", "..", "apps", "pwa", "medproof.json"
@@ -50,6 +50,9 @@ MECHANISM = {
     "derivation": ("derive — the score is computed through the ratified "
                    "registry; generated code proposes, the registry "
                    "computes (ADR-0103)"),
+    "imaging": ("imgfinding — findings are draft coded observations "
+                "bound byte-exactly to their source image; the image "
+                "is the evidence, the finding is a proposal (ADR-0104)"),
 }
 
 REGISTRY_SCOPE = {
@@ -76,6 +79,7 @@ INPUTS = {
         "question_ref": "first-line-treatments",
     },
     "clinical-score-draft": {"stay_ref": "icu-stay-0117"},
+    "image-finding-draft": {"image_ref": "cxr-0117"},
 }
 
 TRUTH = {
