@@ -485,3 +485,43 @@ def validate_output(spec, rows, *, key_cols, expected_keys=None):
 
     return {"ok": ok, "spec": f"{spec['name']}@{spec['version']}",
             "rows": len(rows), "checks": checks}
+
+
+# ---------------------------------------------------------------- census
+# Wave 39 (ADR-0103): the registry joins the adoption doctrine — a seam
+# unadopted by its own estate is decoration. Posture is data; the
+# adopter is medgemma's clinical-score-draft task (MedGemma 2's
+# MedCalc-style capability answered: generated code proposes, the
+# ratified registry computes).
+
+ADOPTERS = ("packages/medgemma",)
+ADOPTED_FROM_BIRTH = "wave 39 (ADR-0103)"
+ADOPTION_SCOPE = (
+    "medgemma clinical-score-draft is the estate's only LLM task that "
+    "emits a clinical score; every other consumer (charting, pathways, "
+    "observatory) computes through this registry directly — census "
+    "scope stated"
+)
+
+
+def census():
+    """The registry as computed data: specs, implementations, closed
+    vocabularies, posture, adopters. Scope is stated, never implied."""
+    return {
+        "adapter": "stdlib-exact",
+        "version": VERSION,
+        "specs": len(BUILTIN_SPECS),
+        "implementations": len(_IMPLEMENTATIONS),
+        "grains": sorted(GRAINS),
+        "missingness": sorted(MISSINGNESS),
+        "posture": {
+            "unratified_computes": False,
+            "silent_defaults": False,
+            "generated_code_computes": False,
+            "output_trusted_unchecked": False,
+        },
+        "adopters": list(ADOPTERS),
+        "adopter_count": len(ADOPTERS),
+        "adopted_from_birth": ADOPTED_FROM_BIRTH,
+        "adoption_scope": ADOPTION_SCOPE,
+    }

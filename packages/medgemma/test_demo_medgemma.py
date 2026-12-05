@@ -28,7 +28,7 @@ class TestDeterminism(unittest.TestCase):
     def test_clock_and_version_pinned(self):
         body = demo_medgemma.run_demo()
         self.assertEqual(body["generated_at"], "2026-12-05T00:00:00Z")
-        self.assertEqual(body["demo"], "medproof-demo@1.1.0")
+        self.assertEqual(body["demo"], "medproof-demo@1.2.0")
 
     def test_truth_pins_match_payload(self):
         body = demo_medgemma.run_demo()
@@ -107,7 +107,7 @@ class TestPayloadShape(unittest.TestCase):
         self.assertFalse(body["adapter"]["licence"]["vendored"])
         self.assertFalse(body["adapter"]["weights_present"])
         self.assertEqual(body["adapter"]["tier_count"], 4)
-        self.assertEqual(body["adapter"]["entry_count"], 6)
+        self.assertEqual(body["adapter"]["entry_count"], 7)
         self.assertEqual(body["mechanism"]["licence"], "HAI-DEF")
 
 

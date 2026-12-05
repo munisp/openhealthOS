@@ -31,7 +31,7 @@ import payloadio  # noqa: E402
 import medgemma  # noqa: E402
 from inferlock import ArtifactRegistry, InferenceContract, InferlockError  # noqa: E402
 
-DEMO_VERSION = "medproof-demo@1.1.0"
+DEMO_VERSION = "medproof-demo@1.2.0"
 CLOCK = "2026-12-05T00:00:00Z"
 OUT = os.path.join(
     os.path.dirname(__file__), "..", "..", "apps", "pwa", "medproof.json"
@@ -47,6 +47,9 @@ MECHANISM = {
     "grounding": ("groundcite — citations verified byte-exact against "
                   "pinned guideline spans; coverage is an honest "
                   "fraction, no trust score (ADR-0102)"),
+    "derivation": ("derive — the score is computed through the ratified "
+                   "registry; generated code proposes, the registry "
+                   "computes (ADR-0103)"),
 }
 
 REGISTRY_SCOPE = {
@@ -72,6 +75,7 @@ INPUTS = {
         "reference_set": "ministry-guidelines-v1",
         "question_ref": "first-line-treatments",
     },
+    "clinical-score-draft": {"stay_ref": "icu-stay-0117"},
 }
 
 TRUTH = {

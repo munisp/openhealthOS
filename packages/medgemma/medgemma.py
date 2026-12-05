@@ -32,6 +32,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "inferlock"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "groundcite"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "derive"))
 
 from inferlock import (  # noqa: E402
     ArtifactRegistry,
@@ -41,8 +42,9 @@ from inferlock import (  # noqa: E402
     verify_rerun,
 )
 import groundcite  # noqa: E402
+import derive  # noqa: E402
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. Unlike storageport/sketchport there is no wheel to
@@ -178,6 +180,19 @@ REGISTRY = {
             "answers fit the offline facility tier"
         ),
     },
+    "clinical-score-draft": {
+        "kind": "generative",
+        "min_tier": "mobile-4b",
+        "draft_only": True,
+        "modality": "text",
+        "tier_reason": (
+            "MedGemma 2 (2026-12-03) generates Python to compute "
+            "clinical scores (MedCalc-style); the estate's answer is "
+            "that generated code PROPOSES and the ratified derive "
+            "registry COMPUTES — score drafting fits the offline "
+            "facility tier"
+        ),
+    },
 }
 
 KINDS = ("generative", "classifier", "retrieval")
@@ -271,13 +286,27 @@ CANNED_OUTPUTS = {
             "claims are named, coverage is an honest fraction"
         ),
     },
+    # Metadata + pointer only: the score is COMPUTED through the
+    # ratified derive registry at execution time (ADR-0103) — generated
+    # code proposes, the registry computes. See the clinical-score
+    # branch of canned_executor.
+    "clinical-score-draft": {
+        "draft": True,
+        "modality": "text",
+        "derivation_via": "derive:sofa@1.0.0",
+        "note": (
+            "the score is COMPUTED through the ratified derive "
+            "registry at execution time (ADR-0103) — no generated "
+            "snippet ever computes a clinical number"
+        ),
+    },
 }
 
 CANNED_DIGEST = _canon(CANNED_OUTPUTS)
 
 CANNED_ARTIFACT = {
     "model_id": "medgemma-canned-fixture",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "fmt": "ruleset",
     "sha256": CANNED_DIGEST,
     "size_bytes": len(
@@ -397,6 +426,55 @@ def _canned_grounded_answer():
              "citations": []},
         ],
     }
+
+
+# ---------------------------------------------------------------------------
+# Clinical-score derivation (wave 39, ADR-0103). MedGemma 2's other
+# headline capability is generating Python code to compute clinical
+# scores (MedCalc-style). The estate's answer: generated code PROPOSES,
+# the ratified derive registry COMPUTES. A drafted score answer carries
+# the spec fingerprint, the components, and the declared grain — never a
+# bare number from a generated snippet. medgemma is derive's FIRST
+# adopter — from the rail's demo wave.
+# ---------------------------------------------------------------------------
+
+DERIVATION = {
+    "engine": "derive",
+    "engine_version": derive.VERSION,
+    "pattern": "medcalc-code-proposes-registry-computes (2026-12-03)",
+    "score": "sofa@1.0.0",
+    "generated_code_computes": False,
+    "unratified_computes": False,
+    "adopted_from_birth": "wave 39 (ADR-0103)",
+}
+
+# Pinned canned patient fixture for the score draft. Deterministic
+# fixture data: the same inputs compute the same SOFA through the
+# ratified registry every time — the checksum is the contract.
+SCORE_FIXTURE = {
+    "stay_ref": "icu-stay-0117",
+    "inputs": {
+        "pao2": 180, "fio2": 0.5, "on_vent": True,
+        "platelets": 88, "bilirubin": 3.4,
+        "map": 62, "gcs": 12, "creatinine": 2.9,
+    },
+}
+
+
+def _derive_registry():
+    """A fresh registry with the built-in specs ratified four-eyes:
+    proposer and approver are different hands, always."""
+    reg = derive.DerivationRegistry()
+    derive.load_builtins(reg, proposer="dr-amina")
+    for spec in derive.BUILTIN_SPECS:
+        reg.ratify(spec["name"], spec["version"], approver="dr-bello")
+    return reg
+
+
+def _canned_score_answer():
+    reg = _derive_registry()
+    result = reg.compute("sofa", dict(SCORE_FIXTURE["inputs"]))
+    return result
 
 
 # Expected live artifacts (operator pins sha256 at download — never vendored).
@@ -560,6 +638,29 @@ def canned_executor(contract, input_obj, artifact):
                 ),
             },
         }
+    if task == "clinical-score-draft":
+        result = _canned_score_answer()
+        return {
+            "executor": ADAPTER_CANNED,
+            "task": task,
+            "output": {
+                "draft": True,
+                "modality": CANNED_OUTPUTS[task]["modality"],
+                "stay_ref": SCORE_FIXTURE["stay_ref"],
+                "score": result["spec"],
+                "spec_fingerprint": result["spec_fingerprint"],
+                "value": result["value"],
+                "components": result["components"],
+                "grain": result["grain"],
+                "derivation_engine": "derive:" + derive.VERSION,
+                "note": (
+                    "the score is COMPUTED through the ratified derive "
+                    "registry at execution time — generated code "
+                    "proposes, the registry computes; components and "
+                    "grain travel with the number (ADR-0103)"
+                ),
+            },
+        }
     return {
         "executor": ADAPTER_CANNED,
         "task": task,
@@ -692,6 +793,16 @@ def census(provider=None):
             "generates_confidence": GROUNDING["generates_confidence"],
             "adopted_from_birth": GROUNDING["adopted_from_birth"],
         },
+        "derivation": {
+            "engine": DERIVATION["engine"],
+            "engine_version": DERIVATION["engine_version"],
+            "pattern": DERIVATION["pattern"],
+            "score": DERIVATION["score"],
+            "generated_code_computes": DERIVATION[
+                "generated_code_computes"],
+            "unratified_computes": DERIVATION["unratified_computes"],
+            "adopted_from_birth": DERIVATION["adopted_from_birth"],
+        },
         "canned_artifact": {
             "model_id": CANNED_ARTIFACT["model_id"],
             "fmt": CANNED_ARTIFACT["fmt"],
@@ -707,6 +818,7 @@ __all__ = [
     "MedError", "MedRefusal",
     "CANNED_OUTPUTS", "CANNED_DIGEST", "CANNED_ARTIFACT", "LIVE_MANIFEST",
     "GROUNDING", "CANNED_GUIDELINE_SETS",
+    "DERIVATION", "SCORE_FIXTURE",
     "weights_present", "get_task", "check_tier", "register_artifacts",
     "canned_executor", "live_executor", "run_task", "rerun_and_verify",
     "census",
