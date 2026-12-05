@@ -31,6 +31,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "inferlock"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "groundcite"))
 
 from inferlock import (  # noqa: E402
     ArtifactRegistry,
@@ -39,8 +40,9 @@ from inferlock import (  # noqa: E402
     run as _inferlock_run,
     verify_rerun,
 )
+import groundcite  # noqa: E402
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. Unlike storageport/sketchport there is no wheel to
@@ -164,6 +166,18 @@ REGISTRY = {
             "tasks — multi-step encounters require the hub tier"
         ),
     },
+    "grounded-guideline-qa": {
+        "kind": "generative",
+        "min_tier": "mobile-4b",
+        "draft_only": True,
+        "modality": "text",
+        "tier_reason": (
+            "MedGemma 2 (2026-12-03): E4B is trained for grounded QA "
+            "that cites supplied references (+11% relative grounding "
+            "over Gemma 4) and runs on-device — citation-grounded "
+            "answers fit the offline facility tier"
+        ),
+    },
 }
 
 KINDS = ("generative", "classifier", "retrieval")
@@ -243,13 +257,27 @@ CANNED_OUTPUTS = {
             "clinician. Awaiting named clinician review."
         ),
     },
+    # Metadata + pointer only: the grounded answer's citations are
+    # VERIFIED through groundcite at execution time (ADR-0102) — the
+    # executor returns the computed verification report, not a replayed
+    # verdict. See the grounded branch of canned_executor.
+    "grounded-guideline-qa": {
+        "draft": True,
+        "modality": "text",
+        "grounding_via": "groundcite:ministry-guidelines-v1",
+        "note": (
+            "citations are VERIFIED through groundcite at execution "
+            "time (ADR-0102) — fabricated citations refuse, ungrounded "
+            "claims are named, coverage is an honest fraction"
+        ),
+    },
 }
 
 CANNED_DIGEST = _canon(CANNED_OUTPUTS)
 
 CANNED_ARTIFACT = {
     "model_id": "medgemma-canned-fixture",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "fmt": "ruleset",
     "sha256": CANNED_DIGEST,
     "size_bytes": len(
@@ -259,6 +287,118 @@ CANNED_ARTIFACT = {
     "evidence_ref": "canned replay fixture — deterministic suite mode (ADR-0091)",
 }
 
+# ---------------------------------------------------------------------------
+# Grounded citation (wave 38, ADR-0102). MedGemma 2 (released 2026-12-03)
+# made "shows its sources" the headline capability: answers anchor in
+# SUPPLIED references and cite passages so clinicians can verify. The
+# estate's answer to "can you trust it?" is a verification rail:
+# groundcite recomputes every cited span from the pinned source bytes —
+# a fabricated citation refuses, an uncited claim is NAMED ungrounded,
+# coverage is an honest fraction, and no trust score is ever minted.
+# medgemma is groundcite's FIRST adopter — from groundcite's birth.
+# ---------------------------------------------------------------------------
+
+GROUNDING = {
+    "engine": "groundcite",
+    "engine_version": groundcite.__version__,
+    "pattern": "medgemma-2-grounded-qa (2026-12-03)",
+    "reference_set": "ministry-guidelines-v1",
+    "fetches_references": groundcite.FETCHES_REFERENCES,
+    "evidence_paraphrased": groundcite.EVIDENCE_PARAPHRASED,
+    "generates_confidence": groundcite.GENERATES_CONFIDENCE,
+    "adopted_from_birth": "wave 38 (ADR-0102)",
+}
+
+# Pinned canned guideline corpus: three ministry guideline passages as
+# declared groundcite sources. Deterministic fixture data — the same
+# declared set rebuilds byte-identical (set_digest).
+CANNED_GUIDELINE_SETS = {
+    "ministry-guidelines-v1": [
+        (
+            "ng-malaria-guideline-2024",
+            "National Malaria Treatment Guideline (2024)",
+            "Federal Ministry of Health",
+            "Artemether-lumefantrine is the first-line treatment for "
+            "uncomplicated Plasmodium falciparum malaria in adults and "
+            "children weighing 5 kg or more. Parenteral artesunate is "
+            "the treatment of choice for severe malaria.",
+        ),
+        (
+            "ministry-htn-protocol-2025",
+            "Hypertension Management Protocol (2025)",
+            "State Ministry of Health",
+            "Amlodipine 5 mg once daily is the recommended first-line "
+            "agent for newly diagnosed essential hypertension in adults "
+            "without compelling indications.",
+        ),
+        (
+            "dm-footcare-2023",
+            "Diabetes Foot Care Guideline (2023)",
+            "Federal Ministry of Health",
+            "All adults with type 2 diabetes should receive a "
+            "comprehensive foot examination at least annually to screen "
+            "for peripheral neuropathy and peripheral arterial disease.",
+        ),
+    ],
+}
+
+# The canned grounded answer: three claims. Two cite byte-exact spans of
+# the pinned guidelines (spans derived deterministically at load time);
+# the third is deliberately UNCITED — the honest-coverage drill: it is
+# named ungrounded, never hidden.
+
+
+def _span(text, phrase):
+    start = text.index(phrase)
+    return start, start + len(phrase)
+
+
+def _canned_grounded_answer():
+    sources = {
+        sid: groundcite.make_source(sid, text, title=title,
+                                    publisher=publisher)
+        for sid, title, publisher, text in
+        CANNED_GUIDELINE_SETS["ministry-guidelines-v1"]
+    }
+    malaria = sources["ng-malaria-guideline-2024"]
+    htn = sources["ministry-htn-protocol-2025"]
+    s1, e1 = _span(malaria["text"],
+                   "first-line treatment for uncomplicated "
+                   "Plasmodium falciparum malaria")
+    s2, e2 = _span(htn["text"],
+                   "recommended first-line agent for newly diagnosed "
+                   "essential hypertension")
+    return {
+        "question": (
+            "What are the first-line treatments for uncomplicated "
+            "malaria and essential hypertension, and what vaccinations "
+            "should adults with diabetes receive?"
+        ),
+        "claims": [
+            {"id": "claim-1",
+             "text": (
+                 "First-line therapy for uncomplicated falciparum "
+                 "malaria is artemether-lumefantrine."
+             ),
+             "citations": [groundcite.make_citation(
+                 malaria, "claim-1", s1, e1)]},
+            {"id": "claim-2",
+             "text": (
+                 "Amlodipine 5 mg once daily is first-line for "
+                 "essential hypertension."
+             ),
+             "citations": [groundcite.make_citation(
+                 htn, "claim-2", s2, e2)]},
+            {"id": "claim-3",
+             "text": (
+                 "Adults with diabetes should receive a pneumococcal "
+                 "vaccination every five years."
+             ),
+             "citations": []},
+        ],
+    }
+
+
 # Expected live artifacts (operator pins sha256 at download — never vendored).
 LIVE_MANIFEST = [
     {
@@ -267,6 +407,24 @@ LIVE_MANIFEST = [
         "fmt": "gguf",
         "tier": "mobile-4b",
         "licence_class": "compose-only",
+    },
+    {
+        "model_id": "medgemma-2-e4b",
+        "version": "2.0.0",
+        "fmt": "gguf",
+        "tier": "mobile-4b",
+        "licence_class": "compose-only",
+        "note": ("MedGemma 2 E4B (2026-12-03): grounded QA with "
+                 "citations, native tool calling; on-device/offline"),
+    },
+    {
+        "model_id": "medgemma-2-26b-moe",
+        "version": "2.0.0",
+        "fmt": "gguf",
+        "tier": "hub-27b",
+        "licence_class": "compose-only",
+        "note": ("MedGemma 2 26B MoE (2026-12-03): 4B active per token; "
+                 "hub tier for multi-step clinical reasoning + tool use"),
     },
     {
         "model_id": "medgemma-27b-multimodal",
@@ -350,14 +508,58 @@ def register_artifacts(registry):
 
 def canned_executor(contract, input_obj, artifact):
     """Deterministic replay: the suite/demonstration executor. Replays the
-    pinned canned output for the requested task. Unknown task refuses —
-    absence is not a value."""
+    pinned canned output for the requested task — except grounded QA,
+    whose citations are VERIFIED through groundcite at execution time
+    (ADR-0102): the guideline corpus and the answer are pinned data and
+    verification is exact byte comparison, so the rail is still
+    byte-deterministic. Unknown task refuses — absence is not a value."""
     task = input_obj.get("task")
     if task not in CANNED_OUTPUTS:
         raise MedRefusal(
             "no canned output for task %r — refused: canned replay is a "
             "pinned fixture, not a generative model" % task
         )
+    if task == "grounded-guideline-qa":
+        set_name = input_obj.get("reference_set", GROUNDING["reference_set"])
+        if set_name not in CANNED_GUIDELINE_SETS:
+            raise MedRefusal(
+                "unknown reference set %r — refused: closed fixture "
+                "data; candidates: %s"
+                % (set_name, sorted(CANNED_GUIDELINE_SETS))
+            )
+        sources = [
+            groundcite.make_source(sid, text, title=title,
+                                   publisher=publisher)
+            for sid, title, publisher, text in
+            CANNED_GUIDELINE_SETS[set_name]
+        ]
+        refset = groundcite.make_reference_set(
+            set_name, sources, owner="packages/medgemma")
+        answer = _canned_grounded_answer()
+        report = groundcite.verify_answer(refset, answer)
+        return {
+            "executor": ADAPTER_CANNED,
+            "task": task,
+            "output": {
+                "draft": True,
+                "modality": CANNED_OUTPUTS[task]["modality"],
+                "question": answer["question"],
+                "claims": answer["claims"],
+                "reference_set": set_name,
+                "set_digest": refset["set_digest"],
+                "grounding_engine": groundcite.ADAPTER,
+                "claims_total": report["claims_total"],
+                "claims_supported": report["claims_supported"],
+                "coverage": report["coverage"],
+                "ungrounded": report["ungrounded"],
+                "citations_verified": report["citations"],
+                "note": (
+                    "coverage is an honest fraction; ungrounded claims "
+                    "are NAMED; no trust score is minted — the clinician "
+                    "verifies against the cited passages (ADR-0102)"
+                ),
+            },
+        }
     return {
         "executor": ADAPTER_CANNED,
         "task": task,
@@ -481,6 +683,15 @@ def census(provider=None):
         "registry_entries": sorted(REGISTRY.keys()),
         "entry_count": len(REGISTRY),
         "all_draft_only": all(e["draft_only"] for e in REGISTRY.values()),
+        "grounding": {
+            "engine": GROUNDING["engine"],
+            "engine_version": GROUNDING["engine_version"],
+            "pattern": GROUNDING["pattern"],
+            "reference_set": GROUNDING["reference_set"],
+            "fetches_references": GROUNDING["fetches_references"],
+            "generates_confidence": GROUNDING["generates_confidence"],
+            "adopted_from_birth": GROUNDING["adopted_from_birth"],
+        },
         "canned_artifact": {
             "model_id": CANNED_ARTIFACT["model_id"],
             "fmt": CANNED_ARTIFACT["fmt"],
@@ -495,6 +706,7 @@ __all__ = [
     "LICENCE", "TIERS", "TIER_ORDER", "REGISTRY", "KINDS",
     "MedError", "MedRefusal",
     "CANNED_OUTPUTS", "CANNED_DIGEST", "CANNED_ARTIFACT", "LIVE_MANIFEST",
+    "GROUNDING", "CANNED_GUIDELINE_SETS",
     "weights_present", "get_task", "check_tier", "register_artifacts",
     "canned_executor", "live_executor", "run_task", "rerun_and_verify",
     "census",

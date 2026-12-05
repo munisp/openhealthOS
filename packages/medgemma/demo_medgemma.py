@@ -31,7 +31,7 @@ import payloadio  # noqa: E402
 import medgemma  # noqa: E402
 from inferlock import ArtifactRegistry, InferenceContract, InferlockError  # noqa: E402
 
-DEMO_VERSION = "medproof-demo@1.0.0"
+DEMO_VERSION = "medproof-demo@1.1.0"
 CLOCK = "2026-12-05T00:00:00Z"
 OUT = os.path.join(
     os.path.dirname(__file__), "..", "..", "apps", "pwa", "medproof.json"
@@ -44,6 +44,9 @@ MECHANISM = {
             "drift named by layer",
     "licence": medgemma.LICENCE["name"],
     "weights": "operator-download only — never vendored",
+    "grounding": ("groundcite — citations verified byte-exact against "
+                  "pinned guideline spans; coverage is an honest "
+                  "fraction, no trust score (ADR-0102)"),
 }
 
 REGISTRY_SCOPE = {
@@ -65,6 +68,10 @@ INPUTS = {
         "image_ref": "cxr-0001", "atlas": "lagos-atlas-v1",
     },
     "agentic-encounter": {"chief_complaint": "fever three days"},
+    "grounded-guideline-qa": {
+        "reference_set": "ministry-guidelines-v1",
+        "question_ref": "first-line-treatments",
+    },
 }
 
 TRUTH = {

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GroundProof — OpenHealth OS</title>
+<link rel="stylesheet" href="css/depth-theme.css">
+<link id="brandcss" rel="stylesheet" href="css/brand.cv.css">
+</head>
+<body>
+<header>
+  <h1>GroundProof — "shows its sources" made checkable: the citation-verification rail</h1>
+  <div class="meta" id="hdr">loading…</div>
+</header>
+<main>
+  <div class="demo-banner">Deterministic fixture: ministry guideline answers whose every citation is verified byte-exact against pinned source spans. ADR-0102 answers the question the MedGemma 2 announcement raises — <b>can you trust it?</b> — with a rail, not a score: <b>a citation is a proof obligation, not a decoration</b>. Verification is recomputation of the span bytes against the pinned source; <b>the checksum is the contract</b>. <b>Unsupported is a coverage statistic; fabricated is a forgery</b> — a digest mismatch refuses, naming the source and span, fail-closed. References are <b>supplied, never fetched</b>; the cited passage is a <b>byte-exact span, never a paraphrase</b>; coverage is an <b>honest fraction</b> like 2/3 with ungrounded claims <b>NAMED</b> — no trust score is ever minted. <b>Absence is not a value</b>: an empty reference set refuses (an answer cannot be grounded in nothing) and a zero-length span refuses (absence is not a passage). There is no seed because there is no randomness — verification is string surgery plus sha256. A seam unadopted by its own estate is decoration: <b>medgemma@1.1.0's grounded-guideline-qa runs through this rail from birth</b> (MedGemma 2 grounded-QA pattern, 2026-12-03); live weights are operator-supplied under HAI-DEF and stated amber in the suite.</div>
+
+  <div class="card">
+    <h2>The live census — posture and adoption as data</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-num" id="k-engine"></div><div class="kpi-label">engine</div></div>
+      <div class="kpi"><div class="kpi-num" id="k-adopters"></div><div class="kpi-label">adopters</div></div>
+      <div class="kpi"><div class="kpi-num" id="k-birth"></div><div class="kpi-label">from birth</div></div>
+      <div class="kpi"><div class="kpi-num" id="k-posture"></div><div class="kpi-label">posture flags</div></div>
+      <div class="kpi"><div class="kpi-num" id="k-drills"></div><div class="kpi-label">drills</div></div>
+    </div>
+    <div id="census" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Eight drills — every citation recomputed, every absence stated, adoption proven real</h2>
+    <div id="drills"></div>
+  </div>
+
+  <div class="card">
+    <h2>The mechanism — clean-room citation verification, adopted from birth</h2>
+    <div id="mechanism"></div>
+  </div>
+
+  <div class="card">
+    <h2>The doctrine</h2>
+    <div id="doctrine"></div>
+  </div>
+
+  <div class="card">
+    <h2>Integrity</h2>
+    <div class="row"><b>Payload sha256</b><span class="mono" id="sha"></span></div>
+    <div class="row"><b>Stamp contract</b><span class="mono" id="contract"></span></div>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const badge = (sev) => sev === "green" ? "ok" :
+  sev === "amber" ? "warn" : "bad";
+
+fetch("./groundproof.json", { cache: "no-store" }).then((r) => r.json()).then((p) => {
+  $("hdr").textContent = p.demo + " · generated " + p.generated_at +
+    " · sha256 " + p.sha256.slice(0, 12) + "…";
+
+  const a = p.adapter;
+  $("k-engine").textContent = a.adapter;
+  $("k-adopters").textContent = a.adopter_count;
+  $("k-birth").textContent = a.adopted_from_birth ? "yes" : "no";
+  $("k-posture").textContent = "4 × false";
+  $("k-drills").textContent = p.drills.length;
+  $("census").innerHTML =
+    '<div class="row"><b>posture</b><span class="mono">approximate_grounding ' +
+    esc(a.posture.approximate_grounding) + " · fetches_references " +
+    esc(a.posture.fetches_references) + " · evidence_paraphrased " +
+    esc(a.posture.evidence_paraphrased) + " · generates_confidence " +
+    esc(a.posture.generates_confidence) + "</span></div>" +
+    '<div class="row"><b>adopted</b><span class="mono">' +
+    esc(a.adopters.join(", ")) + " — adopted from birth</span></div>" +
+    '<div class="row"><b>scope</b><span>' + esc(a.adoption_scope) + "</span></div>";
+
+  $("drills").innerHTML = p.drills.map((d) =>
+    '<div class="row"><span class="badge ' + badge(d.severity) + '">' +
+    esc(d.severity) + "</span><span><b>" + esc(d.name) + "</b> — " +
+    esc((d.evidence || []).join(" · ")) + "</span></div>").join("");
+
+  const m = p.mechanism;
+  $("mechanism").innerHTML =
+    '<div class="row"><b>mechanism</b><span class="mono">' + esc(m.name) + "</span></div>" +
+    '<div class="row"><b>port</b><span class="mono">' + esc(m.port) + "</span></div>" +
+    '<div class="row"><b>engine</b><span>' + esc(m.engine) + "</span></div>" +
+    '<div class="row"><b>pattern</b><span>' + esc(m.pattern) + "</span></div>" +
+    '<div class="row"><b>adopted by</b><span>' + esc(m.adopted_by) + "</span></div>";
+
+  $("doctrine").innerHTML = p.doctrine.map((line) =>
+    '<div class="row"><span class="badge ok">doctrine</span><span>' +
+    esc(line) + "</span></div>").join("");
+
+  $("sha").textContent = p.sha256;
+  $("contract").textContent = p.self_integrity.contract;
+}).catch((e) => { $("hdr").textContent = "failed to load groundproof.json: " + e; });
+</script>
+</body>
+</html>

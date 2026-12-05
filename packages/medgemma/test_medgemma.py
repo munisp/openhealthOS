@@ -59,7 +59,7 @@ class TestLicencePosture(unittest.TestCase):
         self.assertTrue(medgemma.weights_present({"m": "sha"}))
 
     def test_live_manifest_operator_pinned(self):
-        self.assertEqual(len(medgemma.LIVE_MANIFEST), 4)
+        self.assertEqual(len(medgemma.LIVE_MANIFEST), 6)
         for entry in medgemma.LIVE_MANIFEST:
             self.assertNotIn("sha256", entry)
             self.assertEqual(entry["licence_class"], "compose-only")
