@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MJEPAproof — OpenHealth OS</title>
+<link rel="stylesheet" href="css/depth-theme.css">
+<link id="brandcss" rel="stylesheet" href="css/brand.cv.css">
+</head>
+<body>
+<header>
+  <h1>MJEPAproof — MJEPA as an external frozen encoder behind inferlock</h1>
+  <div class="meta" id="hdr">loading…</div>
+</header>
+<main>
+  <div class="demo-banner">Deterministic fixture: five tasks replaying pinned canned embeddings, registered with inferlock as a sha256-pinned artifact. ADR-0100: MJEPA (Meta FAIR) ships its training/evaluation code under the <b>MIT licence</b> — permissive, vendoring allowed by licence — and this port still vendors <b>nothing</b>: the refusal is <b>dependency purity, not licence</b> (ADR-0005 pins stdlib-only packages; the PyTorch training stack is never embedded). Meta publishes training code but <b>no pretrained checkpoints</b>: the frozen encoder is an external artifact the operator trains or pins by sha256. Every embedding run goes behind inferlock with a pinned artifact and contract; drift is <b>named by layer</b>. <b>Encoders do not sample</b> — a temperature&gt;0 contract is a stated refusal, never an amber verdict. Every output is <b>DRAFT features, never verdicts</b> — writegate and a named human reviewer gate every commit (ADR-0062). The modality is declared, never sniffed: <b>DICOM pixels refuse operator-renders-upstream</b> (ADR-0098), and cross-modal prediction is a training objective, never an input contract. Posture is data: GENERATES=False, TRAINS_MODELS=False, FINE_TUNES=False. Tier policy is data: the <b>300M facility tier</b> serves offline sites; the <b>1B hub tier</b> carries national-scale cross-modal retrieval (AS20K audio-video 45.44 vs 42.90 mAP). Audio and video are <b>biometric PHI</b> — raw media never leaves the facility tier; only embeddings and digests travel.</div>
+
+  <div class="card">
+    <h2>The live census — licence posture, postures, and tiers as data</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-num" id="k-licence"></div><div class="kpi-label">licence</div></div>
+      <div class="kpi"><div class="kpi-num" id="k-modalities"></div><div class="kpi-label">modalities</div></div>
+      <div class="kpi"><div class="kpi-num" id="k-tiers"></div><div class="kpi-label">tiers</div></div>
+      <div class="kpi"><div class="kpi-num" id="k-entries"></div><div class="kpi-label">task entries</div></div>
+      <div class="kpi"><div class="kpi-num" id="k-seed"></div><div class="kpi-label">contract seed</div></div>
+    </div>
+    <div id="census" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Eight drills — replay deterministic, refusals stated, encoders never sample</h2>
+    <div id="drills"></div>
+  </div>
+
+  <div class="card">
+    <h2>The mechanism — external artifact, pinned contract</h2>
+    <div id="mechanism"></div>
+  </div>
+
+  <div class="card">
+    <h2>The doctrine</h2>
+    <div id="doctrine"></div>
+  </div>
+
+  <div class="card">
+    <h2>Integrity</h2>
+    <div class="row"><b>Payload sha256</b><span class="mono" id="sha"></span></div>
+    <div class="row"><b>Stamp contract</b><span class="mono" id="contract"></span></div>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const badge = (sev) => sev === "green" ? "ok" :
+  sev === "amber" ? "warn" : "bad";
+
+fetch("./mjepaproof.json", { cache: "no-store" }).then((r) => r.json()).then((p) => {
+  $("hdr").textContent = p.demo + " · generated " + p.generated_at +
+    " · sha256 " + p.sha256.slice(0, 12) + "…";
+
+  const a = p.adapter;
+  $("k-licence").textContent = a.licence.name;
+  $("k-modalities").textContent = a.modality_count;
+  $("k-tiers").textContent = a.tier_count;
+  $("k-entries").textContent = a.entry_count;
+  $("k-seed").textContent = a.seed;
+  $("census").innerHTML =
+    '<div class="row"><span class="badge ' + (a.weights_present ? "ok" : "warn") + '">' +
+    (a.weights_present ? "weights present" : "weights absent") + '</span><span>adapter_live ' +
+    esc(a.adapter_live) + " · adapter_canned " + esc(a.adapter_canned) +
+    " · vendored " + esc(a.licence.vendored) + " (dependency purity, not licence)" +
+    " · weights_released " + esc(a.licence.weights_released) +
+    " · acceptance " + esc(a.licence.weights_acceptance) + "</span></div>" +
+    '<div class="row"><b>posture</b><span class="mono">generates ' +
+    esc(a.posture.generates) + " · trains_models " + esc(a.posture.trains_models) +
+    " · fine_tunes " + esc(a.posture.fine_tunes) + "</span></div>" +
+    '<div class="row"><b>privacy</b><span class="mono">raw_media_egress ' +
+    esc(a.privacy.raw_media_egress) + " — " + esc(a.privacy.egress) + "</span></div>" +
+    '<div class="row"><b>modalities</b><span class="mono">' +
+    esc(a.modalities.join(", ")) + " — one shared encoder</span></div>" +
+    '<div class="row"><b>tiers</b><span class="mono">' +
+    esc(a.tiers.join(", ")) + "</span></div>" +
+    '<div class="row"><b>draft-only tasks</b><span class="mono">' +
+    esc(a.registry_entries.join(", ")) +
+    " — all draft_only features, min_tier ranked data, refusals name the evidence</span></div>" +
+    '<div class="row"><b>canned artifact</b><span class="mono">' +
+    esc(a.canned_artifact.model_id) + " · fmt " + esc(a.canned_artifact.fmt) +
+    " · sha256 " + esc(a.canned_artifact.sha256.slice(0, 16)) + "…</span></div>";
+
+  $("drills").innerHTML = p.drills.map((d) =>
+    '<div class="row"><span class="badge ' + badge(d.severity) + '">' +
+    esc(d.severity) + "</span><span><b>" + esc(d.name) + "</b> — " +
+    esc((d.evidence || []).join(" · ")) + "</span></div>").join("");
+
+  const m = p.mechanism;
+  $("mechanism").innerHTML =
+    '<div class="row"><b>mechanism</b><span class="mono">' + esc(m.name) + "</span></div>" +
+    '<div class="row"><b>port</b><span class="mono">' + esc(m.port) + "</span></div>" +
+    '<div class="row"><b>rail</b><span>' + esc(m.rail) + "</span></div>" +
+    '<div class="row"><b>weights</b><span>' + esc(m.weights) + "</span></div>" +
+    '<div class="row"><b>registry scope</b><span>' + esc(p.registry_scope.entries) +
+    " entries · " + esc(p.registry_scope.tiers) + " tiers · " +
+    esc(p.registry_scope.modalities) + " modalities · draft_only " +
+    esc(p.registry_scope.draft_only) + "</span></div>";
+
+  $("doctrine").innerHTML = p.doctrine.map((line) =>
+    '<div class="row"><span class="badge ok">doctrine</span><span>' +
+    esc(line) + "</span></div>").join("");
+
+  $("sha").textContent = p.sha256;
+  $("contract").textContent = p.self_integrity.contract;
+}).catch((e) => { $("hdr").textContent = "failed to load mjepaproof.json: " + e; });
+</script>
+</body>
+</html>

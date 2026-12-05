@@ -167,7 +167,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "857278a806c917721a5befc00f6e85ba93cee1d083a1595352a0ff80f13521bd",
+        "presented": "38915e6cbb56b7a23d9fc3168cf2fcf0f127c75d4ddab6e85f496dc4756dee05",
         "payload_version": "refreshproof-demo@1.0.0"
       },
       {
@@ -178,7 +178,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "a0102811581aaf15bb4c9ce71b8307018193f2518fb0dad6917202917a7a119b",
+        "presented": "7f37228c1603419df4554ef163674af4e01e274821108bcb6db833c5e212df8f",
         "payload_version": "shellproof-demo@1.0.0"
       },
       {
@@ -189,7 +189,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "669376082e57c1804775d7c068d05ffa443b49fb4a1cd6fcc408b3b958b44d23",
+        "presented": "8ee2ca85c07656780346030d4be3f2cecb44cdfc6f00ab3fd7eb6ccf1d12ce0a",
         "payload_version": "adrproof-demo@1.0.0"
       },
       {
@@ -200,7 +200,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "7830c9b43516f9efcda9b05a76df9d71374d595edeca1229819215ebf6a340e4",
+        "presented": "1453b798aa7d2068c407aa08c290699f87bff3e55223a536cd930445f98671e5",
         "payload_version": "ledgerproof-demo@1.0.0"
       },
       {
@@ -211,7 +211,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "759784bd442dd19d954b466caa78706523a0e081b7eab6ec2fbff3fd25796370",
+        "presented": "7894600b49e751b29126ff8eedecd106d6b202dc24bb8e01b736f28410ab01b0",
         "payload_version": null
       },
       {
@@ -322,6 +322,17 @@
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
         "presented": "d456bf1c694090ebe47e1b0b98ac2f9eb19cacd9bd064f0ee409aee88bc1e726",
+        "payload_version": null
+      },
+      {
+        "path": "apps/pwa/mjepaproof.json",
+        "title": "MJEPA external-encoder proof",
+        "contract": "compact",
+        "exporter": "packages/mjepa/demo_mjepa.py",
+        "status": "verified",
+        "severity": "green",
+        "detail": "sha256 matches the recorded compact contract",
+        "presented": "c25803693107b94f305df02cbd3722975521360bce7069a2c49a2a42da46cb82",
         "payload_version": null
       },
       {
@@ -502,8 +513,8 @@
       }
     ],
     "summary": {
-      "total": 45,
-      "verified": 45,
+      "total": 46,
+      "verified": 46,
       "drift": 0,
       "absent": 0,
       "red": 0,
@@ -511,8 +522,8 @@
       "all_verified": true
     },
     "coverage": {
-      "stamped_on_disk": 46,
-      "registered": 45,
+      "stamped_on_disk": 47,
+      "registered": 46,
       "self_excluded": [
         {
           "path": "apps/pwa/proofindex.json",
@@ -523,7 +534,7 @@
       "complete": true
     },
     "contracts": {
-      "compact": 37,
+      "compact": 38,
       "spaced-utf8": 8
     }
   },
@@ -577,5 +588,5 @@
     "proofindex": "proofindex@1.2.0",
     "demo": "proofindex-demo@1.1.0"
   },
-  "sha256": "1e2df86c7cca9bac830198d28b231f03ed0132af4b037a261e26253246723ad8"
+  "sha256": "c30710a2664e058ccbea695e2a8ee9218ea9219ce7c57ae83c4412e17269bc0d"
 }
