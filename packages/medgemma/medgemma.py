@@ -40,6 +40,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "charteval"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "termgate"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "devicegate"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "disclosuregate"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "reviewgate"))
 
 from inferlock import (  # noqa: E402
     ArtifactRegistry,
@@ -57,8 +58,9 @@ import charteval  # noqa: E402
 import termgate  # noqa: E402
 import devicegate  # noqa: E402
 import disclosuregate  # noqa: E402
+import reviewgate  # noqa: E402
 
-__version__ = "1.9.0"
+__version__ = "2.0.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. Unlike storageport/sketchport there is no wheel to
@@ -404,7 +406,7 @@ CANNED_DIGEST = _canon(CANNED_OUTPUTS)
 
 CANNED_ARTIFACT = {
     "model_id": "medgemma-canned-fixture",
-    "version": "1.9.0",
+    "version": "2.0.0",
     "fmt": "ruleset",
     "sha256": CANNED_DIGEST,
     "size_bytes": len(
@@ -1247,6 +1249,61 @@ def disclosure_report():
 
 
 # ---------------------------------------------------------------------------
+# ReviewGate adoption (ADR-0111). The review posture is computed THROUGH
+# reviewgate BEFORE any output ships — every output shows its work:
+# citations link to passages, scores show code and inputs, retrieved
+# records are bound by digest, and the author never reviews their own
+# output. medgemma is reviewgate's FIRST adopter — from the rail's demo
+# wave.
+# ---------------------------------------------------------------------------
+
+REVIEW = {
+    "engine": "reviewgate",
+    "engine_version": reviewgate.VERSION,
+    "pattern": "human-in-the-loop provenance (R4.6)",
+    "unreviewable_output_served": False,
+    "provenance_stripped": False,
+    "memory_cited_as_source": False,
+    "author_reviews_own_output": False,
+    "adopted_from_birth": "wave 47 (ADR-0111)",
+}
+
+# Pinned review fixture: a synthetic-hospital draft carrying all three
+# evidence kinds. Deterministic fixture data — the same outputs rebuild
+# the same review report every time.
+REVIEW_FIXTURE = {
+    "outputs": [
+        {"id": "review-draft-0001",
+         "text": "Draft discharge summary for clinician review.",
+         "review": [
+             {"kind": "citation-span",
+              "claim_id": "claim-1",
+              "source_id": "guideline-discharge-1",
+              "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb924"},
+             {"kind": "computation",
+              "code": "def news2(v): return sum(SCORES[k] for k in v)",
+              "inputs": {"rr": 24, "spo2": 92, "temp": 38.3,
+                         "sbp": 98, "hr": 118, "avpu": "V"}},
+             {"kind": "retrieval-binding",
+              "record_id": "patient-p-0042",
+              "record_sha256": "2c26b46b68ffc68ff99b453c1d304134"},
+         ]},
+    ],
+}
+
+
+def review_report():
+    """The estate's generative-output review posture, computed THROUGH
+    reviewgate at call time: every pinned output carries reviewable
+    evidence from the closed vocabulary — citations link to passages,
+    scores show code and inputs, retrieved records are bound by digest.
+    The report is computed, never replayed."""
+    fixture = REVIEW_FIXTURE
+    return reviewgate.review_report(
+        [dict(o) for o in fixture["outputs"]])
+
+
+# ---------------------------------------------------------------------------
 # Executors.
 # ---------------------------------------------------------------------------
 
@@ -1599,6 +1656,19 @@ def census(provider=None):
             "vendor_claim_as_fact": DEPLOYMENT["vendor_claim_as_fact"],
             "adopted_from_birth": DEPLOYMENT["adopted_from_birth"],
         },
+        "review": {
+            "engine": REVIEW["engine"],
+            "engine_version": REVIEW["engine_version"],
+            "pattern": REVIEW["pattern"],
+            "unreviewable_output_served": REVIEW[
+                "unreviewable_output_served"],
+            "provenance_stripped": REVIEW["provenance_stripped"],
+            "memory_cited_as_source": REVIEW[
+                "memory_cited_as_source"],
+            "author_reviews_own_output": REVIEW[
+                "author_reviews_own_output"],
+            "adopted_from_birth": REVIEW["adopted_from_birth"],
+        },
         "disclosure": {
             "engine": DISCLOSURE["engine"],
             "engine_version": DISCLOSURE["engine_version"],
@@ -1648,6 +1718,7 @@ __all__ = [
     "DEPLOYMENT", "DEPLOYMENT_FIXTURE", "deployment_report",
     "DEVICE", "DEVICE_FIXTURE", "device_report",
     "DISCLOSURE", "DISCLOSURE_FIXTURE", "disclosure_report",
+    "REVIEW", "REVIEW_FIXTURE", "review_report",
     "weights_present", "get_task", "check_tier", "register_artifacts",
     "canned_executor", "live_executor", "run_task", "rerun_and_verify",
     "census",
