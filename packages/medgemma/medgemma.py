@@ -39,6 +39,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "cdshooks"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "charteval"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "termgate"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "devicegate"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "disclosuregate"))
 
 from inferlock import (  # noqa: E402
     ArtifactRegistry,
@@ -55,8 +56,9 @@ import cdshooks  # noqa: E402
 import charteval  # noqa: E402
 import termgate  # noqa: E402
 import devicegate  # noqa: E402
+import disclosuregate  # noqa: E402
 
-__version__ = "1.8.0"
+__version__ = "1.9.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. Unlike storageport/sketchport there is no wheel to
@@ -402,7 +404,7 @@ CANNED_DIGEST = _canon(CANNED_OUTPUTS)
 
 CANNED_ARTIFACT = {
     "model_id": "medgemma-canned-fixture",
-    "version": "1.8.0",
+    "version": "1.9.0",
     "fmt": "ruleset",
     "sha256": CANNED_DIGEST,
     "size_bytes": len(
@@ -1197,6 +1199,54 @@ def device_report():
 
 
 # ---------------------------------------------------------------------------
+# DisclosureGate adoption (ADR-0110). The disclosure posture is computed
+# THROUGH disclosuregate BEFORE any draft ships — disclosed error rates
+# are data with a status, undisclosed drafts refuse, zero is never
+# quoted, and a vendor-stated rate graduates to estate-measured only
+# through four-eyes evidence. medgemma is disclosuregate's FIRST
+# adopter — from the rail's demo wave.
+# ---------------------------------------------------------------------------
+
+DISCLOSURE = {
+    "engine": "disclosuregate",
+    "engine_version": disclosuregate.VERSION,
+    "pattern": "error-rate-disclosure (R4.3)",
+    "undisclosed_draft_shipped": False,
+    "stripped_disclosure": False,
+    "zero_error_rate_quoted": False,
+    "vendor_rate_as_estate_fact": False,
+    "adopted_from_birth": "wave 46 (ADR-0110)",
+}
+
+# Pinned disclosure fixture: two synthetic-hospital drafts, each
+# carrying the verbatim disclosure. Deterministic fixture data — the
+# same drafts rebuild the same disclosure report every time.
+DISCLOSURE_FIXTURE = {
+    "tier": "mobile-4b",
+    "drafts": [
+        {"id": "cxr-draft-0117",
+         "text": "Draft CXR findings for clinician review.",
+         "disclosure": disclosuregate.DISCLOSURE_TEXT},
+        {"id": "soap-draft-0042",
+         "text": "Draft SOAP summary for clinician review.",
+         "disclosure": disclosuregate.DISCLOSURE_TEXT},
+    ],
+}
+
+
+def disclosure_report():
+    """The estate's LLM disclosure posture, computed THROUGH
+    disclosuregate at call time: every pinned draft carries the
+    verbatim disclosure, the tier's error rates are listed with their
+    status (vendor-stated, never estate fact), undisclosed drafts
+    refuse, and zero is never quoted. The report is computed, never
+    replayed."""
+    fixture = DISCLOSURE_FIXTURE
+    return disclosuregate.disclosure_report(
+        fixture["tier"], [dict(d) for d in fixture["drafts"]])
+
+
+# ---------------------------------------------------------------------------
 # Executors.
 # ---------------------------------------------------------------------------
 
@@ -1549,6 +1599,19 @@ def census(provider=None):
             "vendor_claim_as_fact": DEPLOYMENT["vendor_claim_as_fact"],
             "adopted_from_birth": DEPLOYMENT["adopted_from_birth"],
         },
+        "disclosure": {
+            "engine": DISCLOSURE["engine"],
+            "engine_version": DISCLOSURE["engine_version"],
+            "pattern": DISCLOSURE["pattern"],
+            "undisclosed_draft_shipped": DISCLOSURE[
+                "undisclosed_draft_shipped"],
+            "stripped_disclosure": DISCLOSURE["stripped_disclosure"],
+            "zero_error_rate_quoted": DISCLOSURE[
+                "zero_error_rate_quoted"],
+            "vendor_rate_as_estate_fact": DISCLOSURE[
+                "vendor_rate_as_estate_fact"],
+            "adopted_from_birth": DISCLOSURE["adopted_from_birth"],
+        },
         "device": {
             "engine": DEVICE["engine"],
             "engine_version": DEVICE["engine_version"],
@@ -1584,6 +1647,7 @@ __all__ = [
     "EVALUATION", "EVAL_FIXTURE", "eval_report",
     "DEPLOYMENT", "DEPLOYMENT_FIXTURE", "deployment_report",
     "DEVICE", "DEVICE_FIXTURE", "device_report",
+    "DISCLOSURE", "DISCLOSURE_FIXTURE", "disclosure_report",
     "weights_present", "get_task", "check_tier", "register_artifacts",
     "canned_executor", "live_executor", "run_task", "rerun_and_verify",
     "census",

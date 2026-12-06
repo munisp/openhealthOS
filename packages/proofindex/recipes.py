@@ -53,6 +53,7 @@ RECIPES = [
     {'name': 'toolproof', 'package': 'packages/mcptools', 'kind': 'file', 'write': "__import__('demo_mcptools').main()", 'paths': ['apps/pwa/toolproof.json']},
     {'name': 'cdsproof', 'package': 'packages/cdshooks', 'kind': 'file', 'write': "__import__('demo_cdshooks').main()", 'paths': ['apps/pwa/cdsproof.json']},
     {'name': 'chartproof', 'package': 'packages/charteval', 'kind': 'file', 'write': "__import__('demo_charteval').main()", 'paths': ['apps/pwa/chartproof.json']},
+    {'name': 'disclosureproof', 'package': 'packages/disclosuregate', 'kind': 'file', 'write': "__import__('demo_disclosuregate').main()", 'paths': ['apps/pwa/disclosureproof.json']},
     {'name': 'deviceproof', 'package': 'packages/devicegate', 'kind': 'file', 'write': "__import__('demo_devicegate').main()", 'paths': ['apps/pwa/deviceproof.json']},
     {'name': 'termproof', 'package': 'packages/termgate', 'kind': 'file', 'write': "__import__('demo_termgate').main()", 'paths': ['apps/pwa/termproof.json']},
     {'name': 'pdfproof', 'package': 'packages/pdfport', 'kind': 'file', 'write': "__import__('demo_pdfport').main()", 'paths': ['apps/pwa/pdfproof.json']},

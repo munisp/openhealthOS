@@ -28,7 +28,7 @@ class TestDeterminism(unittest.TestCase):
     def test_clock_and_version_pinned(self):
         body = demo_medgemma.run_demo()
         self.assertEqual(body["generated_at"], "2026-12-05T00:00:00Z")
-        self.assertEqual(body["demo"], "medproof-demo@1.8.0")
+        self.assertEqual(body["demo"], "medproof-demo@1.9.0")
 
     def test_truth_pins_match_payload(self):
         body = demo_medgemma.run_demo()

@@ -31,7 +31,7 @@ import payloadio  # noqa: E402
 import medgemma  # noqa: E402
 from inferlock import ArtifactRegistry, InferenceContract, InferlockError  # noqa: E402
 
-DEMO_VERSION = "medproof-demo@1.8.0"
+DEMO_VERSION = "medproof-demo@1.9.0"
 CLOCK = "2026-12-05T00:00:00Z"
 OUT = os.path.join(
     os.path.dirname(__file__), "..", "..", "apps", "pwa", "medproof.json"
@@ -73,6 +73,10 @@ MECHANISM = {
                "serves on a device: probed four-eyes, below-floor "
                "refuses naming the shortfall, cloud is not a fallback "
                "(ADR-0109)"),
+    "disclosure": ("disclosuregate — the disclosure travels with every "
+                   "draft: undisclosed refuses, stripped refuses, zero "
+                   "is never quoted, rates carry their status "
+                   "(ADR-0110)"),
 }
 
 REGISTRY_SCOPE = {
@@ -105,6 +109,7 @@ INPUTS = {
     "eval-report": {"tasks": 5},
     "deployment-report": {"deployment": "synthetic-hospital-edge"},
     "device-report": {"device": "edge-tablet-12gb"},
+    "disclosure-report": {"tier": "mobile-4b"},
 }
 
 TRUTH = {

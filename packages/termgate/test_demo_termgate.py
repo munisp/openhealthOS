@@ -120,7 +120,7 @@ class TestAdoptionReal(unittest.TestCase):
         self.assertEqual(len(report["image_gates_routed"]), 3)
         self.assertEqual(medgemma.DEPLOYMENT["adopted_from_birth"],
                          "wave 44 (ADR-0108)")
-        self.assertEqual(medgemma.__version__, "1.8.0")
+        self.assertEqual(medgemma.__version__, "1.9.0")
         census_dep = medgemma.census()["deployment"]
         self.assertEqual(census_dep["engine"], "termgate")
         self.assertEqual(census_dep["engine_version"],
