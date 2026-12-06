@@ -37,6 +37,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "imgfinding"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "mcptools"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "cdshooks"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "charteval"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "termgate"))
 
 from inferlock import (  # noqa: E402
     ArtifactRegistry,
@@ -51,8 +52,9 @@ import imgfinding  # noqa: E402
 import mcptools  # noqa: E402
 import cdshooks  # noqa: E402
 import charteval  # noqa: E402
+import termgate  # noqa: E402
 
-__version__ = "1.6.0"
+__version__ = "1.7.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. Unlike storageport/sketchport there is no wheel to
@@ -398,7 +400,7 @@ CANNED_DIGEST = _canon(CANNED_OUTPUTS)
 
 CANNED_ARTIFACT = {
     "model_id": "medgemma-canned-fixture",
-    "version": "1.6.0",
+    "version": "1.7.0",
     "fmt": "ruleset",
     "sha256": CANNED_DIGEST,
     "size_bytes": len(
@@ -1085,6 +1087,61 @@ def eval_report():
 
 
 # ---------------------------------------------------------------------------
+# Deployment posture (wave 44, ADR-0108). MedGemma 2's fine print is a
+# deployment contract: the licence lets the licensor restrict use
+# "remotely or otherwise", safety testing was mostly English, the small
+# model regressed on three image modalities, and every published number
+# is vendor-computed. The estate's answer: the posture is computed
+# THROUGH termgate BEFORE any tier serves — terms acceptance is
+# recorded four-eyes, the kill-switch is a refusal path, shipped
+# languages stay inside the tested set, regressed image tasks route to
+# the retained tier, and vendor claims carry their status. medgemma is
+# termgate's FIRST adopter — from the rail's demo wave.
+# ---------------------------------------------------------------------------
+
+DEPLOYMENT = {
+    "engine": "termgate",
+    "engine_version": termgate.VERSION,
+    "pattern": "hai-def-terms-operationalized (2026-12-03)",
+    "notice": termgate.NOTICE,
+    "terms_unrecorded_served": False,
+    "untested_language_shipped": False,
+    "ungated_image_switch": False,
+    "vendor_claim_as_fact": False,
+    "adopted_from_birth": "wave 44 (ADR-0108)",
+}
+
+# Pinned deployment fixture: the synthetic-hospital edge deployment.
+# Deterministic fixture data — the same declared deployment rebuilds
+# the same posture report through termgate every time.
+DEPLOYMENT_FIXTURE = {
+    "name": "synthetic-hospital-edge",
+    "active": True,
+    "offline": True,
+    "network_calls": 0,
+    "phi_leaves_device": False,
+    "languages": ["en"],
+    "tier_model": "medgemma-2-e4b",
+    "image_tier_model": "medgemma-1.x-image",
+}
+
+
+def deployment_report():
+    """The estate's LLM deployment posture, computed THROUGH termgate
+    at call time: terms accepted four-eyes (dr-amina accepts, dr-bello
+    witnesses), kill-switch armed, offline posture held, language scope
+    inside the safety-tested set, regressed image modalities gated,
+    vendor claims unverified and named. The report is computed, never
+    replayed."""
+    ledger = {}
+    termgate.record_acceptance(
+        ledger, "dr-amina", witnessed_by="dr-bello",
+        terms_version=termgate.TERMS["version_required"],
+        accepted_at="2026-12-04T09:00:00Z")
+    return termgate.deployment_report(ledger, dict(DEPLOYMENT_FIXTURE))
+
+
+# ---------------------------------------------------------------------------
 # Executors.
 # ---------------------------------------------------------------------------
 
@@ -1425,6 +1482,18 @@ def census(provider=None):
             "unweighted_severity": EVALUATION["unweighted_severity"],
             "adopted_from_birth": EVALUATION["adopted_from_birth"],
         },
+        "deployment": {
+            "engine": DEPLOYMENT["engine"],
+            "engine_version": DEPLOYMENT["engine_version"],
+            "pattern": DEPLOYMENT["pattern"],
+            "terms_unrecorded_served": DEPLOYMENT[
+                "terms_unrecorded_served"],
+            "untested_language_shipped": DEPLOYMENT[
+                "untested_language_shipped"],
+            "ungated_image_switch": DEPLOYMENT["ungated_image_switch"],
+            "vendor_claim_as_fact": DEPLOYMENT["vendor_claim_as_fact"],
+            "adopted_from_birth": DEPLOYMENT["adopted_from_birth"],
+        },
         "canned_artifact": {
             "model_id": CANNED_ARTIFACT["model_id"],
             "fmt": CANNED_ARTIFACT["fmt"],
@@ -1445,6 +1514,7 @@ __all__ = [
     "TOOLCALLS", "TOOL_FIXTURE",
     "REASONING", "CDS_FIXTURE",
     "EVALUATION", "EVAL_FIXTURE", "eval_report",
+    "DEPLOYMENT", "DEPLOYMENT_FIXTURE", "deployment_report",
     "weights_present", "get_task", "check_tier", "register_artifacts",
     "canned_executor", "live_executor", "run_task", "rerun_and_verify",
     "census",

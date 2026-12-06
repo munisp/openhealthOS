@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TermProof — OpenHealth OS</title>
+<link rel="stylesheet" href="css/depth-theme.css">
+<link id="brandcss" rel="stylesheet" href="css/brand.cv.css">
+</head>
+<body>
+<header>
+  <h1>TermProof — the fine print is a deployment contract</h1>
+  <div class="meta" id="hdr">loading…</div>
+</header>
+<main>
+  <div class="demo-banner">Deterministic fixture: the synthetic-hospital edge deployment, posture computed through the gate at call time. ADR-0108 operationalizes MedGemma 2's fine print: <b>terms acceptance is recorded four-eyes</b> — who, witnessed by whom, when, which version — before any tier serves. <b>The kill-switch is a refusal path, not a log line</b>: a deactivated deployment refuses naming its reason, and the deletion procedure verifies zero copies remain. <b>PHI never leaves the device</b>: the offline configuration carries no network path. <b>Shipped languages stay inside the safety-tested set</b>: an untested language refuses naming itself. <b>A regressed image task routes to the retained tier</b> or carries four-eyes non-inferiority evidence. <b>Vendor claims are data with a status, never facts</b>: independent evaluation (non-Google benchmark + non-Google baseline) gates the clinical pilot. <b>A seam unadopted by its own estate is decoration</b>: <b>medgemma@1.7.0's deployment-report computes its posture through this gate from the rail's demo wave.</b></div>
+
+  <div class="card">
+    <h2>The live census — posture and adoption as data</h2>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-value" id="k-engine">—</div><div class="kpi-label">engine</div></div>
+      <div class="kpi"><div class="kpi-value" id="k-claims">—</div><div class="kpi-label">vendor claims</div></div>
+      <div class="kpi"><div class="kpi-value" id="k-adopters">—</div><div class="kpi-label">adopters</div></div>
+      <div class="kpi"><div class="kpi-value" id="k-posture">—</div><div class="kpi-label">posture flags</div></div>
+      <div class="kpi"><div class="kpi-value" id="k-drills">—</div><div class="kpi-label">drills</div></div>
+    </div>
+    <div id="census" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Eight drills — every refusal named, every claim statused, adoption proven real</h2>
+    <div id="drills"></div>
+  </div>
+
+  <div class="card">
+    <h2>The mechanism — compliance rail, adopted from the demo wave</h2>
+    <div id="mechanism"></div>
+  </div>
+
+  <div class="card">
+    <h2>The doctrine</h2>
+    <div id="doctrine"></div>
+  </div>
+
+  <div class="card">
+    <h2>Integrity</h2>
+    <div class="row"><b>Payload sha256</b><span class="mono" id="sha"></span></div>
+    <div class="row"><b>Stamp contract</b><span class="mono" id="contract"></span></div>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const badge = (sev) => sev === "green" ? "ok" :
+  sev === "amber" ? "warn" : "bad";
+
+fetch("./termproof.json", { cache: "no-store" }).then((r) => r.json()).then((p) => {
+  $("hdr").textContent = p.demo + " · generated " + p.generated_at +
+    " · sha256 " + p.sha256.slice(0, 12) + "…";
+
+  const a = p.adapter;
+  $("k-engine").textContent = a.adapter;
+  $("k-claims").textContent = a.vendor_claims;
+  $("k-adopters").textContent = a.adopter_count;
+  $("k-posture").textContent = "8 × false";
+  $("k-drills").textContent = p.drills.length;
+  $("census").innerHTML =
+    '<div class="row"><b>posture</b><span class="mono">' +
+    Object.keys(a.posture).map((k) =>
+      k + " " + esc(a.posture[k])).join(" · ") + "</span></div>" +
+    '<div class="row"><b>languages tested</b><span class="mono">' +
+    esc(a.safety_tested_languages.join(", ")) + "</span></div>" +
+    '<div class="row"><b>regressed modalities</b><span class="mono">' +
+    esc(a.regressed_image_modalities.join(", ")) + " → retained " +
+    esc(a.retained_image_tier) + "</span></div>" +
+    '<div class="row"><b>adopted</b><span class="mono">' +
+    esc(a.adopters.join(", ")) + " — " + esc(a.adopted_from_birth) + "</span></div>" +
+    '<div class="row"><b>scope</b><span>' + esc(a.adoption_scope) + "</span></div>";
+
+  $("drills").innerHTML = p.drills.map((d) =>
+    '<div class="row"><span class="badge ' + badge(d.severity) + '">' +
+    esc(d.severity) + "</span><span><b>" + esc(d.name) + "</b> — " +
+    esc((d.evidence || []).join(" · ")) + "</span></div>").join("");
+
+  const m = p.mechanism;
+  $("mechanism").innerHTML =
+    '<div class="row"><b>mechanism</b><span class="mono">' + esc(m.name) + "</span></div>" +
+    '<div class="row"><b>port</b><span class="mono">' + esc(m.port) + "</span></div>" +
+    '<div class="row"><b>engine</b><span>' + esc(m.engine) + "</span></div>" +
+    '<div class="row"><b>pattern</b><span>' + esc(m.pattern) + "</span></div>" +
+    '<div class="row"><b>adopted by</b><span>' + esc(m.adopted_by) + "</span></div>";
+
+  $("doctrine").innerHTML = p.doctrine.map((line) =>
+    '<div class="row"><span class="badge ok">doctrine</span><span>' +
+    esc(line) + "</span></div>").join("");
+
+  $("sha").textContent = p.sha256;
+  $("contract").textContent = p.self_integrity.contract;
+}).catch((e) => { $("hdr").textContent = "failed to load termproof.json: " + e; });
+</script>
+</body>
+</html>

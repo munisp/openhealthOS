@@ -53,6 +53,7 @@ RECIPES = [
     {'name': 'toolproof', 'package': 'packages/mcptools', 'kind': 'file', 'write': "__import__('demo_mcptools').main()", 'paths': ['apps/pwa/toolproof.json']},
     {'name': 'cdsproof', 'package': 'packages/cdshooks', 'kind': 'file', 'write': "__import__('demo_cdshooks').main()", 'paths': ['apps/pwa/cdsproof.json']},
     {'name': 'chartproof', 'package': 'packages/charteval', 'kind': 'file', 'write': "__import__('demo_charteval').main()", 'paths': ['apps/pwa/chartproof.json']},
+    {'name': 'termproof', 'package': 'packages/termgate', 'kind': 'file', 'write': "__import__('demo_termgate').main()", 'paths': ['apps/pwa/termproof.json']},
     {'name': 'pdfproof', 'package': 'packages/pdfport', 'kind': 'file', 'write': "__import__('demo_pdfport').main()", 'paths': ['apps/pwa/pdfproof.json']},
     {'name': 'agentwrite', 'package': 'packages/agentwrite', 'kind': 'file', 'write': "__import__('demo_agentwrite').main()", 'paths': ['apps/pwa/agentwrite.json']},
     {'name': 'appmarket', 'package': 'packages/appmarket', 'kind': 'file', 'write': "import os; import demo_appmarket as d; d.export_appmarket(d.seed_appmarket(), os.path.join(os.getcwd(), '..', '..', 'apps', 'pwa', 'appmarket.json'))", 'paths': ['apps/pwa/appmarket.json']},

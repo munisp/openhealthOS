@@ -119,9 +119,9 @@ class TestRealTree(unittest.TestCase):
 
     def test_census_pins(self):
         s = self.report["summary"]
-        self.assertEqual(s["files"], 107)
-        self.assertEqual(s["distinct_numbers"], 107)
-        self.assertEqual(s["max_number"], 107)
+        self.assertEqual(s["files"], 108)
+        self.assertEqual(s["distinct_numbers"], 108)
+        self.assertEqual(s["max_number"], 108)
         self.assertEqual(self.report["gaps"], [])
         self.assertEqual(self.report["duplicates"], [])
 

@@ -31,7 +31,7 @@ import payloadio  # noqa: E402
 import medgemma  # noqa: E402
 from inferlock import ArtifactRegistry, InferenceContract, InferlockError  # noqa: E402
 
-DEMO_VERSION = "medproof-demo@1.6.0"
+DEMO_VERSION = "medproof-demo@1.7.0"
 CLOCK = "2026-12-05T00:00:00Z"
 OUT = os.path.join(
     os.path.dirname(__file__), "..", "..", "apps", "pwa", "medproof.json"
@@ -64,6 +64,11 @@ MECHANISM = {
                    "Hospital score BEFORE it ships; denominators or it "
                    "didn't happen; below the physician mean is a "
                    "conversation, not a launch (ADR-0107)"),
+    "deployment": ("termgate — the posture is computed BEFORE any tier "
+                   "serves: terms recorded four-eyes, kill-switch "
+                   "armed, languages inside the tested set, regressed "
+                   "image tasks routed, vendor claims named unverified "
+                   "(ADR-0108)"),
 }
 
 REGISTRY_SCOPE = {
@@ -94,6 +99,7 @@ INPUTS = {
     "tool-call-draft": {"registry": "facility-tools-v1"},
     "cds-suggestion-draft": {"service": "news2-early-warning"},
     "eval-report": {"tasks": 5},
+    "deployment-report": {"deployment": "synthetic-hospital-edge"},
 }
 
 TRUTH = {
