@@ -36,6 +36,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "derive"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "imgfinding"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "mcptools"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "cdshooks"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "charteval"))
 
 from inferlock import (  # noqa: E402
     ArtifactRegistry,
@@ -49,8 +50,9 @@ import derive  # noqa: E402
 import imgfinding  # noqa: E402
 import mcptools  # noqa: E402
 import cdshooks  # noqa: E402
+import charteval  # noqa: E402
 
-__version__ = "1.5.0"
+__version__ = "1.6.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. Unlike storageport/sketchport there is no wheel to
@@ -396,7 +398,7 @@ CANNED_DIGEST = _canon(CANNED_OUTPUTS)
 
 CANNED_ARTIFACT = {
     "model_id": "medgemma-canned-fixture",
-    "version": "1.5.0",
+    "version": "1.6.0",
     "fmt": "ruleset",
     "sha256": CANNED_DIGEST,
     "size_bytes": len(
@@ -925,6 +927,164 @@ def register_artifacts(registry):
 
 
 # ---------------------------------------------------------------------------
+# Scored evaluation (wave 43, ADR-0107). MedGemma 2's release headlines
+# carry benchmark claims; the estate's answer is that a claim you can't
+# recompute is a benchmark rumour — every draft task carries a Synthetic
+# Hospital score BEFORE it ships (ADR-0045), computed THROUGH the
+# ratified charteval harness at report time. Denominators or it didn't
+# happen; below the physician mean is a conversation, not a launch.
+# ---------------------------------------------------------------------------
+EVALUATION = {
+    "engine": "charteval",
+    "engine_version": charteval.VERSION,
+    "pattern": "medgemma-2-benchmark-claims-recomputed (2026-12-03)",
+    "scored_tasks": 5,
+    "score_without_denominator": False,
+    "patient_leakage": False,
+    "chart_unseen_penalised": False,
+    "floor_hardcoded": False,
+    "unweighted_severity": False,
+    "adopted_from_birth": "wave 43 (ADR-0107)",
+}
+
+# Pinned synthetic-hospital scoring fixture: three instances per draft
+# task, scored through charteval. The cds-suggestion floor is declared
+# at 0.80 — the multi-step reasoning task lands BELOW the physician
+# mean (AgentClinic evidence again), and the report says so; a floor
+# that never bites is decoration.
+EVAL_FIXTURE = {
+    "grounded-guideline-qa": {
+        "metric": "severity_weighted_f1", "physician_mean": 0.70,
+        "instances": [
+            {"reference": {"sepsis": 3, "t2dm": 1, "ckd": 2},
+             "prediction": ["sepsis", "ckd", "hypertension"],
+             "chart": ["sepsis", "t2dm", "ckd", "hypertension"]},
+            {"reference": {"sepsis": 3, "t2dm": 1, "ckd": 2},
+             "prediction": ["sepsis", "t2dm", "ckd"],
+             "chart": ["sepsis", "t2dm", "ckd"]},
+            {"reference": {"sepsis": 3, "t2dm": 1, "ckd": 2},
+             "prediction": ["t2dm", "ckd"],
+             "chart": ["sepsis", "t2dm", "ckd"]},
+        ],
+    },
+    "clinical-score-draft": {
+        "metric": "finding_f1", "physician_mean": 0.80,
+        "instances": [
+            {"reference": ["respiration", "coagulation", "liver",
+                           "cardiovascular", "cns", "renal"],
+             "prediction": ["respiration", "coagulation", "liver",
+                            "cardiovascular", "cns", "renal"]},
+            {"reference": ["respiration", "coagulation", "liver",
+                           "cardiovascular", "cns", "renal"],
+             "prediction": ["respiration", "coagulation", "liver",
+                            "cardiovascular", "cns"]},
+            {"reference": ["respiration", "coagulation", "liver",
+                           "cardiovascular", "cns", "renal"],
+             "prediction": ["respiration", "liver", "cns", "renal"]},
+        ],
+    },
+    "image-finding-draft": {
+        "metric": "precision_at_k", "k": 3, "physician_mean": 0.60,
+        "instances": [
+            {"ranked": ["cxr-consolidation", "cxr-pleural-effusion",
+                        "cxr-pneumothorax"],
+             "relevant": ["cxr-consolidation", "cxr-pleural-effusion"]},
+            {"ranked": ["cxr-consolidation", "cxr-pleural-effusion",
+                        "derm-melanocytic-lesion"],
+             "relevant": ["cxr-consolidation", "cxr-pleural-effusion"]},
+            {"ranked": ["cxr-consolidation", "cxr-pleural-effusion",
+                        "cxr-pneumothorax"],
+             "relevant": ["cxr-consolidation", "cxr-pleural-effusion",
+                          "cxr-pneumothorax"]},
+        ],
+    },
+    "tool-call-draft": {
+        "metric": "finding_f1", "physician_mean": 0.70,
+        "instances": [
+            {"reference": ["fhir-patient-read", "bed-census-read"],
+             "prediction": ["fhir-patient-read", "bed-census-read"]},
+            {"reference": ["fhir-patient-read", "bed-census-read"],
+             "prediction": ["fhir-patient-read"]},
+            {"reference": ["fhir-patient-read", "bed-census-read"],
+             "prediction": ["fhir-patient-read", "bed-census-read",
+                            "fhir-observation-write"]},
+        ],
+    },
+    "cds-suggestion-draft": {
+        "metric": "severity_weighted_f1", "physician_mean": 0.80,
+        "instances": [
+            {"reference": {"escalation-critical": 3,
+                           "renal-dosing-warning": 1},
+             "prediction": ["escalation-critical", "renal-dosing-warning"],
+             "chart": ["escalation-critical", "renal-dosing-warning"]},
+            {"reference": {"escalation-critical": 3,
+                           "renal-dosing-warning": 1},
+             "prediction": ["escalation-critical"],
+             "chart": ["escalation-critical", "renal-dosing-warning"]},
+            {"reference": {"escalation-critical": 3,
+                           "renal-dosing-warning": 1},
+             "prediction": ["renal-dosing-warning",
+                            "drug-interaction-info"],
+             "chart": ["escalation-critical", "renal-dosing-warning",
+                       "drug-interaction-info"]},
+        ],
+    },
+}
+
+
+def _score_instance(metric, inst, *, k=3):
+    if metric == "severity_weighted_f1":
+        return charteval.severity_weighted_f1(
+            inst["reference"], inst["prediction"],
+            chart=set(inst["chart"]), chart_neutral=True)
+    if metric == "finding_f1":
+        return charteval.finding_f1(
+            set(inst["reference"]), inst["prediction"])
+    if metric == "precision_at_k":
+        return charteval.precision_at_k(
+            inst["ranked"], set(inst["relevant"]), k=k)
+    raise MedError("unknown eval metric %r" % (metric,))
+
+
+def eval_report():
+    """The ADR-0045 report, computed THROUGH charteval at call time:
+    every draft task carries n, mean, min, max, and a floor verdict.
+    Deterministic — the same fixture rebuilds byte-identical scores;
+    a below-floor verdict is stated, never hidden."""
+    tasks = {}
+    for task in sorted(EVAL_FIXTURE):
+        cfg = EVAL_FIXTURE[task]
+        scores = [round(_score_instance(cfg["metric"], inst,
+                                        k=cfg.get("k", 3)), 4)
+                  for inst in cfg["instances"]]
+        rep = charteval.report(task, scores)
+        verdict = charteval.floor_verdict(
+            rep["mean"], physician_mean=cfg["physician_mean"],
+            n=rep["n"])
+        tasks[task] = {
+            "metric": cfg["metric"],
+            "scores": scores,
+            "report": rep,
+            "verdict": verdict,
+        }
+    below = sorted(t for t in tasks
+                   if tasks[t]["verdict"]["gap"] < 0)
+    return {
+        "engine": "charteval:" + charteval.VERSION,
+        "tasks": tasks,
+        "tasks_scored": len(tasks),
+        "min_denominator": min(t["report"]["n"] for t in tasks.values()),
+        "below_floor": below,
+        "note": (
+            "scores computed through charteval at call time — "
+            "denominators on every score; a task below the physician "
+            "mean is a conversation, not a launch, and it is NAMED "
+            "(ADR-0045, ADR-0107)"
+        ),
+    }
+
+
+# ---------------------------------------------------------------------------
 # Executors.
 # ---------------------------------------------------------------------------
 
@@ -1252,6 +1412,19 @@ def census(provider=None):
             "auto_executes": REASONING["auto_executes"],
             "adopted_from_birth": REASONING["adopted_from_birth"],
         },
+        "evaluation": {
+            "engine": EVALUATION["engine"],
+            "engine_version": EVALUATION["engine_version"],
+            "pattern": EVALUATION["pattern"],
+            "scored_tasks": EVALUATION["scored_tasks"],
+            "score_without_denominator": EVALUATION[
+                "score_without_denominator"],
+            "patient_leakage": EVALUATION["patient_leakage"],
+            "chart_unseen_penalised": EVALUATION["chart_unseen_penalised"],
+            "floor_hardcoded": EVALUATION["floor_hardcoded"],
+            "unweighted_severity": EVALUATION["unweighted_severity"],
+            "adopted_from_birth": EVALUATION["adopted_from_birth"],
+        },
         "canned_artifact": {
             "model_id": CANNED_ARTIFACT["model_id"],
             "fmt": CANNED_ARTIFACT["fmt"],
@@ -1271,6 +1444,7 @@ __all__ = [
     "IMGEVIDENCE", "IMAGE_FIXTURE",
     "TOOLCALLS", "TOOL_FIXTURE",
     "REASONING", "CDS_FIXTURE",
+    "EVALUATION", "EVAL_FIXTURE", "eval_report",
     "weights_present", "get_task", "check_tier", "register_artifacts",
     "canned_executor", "live_executor", "run_task", "rerun_and_verify",
     "census",

@@ -31,7 +31,7 @@ import payloadio  # noqa: E402
 import medgemma  # noqa: E402
 from inferlock import ArtifactRegistry, InferenceContract, InferlockError  # noqa: E402
 
-DEMO_VERSION = "medproof-demo@1.5.0"
+DEMO_VERSION = "medproof-demo@1.6.0"
 CLOCK = "2026-12-05T00:00:00Z"
 OUT = os.path.join(
     os.path.dirname(__file__), "..", "..", "apps", "pwa", "medproof.json"
@@ -60,6 +60,10 @@ MECHANISM = {
                   "suggestions, the ratified registry serves them; "
                   "cards are evidence-bearing proposals, never "
                   "auto-executed orders (ADR-0106)"),
+    "evaluation": ("charteval — every draft task carries a Synthetic "
+                   "Hospital score BEFORE it ships; denominators or it "
+                   "didn't happen; below the physician mean is a "
+                   "conversation, not a launch (ADR-0107)"),
 }
 
 REGISTRY_SCOPE = {
@@ -89,6 +93,7 @@ INPUTS = {
     "image-finding-draft": {"image_ref": "cxr-0117"},
     "tool-call-draft": {"registry": "facility-tools-v1"},
     "cds-suggestion-draft": {"service": "news2-early-warning"},
+    "eval-report": {"tasks": 5},
 }
 
 TRUTH = {

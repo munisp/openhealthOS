@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChartProof — OpenHealth OS</title>
+<link rel="stylesheet" href="css/depth-theme.css">
+<link id="brandcss" rel="stylesheet" href="css/brand.cv.css">
+</head>
+<body>
+<header>
+  <h1>ChartProof — claims are recomputed; below the floor is a conversation, not a launch</h1>
+  <div class="meta" id="hdr">loading…</div>
+</header>
+<main>
+  <div class="demo-banner">Deterministic fixture: three pinned synthetic-hospital instances per draft task, scored through the ratified harness at call time. ADR-0107 answers MedGemma 2's benchmark headlines with the estate's rail: <b>a claim you can't recompute is a benchmark rumour</b> — every draft task carries a Synthetic Hospital score BEFORE it ships (ADR-0045). <b>Severity is weighted data, never vibes</b>: missing the septic shock costs more than missing the acne. <b>Chart-neutral scoring</b>: the chart may document more than the reference covers; a prediction in neither is a hallucination, and it counts. <b>The patient is the unit of leakage</b>: encounters inherit their patient's split, always. <b>Denominators or it didn't happen</b>: a rate without n is marketing. <b>Below the physician mean is a conversation, not a launch</b>: the floor is an argument, not a hardcoded constant — and the multi-step cds-suggestion task is NAMED below its floor. <b>A seam unadopted by its own estate is decoration</b>: <b>medgemma@1.6.0's eval-report scores its five draft tasks through this harness from the rail's demo wave.</b></div>
+
+  <div class="card">
+    <h2>The live census — posture and adoption as data</h2>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-value" id="k-engine">—</div><div class="kpi-label">engine</div></div>
+      <div class="kpi"><div class="kpi-value" id="k-metrics">—</div><div class="kpi-label">metrics</div></div>
+      <div class="kpi"><div class="kpi-value" id="k-adopters">—</div><div class="kpi-label">adopters</div></div>
+      <div class="kpi"><div class="kpi-value" id="k-posture">—</div><div class="kpi-label">posture flags</div></div>
+      <div class="kpi"><div class="kpi-value" id="k-drills">—</div><div class="kpi-label">drills</div></div>
+    </div>
+    <div id="census" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Eight drills — every score denominatored, every floor stated, adoption proven real</h2>
+    <div id="drills"></div>
+  </div>
+
+  <div class="card">
+    <h2>The mechanism — evaluation rail, adopted from the demo wave</h2>
+    <div id="mechanism"></div>
+  </div>
+
+  <div class="card">
+    <h2>The doctrine</h2>
+    <div id="doctrine"></div>
+  </div>
+
+  <div class="card">
+    <h2>Integrity</h2>
+    <div class="row"><b>Payload sha256</b><span class="mono" id="sha"></span></div>
+    <div class="row"><b>Stamp contract</b><span class="mono" id="contract"></span></div>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const badge = (sev) => sev === "green" ? "ok" :
+  sev === "amber" ? "warn" : "bad";
+
+fetch("./chartproof.json", { cache: "no-store" }).then((r) => r.json()).then((p) => {
+  $("hdr").textContent = p.demo + " · generated " + p.generated_at +
+    " · sha256 " + p.sha256.slice(0, 12) + "…";
+
+  const a = p.adapter;
+  $("k-engine").textContent = a.adapter;
+  $("k-metrics").textContent = a.metrics.length;
+  $("k-adopters").textContent = a.adopter_count;
+  $("k-posture").textContent = "5 × false";
+  $("k-drills").textContent = p.drills.length;
+  $("census").innerHTML =
+    '<div class="row"><b>posture</b><span class="mono">score_without_denominator ' +
+    esc(a.posture.score_without_denominator) + " · patient_leakage " +
+    esc(a.posture.patient_leakage) + " · chart_unseen_penalised " +
+    esc(a.posture.chart_unseen_penalised) + " · floor_hardcoded " +
+    esc(a.posture.floor_hardcoded) + " · unweighted_severity " +
+    esc(a.posture.unweighted_severity) + "</span></div>" +
+    '<div class="row"><b>metrics</b><span class="mono">' +
+    esc(a.metrics.join(", ")) + "</span></div>" +
+    '<div class="row"><b>splits</b><span class="mono">' +
+    esc(a.splits) + "</span></div>" +
+    '<div class="row"><b>adopted</b><span class="mono">' +
+    esc(a.adopters.join(", ")) + " — " + esc(a.adopted_from_birth) + "</span></div>" +
+    '<div class="row"><b>scope</b><span>' + esc(a.adoption_scope) + "</span></div>";
+
+  $("drills").innerHTML = p.drills.map((d) =>
+    '<div class="row"><span class="badge ' + badge(d.severity) + '">' +
+    esc(d.severity) + "</span><span><b>" + esc(d.name) + "</b> — " +
+    esc((d.evidence || []).join(" · ")) + "</span></div>").join("");
+
+  const m = p.mechanism;
+  $("mechanism").innerHTML =
+    '<div class="row"><b>mechanism</b><span class="mono">' + esc(m.name) + "</span></div>" +
+    '<div class="row"><b>port</b><span class="mono">' + esc(m.port) + "</span></div>" +
+    '<div class="row"><b>engine</b><span>' + esc(m.engine) + "</span></div>" +
+    '<div class="row"><b>pattern</b><span>' + esc(m.pattern) + "</span></div>" +
+    '<div class="row"><b>adopted by</b><span>' + esc(m.adopted_by) + "</span></div>";
+
+  $("doctrine").innerHTML = p.doctrine.map((line) =>
+    '<div class="row"><span class="badge ok">doctrine</span><span>' +
+    esc(line) + "</span></div>").join("");
+
+  $("sha").textContent = p.sha256;
+  $("contract").textContent = p.self_integrity.contract;
+}).catch((e) => { $("hdr").textContent = "failed to load chartproof.json: " + e; });
+</script>
+</body>
+</html>

@@ -30,9 +30,9 @@ class TestRefreshProof(unittest.TestCase):
     def test_payload_shape(self):
         p = demo_refreshproof.run_demo()
         self.assertEqual(p["version"], "refreshproof-demo@1.0.0")
-        self.assertEqual(p["census"]["payloads"], 52)
-        self.assertEqual(p["census"]["recipes"], 45)
-        self.assertEqual(p["census"]["file_kind"], 40)
+        self.assertEqual(p["census"]["payloads"], 53)
+        self.assertEqual(p["census"]["recipes"], 46)
+        self.assertEqual(p["census"]["file_kind"], 41)
         self.assertEqual(p["census"]["hash_kind"], 5)
         self.assertEqual(p["census"]["hash_kind_payloads"], 12)
         self.assertEqual([d["verdict"] for d in p["drills"]],

@@ -83,3 +83,28 @@ def test_floor_verdict_and_report():
     r = report("patient-diagnosis", [0.5, 0.7, 0.9])
     assert r == {"task": "patient-diagnosis", "n": 3, "mean": 0.7,
                  "min": 0.5, "max": 0.9}
+
+
+def test_census_posture_and_metrics():
+    from charteval import census, VERSION
+    c = census()
+    assert c["adapter"] == "stdlib-exact"
+    assert c["version"] == VERSION
+    assert c["metrics"] == ["finding_f1", "ndcg_at_k", "precision_at_k",
+                            "severity_weighted_f1"]
+    assert c["splits"] == "patient-level"
+    p = c["posture"]
+    assert p["score_without_denominator"] is False
+    assert p["patient_leakage"] is False
+    assert p["chart_unseen_penalised"] is False
+    assert p["floor_hardcoded"] is False
+    assert p["unweighted_severity"] is False
+
+
+def test_census_adoption_scope_stated():
+    from charteval import census
+    c = census()
+    assert c["adopters"] == ["packages/medgemma"]
+    assert c["adopter_count"] == 1
+    assert c["adopted_from_birth"] == "wave 43 (ADR-0107)"
+    assert "medgemma eval-report" in c["adoption_scope"]

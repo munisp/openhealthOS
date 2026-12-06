@@ -167,7 +167,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "5d7fdcda99159e79e2f52ac95d2468a471987a1233bbf6178e36088129b9542c",
+        "presented": "bc103cec584b0ddee4f778636495cad824280f12b31783afbf057b5a2c2494c5",
         "payload_version": "refreshproof-demo@1.0.0"
       },
       {
@@ -178,7 +178,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "e70bd49e592f061b488508bc03838a8644b18fb6801820523199ff537238bbf8",
+        "presented": "a3d379b3452349f521f56d33edb509b95c778070de639d830a2c117606132174",
         "payload_version": "shellproof-demo@1.0.0"
       },
       {
@@ -189,7 +189,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "6d0855306d28f1bc7685e2a50a6d7119c7df0880d91ea7145cbbca9a2fc6e01e",
+        "presented": "8c39eafee736c704b1af7a90434b0a521ea8d0633ee107625097e7d0fb93681c",
         "payload_version": "adrproof-demo@1.0.0"
       },
       {
@@ -200,7 +200,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "26fb1a2fff3ec5839dee7ed242b46c8406e9eae0d83b3b01b4aefd2ec973c835",
+        "presented": "198c35f570a8c127f3e1fd72df8cedfbe1454654c19b1cebec1eb4e7260e602d",
         "payload_version": "ledgerproof-demo@1.0.0"
       },
       {
@@ -211,7 +211,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "bc99d53d508c8fde9f72cf3ab84169677fe2b1e020e96882da29700b127dcd61",
+        "presented": "d15c1a979dc20172a9a36d2c639849f9c9ac9bd832e5ad7c11e0d1cf3facb4b6",
         "payload_version": null
       },
       {
@@ -244,7 +244,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "e1c937a327ce3b226dd7371fab97c3f732a62f6e658f80d6368c600910061143",
+        "presented": "57fe3a46599a7ccfcb44e0c6e96997ca4865f496ea985ad2727e97fad4cb9351",
         "payload_version": null
       },
       {
@@ -399,6 +399,17 @@
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
         "presented": "3a88805e2310c8b44b4b71bfe1dba6f1e40ec57c76a205055a6a5fa322d89286",
+        "payload_version": null
+      },
+      {
+        "path": "apps/pwa/chartproof.json",
+        "title": "ChartProof draft-evaluation rail proof",
+        "contract": "compact",
+        "exporter": "packages/charteval/demo_charteval.py",
+        "status": "verified",
+        "severity": "green",
+        "detail": "sha256 matches the recorded compact contract",
+        "presented": "5bb39819c40fae1639351cdf3502e09b55f9266ee74bdde9f0c009e767ae6309",
         "payload_version": null
       },
       {
@@ -579,8 +590,8 @@
       }
     ],
     "summary": {
-      "total": 52,
-      "verified": 52,
+      "total": 53,
+      "verified": 53,
       "drift": 0,
       "absent": 0,
       "red": 0,
@@ -588,8 +599,8 @@
       "all_verified": true
     },
     "coverage": {
-      "stamped_on_disk": 53,
-      "registered": 52,
+      "stamped_on_disk": 54,
+      "registered": 53,
       "self_excluded": [
         {
           "path": "apps/pwa/proofindex.json",
@@ -600,7 +611,7 @@
       "complete": true
     },
     "contracts": {
-      "compact": 44,
+      "compact": 45,
       "spaced-utf8": 8
     }
   },
@@ -654,5 +665,5 @@
     "proofindex": "proofindex@1.2.0",
     "demo": "proofindex-demo@1.1.0"
   },
-  "sha256": "c77e7ac69a17887fcc29719edf5c2f6bf5e24f877de0ffee102ce79d69b35f36"
+  "sha256": "b10f3783d3c1413cd4e35ae73e47a683c20ad1f33382bbc460d53f811c26cbed"
 }

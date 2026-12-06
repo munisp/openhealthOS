@@ -136,3 +136,45 @@ def report(task, scores):
     return {"task": task, "n": len(scores),
             "mean": round(sum(scores) / len(scores), 4),
             "min": round(min(scores), 4), "max": round(max(scores), 4)}
+
+
+ADOPTERS = ("packages/medgemma",)
+ADOPTED_FROM_BIRTH = "wave 43 (ADR-0107)"
+ADOPTION_SCOPE = (
+    "medgemma eval-report is the estate's only LLM surface scored "
+    "through this harness — its draft tasks carry a Synthetic "
+    "Hospital score BEFORE they ship (ADR-0045); every other quality "
+    "surface reports directly — census scope stated"
+)
+ADAPTER = "stdlib-exact"
+
+
+def census():
+    """The harness as computed data: metrics, split doctrine, posture,
+    adopters. Scope is stated, never implied."""
+    return {
+        "adapter": ADAPTER,
+        "version": VERSION,
+        "metrics": ["finding_f1", "ndcg_at_k", "precision_at_k",
+                    "severity_weighted_f1"],
+        "splits": "patient-level",
+        "posture": {
+            "score_without_denominator": False,
+            "patient_leakage": False,
+            "chart_unseen_penalised": False,
+            "floor_hardcoded": False,
+            "unweighted_severity": False,
+        },
+        "adopters": list(ADOPTERS),
+        "adopter_count": len(ADOPTERS),
+        "adopted_from_birth": ADOPTED_FROM_BIRTH,
+        "adoption_scope": ADOPTION_SCOPE,
+    }
+
+
+__all__ = [
+    "VERSION", "ADAPTER", "ADOPTERS", "ADOPTED_FROM_BIRTH",
+    "ADOPTION_SCOPE", "ChartEvalError", "severity_weighted_f1",
+    "finding_f1", "precision_at_k", "ndcg_at_k", "assign_split",
+    "floor_verdict", "report", "census",
+]
