@@ -39,14 +39,14 @@ OUT = os.path.join(_HERE, "..", "..", "apps", "pwa",
 
 # The wave-44 state of the real tree, as data.
 CENSUS = {
-    "scope": ("all 54 proofindex-registered payloads via 47 recipes "
-              "(42 file-kind, 5 hash-kind covering 12 payloads)"),
+    "scope": ("all 55 proofindex-registered payloads via 48 recipes "
+              "(43 file-kind, 5 hash-kind covering 12 payloads)"),
     "method": ("gate and rail read ONE recipe book (recipes.py); "
                "hash-family probe snippets are byte-identical to the "
                "determinism gate's — pinned by cross-check test"),
-    "payloads": 54,
-    "recipes": 47,
-    "file_kind": 42,
+    "payloads": 55,
+    "recipes": 48,
+    "file_kind": 43,
     "hash_kind": 5,
     "hash_kind_payloads": 12,
     "recipe_less_payloads": ("none — the coverage pin fails the suite "

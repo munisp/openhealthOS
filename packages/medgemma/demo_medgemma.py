@@ -31,7 +31,7 @@ import payloadio  # noqa: E402
 import medgemma  # noqa: E402
 from inferlock import ArtifactRegistry, InferenceContract, InferlockError  # noqa: E402
 
-DEMO_VERSION = "medproof-demo@1.7.0"
+DEMO_VERSION = "medproof-demo@1.8.0"
 CLOCK = "2026-12-05T00:00:00Z"
 OUT = os.path.join(
     os.path.dirname(__file__), "..", "..", "apps", "pwa", "medproof.json"
@@ -69,6 +69,10 @@ MECHANISM = {
                    "armed, languages inside the tested set, regressed "
                    "image tasks routed, vendor claims named unverified "
                    "(ADR-0108)"),
+    "device": ("devicegate — the floor is computed BEFORE any tier "
+               "serves on a device: probed four-eyes, below-floor "
+               "refuses naming the shortfall, cloud is not a fallback "
+               "(ADR-0109)"),
 }
 
 REGISTRY_SCOPE = {
@@ -100,6 +104,7 @@ INPUTS = {
     "cds-suggestion-draft": {"service": "news2-early-warning"},
     "eval-report": {"tasks": 5},
     "deployment-report": {"deployment": "synthetic-hospital-edge"},
+    "device-report": {"device": "edge-tablet-12gb"},
 }
 
 TRUTH = {

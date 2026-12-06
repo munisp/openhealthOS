@@ -38,6 +38,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "mcptools"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "cdshooks"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "charteval"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "termgate"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "devicegate"))
 
 from inferlock import (  # noqa: E402
     ArtifactRegistry,
@@ -53,8 +54,9 @@ import mcptools  # noqa: E402
 import cdshooks  # noqa: E402
 import charteval  # noqa: E402
 import termgate  # noqa: E402
+import devicegate  # noqa: E402
 
-__version__ = "1.7.0"
+__version__ = "1.8.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. Unlike storageport/sketchport there is no wheel to
@@ -400,7 +402,7 @@ CANNED_DIGEST = _canon(CANNED_OUTPUTS)
 
 CANNED_ARTIFACT = {
     "model_id": "medgemma-canned-fixture",
-    "version": "1.7.0",
+    "version": "1.8.0",
     "fmt": "ruleset",
     "sha256": CANNED_DIGEST,
     "size_bytes": len(
@@ -1142,6 +1144,59 @@ def deployment_report():
 
 
 # ---------------------------------------------------------------------------
+# DeviceGate adoption (ADR-0109). The device floor is computed THROUGH
+# devicegate BEFORE any tier serves on a device — floors are data, the
+# probe is registered four-eyes, a tier below its floor refuses naming
+# the shortfall, and cloud is not in the fallback vocabulary. medgemma
+# is devicegate's FIRST adopter — from the rail's demo wave.
+# ---------------------------------------------------------------------------
+
+DEVICE = {
+    "engine": "devicegate",
+    "engine_version": devicegate.VERSION,
+    "pattern": "device-capability-floor (R2.3)",
+    "unprofiled_device_served": False,
+    "tier_below_floor_served": False,
+    "cloud_fallback": False,
+    "spec_sheet_as_benchmark": False,
+    "adopted_from_birth": "wave 45 (ADR-0109)",
+}
+
+# Pinned device fixture: the synthetic-hospital edge tablet, probed
+# four-eyes. Deterministic fixture data — the same registered device
+# rebuilds the same admission report through devicegate every time.
+DEVICE_FIXTURE = {
+    "device_id": "edge-tablet-12gb",
+    "ram_gb": 12,
+    "free_storage_gb": 32,
+    "accelerator": False,
+    "probed_by": "dr-amina",
+    "witnessed_by": "dr-bello",
+    "probed_at": "2026-12-05T09:00:00Z",
+    "tier": "mobile-4b",
+}
+
+
+def device_report():
+    """The estate's tier-to-device admission, computed THROUGH
+    devicegate at call time: the edge tablet is registered four-eyes
+    (dr-amina probes, dr-bello witnesses), the mobile-4b floor
+    recomputes at serve time, headroom is reported, and the fallback
+    is refuse — never cloud. The report is computed, never replayed."""
+    registry = {}
+    devicegate.register_device(
+        registry, DEVICE_FIXTURE["device_id"],
+        ram_gb=DEVICE_FIXTURE["ram_gb"],
+        free_storage_gb=DEVICE_FIXTURE["free_storage_gb"],
+        accelerator=DEVICE_FIXTURE["accelerator"],
+        probed_by=DEVICE_FIXTURE["probed_by"],
+        witnessed_by=DEVICE_FIXTURE["witnessed_by"],
+        probed_at=DEVICE_FIXTURE["probed_at"])
+    return devicegate.device_report(
+        registry, DEVICE_FIXTURE["device_id"], DEVICE_FIXTURE["tier"])
+
+
+# ---------------------------------------------------------------------------
 # Executors.
 # ---------------------------------------------------------------------------
 
@@ -1494,6 +1549,19 @@ def census(provider=None):
             "vendor_claim_as_fact": DEPLOYMENT["vendor_claim_as_fact"],
             "adopted_from_birth": DEPLOYMENT["adopted_from_birth"],
         },
+        "device": {
+            "engine": DEVICE["engine"],
+            "engine_version": DEVICE["engine_version"],
+            "pattern": DEVICE["pattern"],
+            "unprofiled_device_served": DEVICE[
+                "unprofiled_device_served"],
+            "tier_below_floor_served": DEVICE[
+                "tier_below_floor_served"],
+            "cloud_fallback": DEVICE["cloud_fallback"],
+            "spec_sheet_as_benchmark": DEVICE[
+                "spec_sheet_as_benchmark"],
+            "adopted_from_birth": DEVICE["adopted_from_birth"],
+        },
         "canned_artifact": {
             "model_id": CANNED_ARTIFACT["model_id"],
             "fmt": CANNED_ARTIFACT["fmt"],
@@ -1515,6 +1583,7 @@ __all__ = [
     "REASONING", "CDS_FIXTURE",
     "EVALUATION", "EVAL_FIXTURE", "eval_report",
     "DEPLOYMENT", "DEPLOYMENT_FIXTURE", "deployment_report",
+    "DEVICE", "DEVICE_FIXTURE", "device_report",
     "weights_present", "get_task", "check_tier", "register_artifacts",
     "canned_executor", "live_executor", "run_task", "rerun_and_verify",
     "census",
