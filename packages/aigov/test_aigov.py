@@ -3,6 +3,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "adaptgate"))
 from aigov import AIGovError, ModelRegistry
 
 
@@ -66,6 +67,46 @@ class TestAIGov(unittest.TestCase):
             self.reg.submit_draft("C9", model_id="cxr-ai", version="1.2.0",
                                   output={})
 
+
+
+class TestPCCPAdoption(unittest.TestCase):
+    def test_version_and_birth(self):
+        import aigov
+        self.assertEqual(aigov.__version__, "1.1.0")
+        self.assertEqual(aigov.ADOPTED_FROM_BIRTH, "wave 50 (ADR-0114)")
+
+    def test_governed_adapters_computed(self):
+        import aigov
+        import adaptgate
+        self.assertEqual(aigov.pccp_governed_adapters(),
+                         sorted(adaptgate.REGISTRY))
+
+    def test_pccp_gate_computes_through(self):
+        import aigov
+        d = aigov.pccp_gate("medsiglip", "threshold-change",
+                            rationale="r", evidence="e",
+                            approvers=["a", "b"])
+        self.assertEqual(d["status"], "draft-never-applies")
+        direct = aigov.pccp_gate("medsiglip", "threshold-change",
+                                 rationale="r", evidence="e",
+                                 approvers=["a", "b"])
+        self.assertEqual(d, direct)
+
+    def test_pccp_gate_refusals_passthrough(self):
+        import aigov
+        import adaptgate
+        with self.assertRaises(adaptgate.AdaptgateError):
+            aigov.pccp_gate("medgemma", "confidence-emission",
+                            rationale="r", evidence="e",
+                            approvers=["a", "b"])
+        with self.assertRaises(adaptgate.AdaptgateError):
+            aigov.pccp_gate("ghost", "threshold-change",
+                            rationale="r", evidence="e",
+                            approvers=["a", "b"])
+        with self.assertRaises(adaptgate.AdaptgateError):
+            aigov.pccp_gate("medgemma", "threshold-change",
+                            rationale="r", evidence="e",
+                            approvers=["solo"])
 
 if __name__ == "__main__":
     unittest.main()

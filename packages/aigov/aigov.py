@@ -96,3 +96,40 @@ class ModelRegistry:
         m["suspended"] = True
         m["suspension"] = {"reason": reason, "by": by}
         return dict(m)
+
+
+# ---------------------------------------------------------------------------
+# PCCP adoption (wave 50, ADR-0114). adaptgate is the estate's AI adapter
+# registry + pre-determined change control plan; aigov adopts the gate for
+# adapter change control — a seam unadopted by its own estate is
+# decoration. The import goes through the estate's sys.path seam.
+# ---------------------------------------------------------------------------
+
+__version__ = "1.1.0"
+ADOPTED_FROM_BIRTH = "wave 50 (ADR-0114)"
+
+
+def _adaptgate():
+    import os
+    import sys
+    path = os.path.join(os.path.dirname(__file__), "..", "adaptgate")
+    if path not in sys.path:
+        sys.path.insert(0, path)
+    import adaptgate
+    return adaptgate
+
+
+def pccp_governed_adapters():
+    """Adapters governed by the PCCP, as data — computed through the
+    gate at call time, never replayed."""
+    return sorted(_adaptgate().REGISTRY)
+
+
+def pccp_gate(adapter_name, change_class, *, rationale, evidence,
+              approvers):
+    """Propose a change to a governed AI adapter under the PCCP. The
+    record is a DRAFT that never auto-applies — four-eyes and a wave
+    land it. Prohibited and unknown classes refuse through the gate."""
+    return _adaptgate().propose_change(
+        adapter_name, change_class, rationale=rationale,
+        evidence=evidence, approvers=approvers)

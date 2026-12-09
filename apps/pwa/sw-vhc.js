@@ -5,7 +5,7 @@
  * cache-first; payloads are network-first with cache fallback — a
  * stale payload renders with its checksum and a STALE badge, never as
  * if it were fresh. Absence is not a value; staleness is stated. */
-const SHELL = "vhc-shell-v48";
+const SHELL = "vhc-shell-v49";
 const PAYLOADS = "vhc-payloads-v1";
 const SHELL_URLS = [
   "./vhc-verify.html", "./traveler.html", "./dispatch.html",
@@ -59,6 +59,7 @@ const SHELL_URLS = [
   "./reviewproof.html", "./reviewproof.json",
   "./challengeproof.html", "./challengeproof.json",
   "./siglipproof.html", "./siglipproof.json",
+  "./pccpproof.html", "./pccpproof.json",
   "./deviceproof.html", "./deviceproof.json",
   "./termproof.html", "./termproof.json",
   "./appmarket.json", "./charting.json",
