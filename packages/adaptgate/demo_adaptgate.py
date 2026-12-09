@@ -86,7 +86,7 @@ def _drill_registry_is_closed_data():
             == ["medgemma", "medsiglip", "mjepa"]
             and {k: adaptgate.REGISTRY[k]["version"]
                  for k in sorted(adaptgate.REGISTRY)}
-            == {"medgemma": "2.3.0", "medsiglip": "1.0.0",
+            == {"medgemma": "2.4.0", "medsiglip": "1.0.0",
                 "mjepa": "1.1.0"})
     try:
         adaptgate.get_entry("ghost")
@@ -104,7 +104,7 @@ def _drill_registry_is_closed_data():
         "refusal": msg,
         "evidence": [
             "three live-adapter AI packages pinned with versions — "
-            "medgemma 2.3.0, mjepa 1.1.0, medsiglip 1.0.0",
+            "medgemma 2.4.0, mjepa 1.1.0, medsiglip 1.0.0",
             "an unknown adapter refuses: %s" % msg[:96],
         ],
     }

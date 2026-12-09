@@ -43,7 +43,7 @@ class TestDemoShape(unittest.TestCase):
         m = self.body["mechanism"]
         self.assertEqual(m["name"], "toxgate-clintox-second-reader")
         self.assertEqual(m["port"], "packages/toxgate")
-        self.assertIn("medgemma@2.3.0", m["adopted_by"])
+        self.assertIn("medgemma@2.4.0", m["adopted_by"])
 
     def test_self_integrity_inside_body(self):
         self.assertIn("self_integrity", self.body)
@@ -54,7 +54,7 @@ class TestDrillPins(unittest.TestCase):
     def test_adoption_drill_proves_real_wiring(self):
         report = medgemma.second_reader_report()
         self.assertEqual(report["engine"], "toxgate:toxgate@1.0.0")
-        self.assertEqual(medgemma.__version__, "2.3.0")
+        self.assertEqual(medgemma.__version__, "2.4.0")
         self.assertEqual(report["escalated"], ["compound-0002"])
         self.assertEqual(report["overruled_count"], 0)
         self.assertEqual(len(report["reviews"]), 2)

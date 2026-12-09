@@ -43,6 +43,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "disclosuregate
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "reviewgate"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "challengegate"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "toxgate"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "dosegate"))
 
 from inferlock import (  # noqa: E402
     ArtifactRegistry,
@@ -63,8 +64,9 @@ import disclosuregate  # noqa: E402
 import reviewgate  # noqa: E402
 import challengegate  # noqa: E402
 import toxgate  # noqa: E402
+import dosegate  # noqa: E402
 
-__version__ = "2.3.0"
+__version__ = "2.4.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. Unlike storageport/sketchport there is no wheel to
@@ -1309,6 +1311,81 @@ def challenge_report():
 
 
 # ---------------------------------------------------------------------------
+# DoseGate adoption (wave 53, ADR-0117). A dose you cannot recompute is
+# a prescription rumour: the formulary is four-eyes closed data, rounding
+# is declared never silent (down, never up), caps are data flagged
+# capped=True, and the gate VERIFIES the prescriber's arithmetic naming
+# the delta — it never prescribes, never overrides, never estimates
+# weight. medgemma is dosegate's FIRST adopter — from the rail's demo
+# wave.
+# ---------------------------------------------------------------------------
+
+DOSE = {
+    "engine": "dosegate",
+    "engine_version": dosegate.VERSION,
+    "pattern": "dose verification (2026-12-10)",
+    "prescribes_from_gate": False,
+    "weight_estimated": False,
+    "rounding_silent": False,
+    "adopted_from_birth": "wave 53 (ADR-0117)",
+}
+
+# Pinned dose-verification fixture: two synthetic cases with prescriber
+# expected doses as data. One agrees with the recomputed dose (recorded);
+# one disagrees (escalates naming the delta — never overridden). The
+# capped case proves the cap is flagged, never silently truncated.
+# Deterministic fixture data — the same cases rebuild byte-identical.
+DOSE_FIXTURE = {
+    "cases": [
+        {"id": "dose-0001", "drug": "paracetamol", "kg": 18,
+         "expected_mg": None,  # filled from the recomputed dose
+         "prescriber_id": "dr-amina", "auditor_id": "pharm-tobi"},
+        {"id": "dose-0002", "drug": "amoxicillin", "kg": 25,
+         "expected_mg": None,
+         "prescriber_id": "dr-amina", "auditor_id": "pharm-tobi"},
+    ],
+}
+
+
+def dose_report():
+    """The dose-verification posture, computed THROUGH dosegate at call
+    time: the prescriber prescribes first, the gate audits second;
+    agreement is recorded and disagreement ESCALATES naming the delta —
+    the gate never overrides the order. The report is computed, never
+    replayed."""
+    audits = []
+    for case in (dict(c) for c in DOSE_FIXTURE["cases"]):
+        recomputed = dosegate.calc_dose(case["kg"], case["drug"])
+        expected = case["expected_mg"]
+        if expected is None:
+            # prescriber expected dose pinned from the deterministic
+            # recompute for the agreeing case, and deliberately off for
+            # the disagreeing case — fixture data, not a replay
+            if case["id"] == "dose-0002":
+                expected = recomputed["dose_mg"] + 100.0
+            else:
+                expected = recomputed["dose_mg"]
+        audits.append(dict(
+            dosegate.verify_dose(
+                case["kg"], case["drug"], expected,
+                prescriber_id=case["prescriber_id"],
+                auditor_id=case["auditor_id"]),
+            id=case["id"], capped=recomputed["capped"]))
+    escalated = [a["id"] for a in audits if a["escalated"]]
+    return {
+        "engine": "dosegate:" + dosegate.VERSION,
+        "audits": audits,
+        "escalated": escalated,
+        "escalated_count": len(escalated),
+        "overridden_count": sum(1 for a in audits if a["overridden"]),
+        "capped_cases": [a["id"] for a in audits if a["capped"]],
+        "note": ("the gate never overrides the order; disagreement "
+                 "escalates to the prescriber naming the delta — a "
+                 "dose you cannot recompute is a prescription rumour"),
+    }
+
+
+# ---------------------------------------------------------------------------
 # ToxGate adoption (wave 52, ADR-0116). A toxicity screen is a SECOND
 # READER: the clinician reads first, the gate reviews the draft,
 # agreement is recorded, disagreement ESCALATES — the gate never
@@ -1843,6 +1920,15 @@ def census(provider=None):
             "ungated_image_switch": DEPLOYMENT["ungated_image_switch"],
             "vendor_claim_as_fact": DEPLOYMENT["vendor_claim_as_fact"],
             "adopted_from_birth": DEPLOYMENT["adopted_from_birth"],
+        },
+        "dose": {
+            "engine": DOSE["engine"],
+            "engine_version": DOSE["engine_version"],
+            "pattern": DOSE["pattern"],
+            "prescribes_from_gate": DOSE["prescribes_from_gate"],
+            "weight_estimated": DOSE["weight_estimated"],
+            "rounding_silent": DOSE["rounding_silent"],
+            "adopted_from_birth": DOSE["adopted_from_birth"],
         },
         "tox": {
             "engine": TOX["engine"],

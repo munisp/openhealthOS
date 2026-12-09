@@ -22,7 +22,7 @@ Eight drills:
    it, and without a ratified rule nothing is suppressed.
 6. live-predictor-unverified (amber) — no live TxGemma endpoint has
    been verified against this estate; stated, never faked.
-7. adoption-real-medgemma-second-reader — medgemma@2.3.0's
+7. adoption-real-medgemma-second-reader — medgemma@2.4.0's
    second_reader_report computes THROUGH toxgate at call time,
    byte-identical on recompute.
 8. census — the gate reports tasks, threshold, posture and adopters
@@ -59,7 +59,7 @@ MECHANISM = {
     "pattern": "a toxicity screen is a second reader: the clinician "
                "reads first, disagreement escalates, the gate never "
                "overrules; a suppressed alert is stated, never deleted",
-    "adopted_by": "medgemma@2.3.0 second-reader-report — first site, "
+    "adopted_by": "medgemma@2.4.0 second-reader-report — first site, "
                   "from the rail's demo wave",
 }
 
@@ -325,7 +325,7 @@ def _drill_adoption_real_medgemma_second_reader():
     report = medgemma.second_reader_report()
     direct = medgemma.second_reader_report()
     good = (report == direct
-            and medgemma.__version__ == "2.3.0"
+            and medgemma.__version__ == "2.4.0"
             and report["engine"] == "toxgate:" + toxgate.VERSION
             and report["overruled_count"] == 0
             and report["escalated_count"] == 1
@@ -413,7 +413,7 @@ def run_demo() -> dict:
             "in the audit — suppression without a ratified rule "
             "refuses; nothing is ever deleted silently",
             "a seam unadopted by its own estate is decoration — "
-            "medgemma@2.3.0's second-reader-report computes through "
+            "medgemma@2.4.0's second-reader-report computes through "
             "this gate from the rail's demo wave",
         ],
         "self_integrity": {"contract": "compact"},

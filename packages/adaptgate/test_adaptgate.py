@@ -25,7 +25,7 @@ class TestRegistry(unittest.TestCase):
         self.assertEqual(
             {k: adaptgate.REGISTRY[k]["version"]
              for k in sorted(adaptgate.REGISTRY)},
-            {"medgemma": "2.3.0", "medsiglip": "1.0.0",
+            {"medgemma": "2.4.0", "medsiglip": "1.0.0",
              "mjepa": "1.1.0"})
 
     def test_all_draft_only(self):
@@ -164,7 +164,7 @@ class TestCensus(unittest.TestCase):
         self.assertEqual(c["registry_entries"],
                          ["medgemma", "medsiglip", "mjepa"])
         self.assertEqual(c["versions"],
-                         {"medgemma": "2.3.0", "medsiglip": "1.0.0",
+                         {"medgemma": "2.4.0", "medsiglip": "1.0.0",
                           "mjepa": "1.1.0"})
         self.assertEqual(c["licences"], ["HAI-DEF", "MIT"])
         self.assertTrue(c["all_draft_only"])

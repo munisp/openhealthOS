@@ -167,7 +167,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "d8485ab87e8b557a3039f477c8609059269285f278f6b4b38c0735ab6ad249f5",
+        "presented": "a3026305c3490936d582a373cb6f1824534ac9dd945838c0e07e1e174f244af9",
         "payload_version": "refreshproof-demo@1.0.0"
       },
       {
@@ -178,7 +178,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "5097412f992dff894a85d6203e1847caff20cac367e099780c10ac73ab92f62d",
+        "presented": "65e8527c61725a306c80972373c374868eca4a67ecca4a9cb2e425ba821f181b",
         "payload_version": "shellproof-demo@1.0.0"
       },
       {
@@ -189,7 +189,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "610f936c6a5b4c5f777fc3f3047b36978282bc1ba1b2f3dad91f32baa6d2c3b0",
+        "presented": "7a23175f8d045d05b3b67a6b28f55bfa000f80eab88191d76fe0ad7864429c04",
         "payload_version": "adrproof-demo@1.0.0"
       },
       {
@@ -200,7 +200,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "177c9ada74e32a1a9c73cd03c8f255bbd8e21a2ab3770b8dd436cec55f945084",
+        "presented": "aec1e6e13813b84b727ca5c28918f2133b591c90cbb2d2ef8b8b9e6472b90d03",
         "payload_version": "ledgerproof-demo@1.0.0"
       },
       {
@@ -211,7 +211,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "3b4461601571d461971705bcec3f0a1f008f099b6b0f24d9aeaf35274cdafa2a",
+        "presented": "c889d4ab195ff055a24a7c5a8cf71d8303202e9bf34f477c6aa0ee028b0a0247",
         "payload_version": null
       },
       {
@@ -244,7 +244,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "a453ed4533295a83ba9421e83e2ee15e59338b5df14669fb5fe48df83cc8a497",
+        "presented": "d75992d49b5db74c052f5adb360e8df41049bd6e8d0f9e11176695a6d1332da9",
         "payload_version": null
       },
       {
@@ -453,7 +453,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "91369c6bb09ca66570aecb40579b70ad34ab5c1d70fe6068b05ef887d1fecb08",
+        "presented": "cf02ca8a818cb5fa6411bf572ee2e9d556d6c704420a108962d39146bdc3b427",
         "payload_version": null
       },
       {
@@ -475,7 +475,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "ca085d0f0310aa46a95fe34de68a48c160f359c905dc8a196968f8e32a400dce",
+        "presented": "9094aedeeaaf2ddf2cb1641e2ddb365889a6d3b9ff0a6a9fac1fa35c4ceab7bf",
         "payload_version": null
       },
       {
@@ -486,7 +486,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "33f176d068e89235a93c528b9de2200a38db9a7bc9f045fbf40eeb803b0b3f43",
+        "presented": "cf53eb43ffd4669f8936ca28606e4b758284613f277ec9ed1893b1ca377bcbc5",
         "payload_version": null
       },
       {
@@ -497,7 +497,18 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "29b0cb38dd7fff909c3e7a0ebc0b4ec71ca45dc45a0db3454fb98b8ac38a05dd",
+        "presented": "5310353833263d191e012ea9210327dd3a9a4ed35da200c9bcd00e829ccfa483",
+        "payload_version": null
+      },
+      {
+        "path": "apps/pwa/doseproof.json",
+        "title": "DoseProof dose-calculation verification proof",
+        "contract": "compact",
+        "exporter": "packages/dosegate/demo_doseproof.py",
+        "status": "verified",
+        "severity": "green",
+        "detail": "sha256 matches the recorded compact contract",
+        "presented": "e04cca44a66a1ecbc2be3bae553e03c3cfae401951280bd2c970ccdf6bbe3440",
         "payload_version": null
       },
       {
@@ -689,8 +700,8 @@
       }
     ],
     "summary": {
-      "total": 62,
-      "verified": 62,
+      "total": 63,
+      "verified": 63,
       "drift": 0,
       "absent": 0,
       "red": 0,
@@ -698,8 +709,8 @@
       "all_verified": true
     },
     "coverage": {
-      "stamped_on_disk": 63,
-      "registered": 62,
+      "stamped_on_disk": 64,
+      "registered": 63,
       "self_excluded": [
         {
           "path": "apps/pwa/proofindex.json",
@@ -710,7 +721,7 @@
       "complete": true
     },
     "contracts": {
-      "compact": 54,
+      "compact": 55,
       "spaced-utf8": 8
     }
   },
@@ -764,5 +775,5 @@
     "proofindex": "proofindex@1.2.0",
     "demo": "proofindex-demo@1.1.0"
   },
-  "sha256": "7f5e2d630119d363be8eaa9eac5b66315a1fa326762204f5da81f3a5fadce822"
+  "sha256": "5dbe0bbc6e81d10bc7cc88890306b42b264fc24890bbeb08a6e72a7ccc10fb2e"
 }

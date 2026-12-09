@@ -50,7 +50,7 @@ class TestDemoPCCPProof(unittest.TestCase):
     def test_registry_drill(self):
         d = self.body["drills"][0]
         self.assertEqual(d["versions"],
-                         {"medgemma": "2.3.0", "medsiglip": "1.0.0",
+                         {"medgemma": "2.4.0", "medsiglip": "1.0.0",
                           "mjepa": "1.1.0"})
         self.assertIn("absence is not a value", d["refusal"])
 

@@ -82,7 +82,7 @@ class TestDemoHIProof(unittest.TestCase):
     def test_adoption_drill(self):
         d = self.body["drills"][6]
         self.assertEqual(d["engine"], "charteval:" + charteval.VERSION)
-        self.assertEqual(medgemma.__version__, "2.3.0")
+        self.assertEqual(medgemma.__version__, "2.4.0")
         self.assertEqual(d["report"]["metrics"]["missed"], 1)
         self.assertEqual(d["report"]["impact"]["projected_caught"], 5000)
 

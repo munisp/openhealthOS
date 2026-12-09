@@ -124,8 +124,8 @@ class TestAdoption(unittest.TestCase):
 
     def test_census_pins(self):
         modules = _writer_modules()
-        self.assertEqual(len(modules), 56)
-        self.assertEqual(len(proofindex.PAYLOADS), 62)
+        self.assertEqual(len(modules), 57)
+        self.assertEqual(len(proofindex.PAYLOADS), 63)
         self.assertIn("packages/payloadio/demo_payloadio.py", modules)
 
     def test_every_writer_routes_through_the_seam(self):

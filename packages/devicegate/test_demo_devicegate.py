@@ -93,7 +93,7 @@ class TestDrillPins(unittest.TestCase):
 
 class TestAdoptionReal(unittest.TestCase):
     def test_medgemma_adopts(self):
-        self.assertEqual(medgemma.__version__, "2.3.0")
+        self.assertEqual(medgemma.__version__, "2.4.0")
         report = medgemma.device_report()
         self.assertTrue(report["admitted"])
         census = medgemma.census()
