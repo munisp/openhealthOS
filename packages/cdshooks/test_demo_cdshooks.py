@@ -98,7 +98,7 @@ class TestDrillPins(unittest.TestCase):
         self.assertEqual(drill["task"], "cds-suggestion-draft")
         self.assertEqual(drill["indicator"], "critical")
         self.assertEqual(drill["reasoning_engine"],
-                         "cdshooks:cdshooks@1.0.0")
+                         "cdshooks:cdshooks@1.1.0")
 
     def test_census_drill(self):
         drill = self.body["drills"][7]

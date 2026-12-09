@@ -42,6 +42,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "devicegate"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "disclosuregate"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "reviewgate"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "challengegate"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "toxgate"))
 
 from inferlock import (  # noqa: E402
     ArtifactRegistry,
@@ -61,8 +62,9 @@ import devicegate  # noqa: E402
 import disclosuregate  # noqa: E402
 import reviewgate  # noqa: E402
 import challengegate  # noqa: E402
+import toxgate  # noqa: E402
 
-__version__ = "2.2.0"
+__version__ = "2.3.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. Unlike storageport/sketchport there is no wheel to
@@ -1307,6 +1309,80 @@ def challenge_report():
 
 
 # ---------------------------------------------------------------------------
+# ToxGate adoption (wave 52, ADR-0116). A toxicity screen is a SECOND
+# READER: the clinician reads first, the gate reviews the draft,
+# agreement is recorded, disagreement ESCALATES — the gate never
+# overrules, never prescribes, never emits confidence. medgemma is
+# toxgate's FIRST adopter — from the rail's demo wave.
+# ---------------------------------------------------------------------------
+
+TOX = {
+    "engine": "toxgate",
+    "engine_version": toxgate.VERSION,
+    "pattern": "toxicity second-reader (2026-12-10)",
+    "second_reader_overrules": False,
+    "prescribes_from_screen": False,
+    "confidence_emitted": False,
+    "adopted_from_birth": "wave 52 (ADR-0116)",
+}
+
+# Pinned second-reader fixture: two synthetic compounds with clinician
+# first-reader verdicts as data. One agrees (recorded, not escalated);
+# one disagrees (escalates to a human panel — never overruled).
+# Deterministic fixture data — the same compounds rebuild byte-identical.
+TOX_FIXTURE = {
+    "task": "clintox-toxicity",
+    "cases": [
+        {"id": "compound-0001", "smiles": "CCO",
+         "clinician_verdict": None,  # filled from the canned screen
+         "clinician_id": "dr-amina", "reviewer_id": "gate-1"},
+        {"id": "compound-0002", "smiles": "c1ccccc1",
+         "clinician_verdict": None,
+         "clinician_id": "dr-amina", "reviewer_id": "gate-1"},
+    ],
+}
+
+
+def second_reader_report():
+    """The second-reader toxicity posture, computed THROUGH toxgate at
+    call time: the clinician reads first, the gate reviews second;
+    agreement is recorded and disagreement ESCALATES — the gate never
+    overrules. The report is computed, never replayed."""
+    reviews = []
+    for case in (dict(c) for c in TOX_FIXTURE["cases"]):
+        draft = toxgate.screen(case["smiles"], task=TOX_FIXTURE["task"])
+        verdict = case["clinician_verdict"]
+        if verdict is None:
+            # first-reader verdict pinned from the deterministic screen
+            # for the agreeing case, and deliberately opposed for the
+            # disagreeing case — fixture data, not a replay of the gate
+            if case["id"] == "compound-0002":
+                verdict = ("not-toxic" if draft["label"] == "toxic"
+                           else "toxic")
+            else:
+                verdict = draft["label"]
+        reviews.append(dict(
+            toxgate.second_reader_review(
+                case["smiles"], verdict,
+                task=TOX_FIXTURE["task"],
+                reviewer_id=case["reviewer_id"],
+                clinician_id=case["clinician_id"]),
+            id=case["id"]))
+    escalated = [r["id"] for r in reviews if r["escalated"]]
+    return {
+        "engine": "toxgate:" + toxgate.VERSION,
+        "task": TOX_FIXTURE["task"],
+        "reviews": reviews,
+        "escalated": escalated,
+        "escalated_count": len(escalated),
+        "overruled_count": sum(1 for r in reviews if r["overruled"]),
+        "note": ("the second reader never overrules; disagreement "
+                 "escalates to a human panel — a gate that outranks "
+                 "the clinician is not a reader"),
+    }
+
+
+# ---------------------------------------------------------------------------
 # ChartEval HI + escalation adoption (wave 51, ADR-0115). A missed
 # escalation is a number, never a footnote; an impact claim without a
 # population is a percentage on a slide. medgemma is charteval's FIRST
@@ -1767,6 +1843,15 @@ def census(provider=None):
             "ungated_image_switch": DEPLOYMENT["ungated_image_switch"],
             "vendor_claim_as_fact": DEPLOYMENT["vendor_claim_as_fact"],
             "adopted_from_birth": DEPLOYMENT["adopted_from_birth"],
+        },
+        "tox": {
+            "engine": TOX["engine"],
+            "engine_version": TOX["engine_version"],
+            "pattern": TOX["pattern"],
+            "second_reader_overrules": TOX["second_reader_overrules"],
+            "prescribes_from_screen": TOX["prescribes_from_screen"],
+            "confidence_emitted": TOX["confidence_emitted"],
+            "adopted_from_birth": TOX["adopted_from_birth"],
         },
         "escalation": {
             "engine": ESCALATION["engine"],

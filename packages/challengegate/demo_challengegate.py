@@ -18,7 +18,7 @@ Eight drills:
 6. live-attack-unverified (amber) — a live adversarial panel needs an
    operator session, absent in the suite; stated, never faked.
 7. adoption-real-medgemma-challenge-report — the estate adoption is
-   real: medgemma@2.2.0's challenge_report() computes the posture
+   real: medgemma@2.3.0's challenge_report() computes the posture
    THROUGH this gate at call time, byte-identical to a direct
    recompute.
 8. census — the gate reports attacks, floor, posture, adopters, and
@@ -53,7 +53,7 @@ MECHANISM = {
     "pattern": "every draft is attacked before it ships — unchallenged "
                "refuses, below floor escalates naming the attack, "
                "escalation rate is a feature",
-    "adopted_by": "medgemma@2.2.0 challenge-report — first site, from "
+    "adopted_by": "medgemma@2.3.0 challenge-report — first site, from "
                   "the rail's demo wave",
 }
 
@@ -335,7 +335,7 @@ def run_demo() -> dict:
             "four-eyes — the gate that attacks never reviews its own "
             "verdict; escalation hands the draft to a human",
             "a seam unadopted by its own estate is decoration — "
-            "medgemma@2.2.0's challenge-report computes its posture "
+            "medgemma@2.3.0's challenge-report computes its posture "
             "through this gate from the rail's demo wave",
         ],
         "self_integrity": {"contract": "compact"},

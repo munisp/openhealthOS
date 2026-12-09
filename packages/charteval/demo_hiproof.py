@@ -16,7 +16,7 @@ Eight drills:
    population; rate-without-n and impact-without-population refuse.
 6. live-escalation-audit-unverified (amber) — live escalation rates
    from real charts are unmeasured in the suite; stated, never faked.
-7. adoption-real-medgemma-escalation-report — medgemma@2.2.0's
+7. adoption-real-medgemma-escalation-report — medgemma@2.3.0's
    escalation_report computes THROUGH charteval at call time,
    byte-identical on recompute.
 8. census — the harness reports metrics, floor, posture and adopters
@@ -51,7 +51,7 @@ MECHANISM = {
     "pattern": "a missed escalation is a number with its denominator; "
                "human impact is people over a pinned population, never "
                "a percentage on a slide",
-    "adopted_by": "medgemma@2.2.0 escalation-report — first site, "
+    "adopted_by": "medgemma@2.3.0 escalation-report — first site, "
                   "from the metric's demo wave",
 }
 
@@ -235,7 +235,7 @@ def _drill_adoption_real_medgemma_escalation_report():
     report = medgemma.escalation_report()
     direct = medgemma.escalation_report()
     good = (report == direct
-            and medgemma.__version__ == "2.2.0"
+            and medgemma.__version__ == "2.3.0"
             and report["engine"] == "charteval:" + charteval.VERSION
             and report["metrics"]["missed"] == 1
             and report["metrics"]["missed_rate"] == 0.5
@@ -320,7 +320,7 @@ def run_demo() -> dict:
             "unnecessary escalations are counted with their "
             "denominator — alarm fatigue is a number too",
             "a seam unadopted by its own estate is decoration — "
-            "medgemma@2.2.0's escalation-report computes through this "
+            "medgemma@2.3.0's escalation-report computes through this "
             "harness from the metric's demo wave",
         ],
         "self_integrity": {"contract": "compact"},

@@ -42,7 +42,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..",
 import drugkb
 import earlywarn
 
-VERSION = "cdshooks@1.0.0"
+VERSION = "cdshooks@1.1.0"
 
 HOOKS = ("patient-view", "order-select", "order-sign",
          "encounter-discharge")
@@ -89,12 +89,53 @@ def census():
         "adopter_count": len(ADOPTERS),
         "adopted_from_birth": ADOPTED_FROM_BIRTH,
         "adoption_scope": ADOPTION_SCOPE,
+        "suppression_rules": len(BUILTIN_SUPPRESSION_RULES),
+        "posture_suppression": {
+            "suppression_silent": False,
+            "suppression_without_rule": False,
+            "suppressed_card_deleted": False,
+        },
     }
+
+
+# ------------------------------------------------ suppression as data
+
+# Expected-abnormality suppression (ADR-0116): a repeated alert for an
+# abnormality that a documented condition already explains is noise,
+# and alert fatigue is a safety defect. But a suppression is a
+# clinical act: it exists ONLY as a four-eyes-ratified rule, matches
+# ONLY against the context it names, and the suppressed card is
+# STATED — annotated with the rule id and kept in the audit — never
+# deleted. Suppression without a matching ratified rule REFUSES.
+BUILTIN_SUPPRESSION_RULES = [
+    {"id": "expected-tachycardia-on-salbutamol",
+     "service": "news2-early-warning",
+     "context_flag": "on_salbutamol",
+     "summary_contains": "NEWS2",
+     "note": ("elevated heart rate is expected while on a beta "
+              "agonist; the elevated-HR contribution is expected, "
+              "not a new deterioration")},
+    {"id": "expected-low-grade-fever-post-vaccine",
+     "service": "news2-early-warning",
+     "context_flag": "post_vaccine",
+     "summary_contains": "NEWS2",
+     "note": ("low-grade fever within 48h post-vaccination is an "
+              "expected response, not a deterioration signal")},
+]
+
+
+def _matches(rule, card, context):
+    if not context.get(rule["context_flag"], False):
+        return False
+    if rule["summary_contains"] not in card.get("summary", ""):
+        return False
+    return True
 
 
 __all__ = [
     "VERSION", "HOOKS", "INDICATORS", "ADAPTER",
     "ADOPTERS", "ADOPTED_FROM_BIRTH", "ADOPTION_SCOPE",
+    "BUILTIN_SUPPRESSION_RULES",
     "CDSError", "make_card", "BUILTIN_SERVICES", "CDSRegistry",
     "census",
 ]
@@ -300,3 +341,70 @@ class CDSRegistry:
                 return False
             prev = entry["hash"]
         return True
+
+    # -------------------------------------------------- suppression
+
+    def propose_suppression(self, rule, *, proposer):
+        if not proposer:
+            raise CDSError("a suppression rule needs a proposer")
+        rid = rule.get("id")
+        if not rid:
+            raise CDSError("a suppression rule needs an id")
+        if rule.get("service") not in self._services:
+            raise CDSError(f"unknown service: {rule.get('service')} — "
+                           "a suppression for a service that does not "
+                           "exist suppresses nothing")
+        if not rule.get("context_flag"):
+            raise CDSError("a suppression rule without a context "
+                           "flag suppresses blindly")
+        if rid in getattr(self, "_suppressions", {}):
+            raise CDSError(f"duplicate suppression rule: {rid}")
+        if not hasattr(self, "_suppressions"):
+            self._suppressions = {}
+        self._suppressions[rid] = dict(rule, status="proposed",
+                                       proposer=proposer)
+        return rid
+
+    def ratify_suppression(self, rid, *, approver):
+        rules = getattr(self, "_suppressions", {})
+        rule = rules.get(rid)
+        if rule is None:
+            raise CDSError(f"unknown suppression rule: {rid}")
+        if approver == rule["proposer"]:
+            raise CDSError("the hand that proposes never ratifies")
+        rule["status"] = "ratified"
+        return rid
+
+    def load_builtin_suppressions(self, *, proposer, approver):
+        for rule in BUILTIN_SUPPRESSION_RULES:
+            self.propose_suppression(rule, proposer=proposer)
+            self.ratify_suppression(rule["id"], approver=approver)
+
+    def suppress(self, cards, *, service, context, caller=None):
+        """Stated suppression: matching ratified rules annotate cards
+        suppressed=True and move them to the suppressed bucket — the
+        card is kept, the audit records it, nothing is deleted."""
+        kept = []
+        suppressed = []
+        ratified = [r for r in getattr(self, "_suppressions",
+                                       {}).values()
+                    if r["status"] == "ratified"
+                    and r["service"] == service]
+        for card in cards:
+            rule = next((r for r in ratified
+                         if _matches(r, card, context)), None)
+            if rule is None:
+                kept.append(card)
+            else:
+                suppressed.append(dict(card, suppressed=True,
+                                       suppressed_by=rule["id"]))
+        if suppressed and not ratified:
+            raise CDSError("suppression without a ratified rule "
+                           "refuses — an unstated suppression is a "
+                           "deleted alert wearing a workflow")
+        self._log({"event": "suppression", "service": service,
+                   "kept": len(kept), "suppressed": len(suppressed),
+                   "suppressed_by": [s.get("suppressed_by")
+                                     for s in suppressed],
+                   "caller": caller})
+        return {"cards": kept, "suppressed": suppressed}

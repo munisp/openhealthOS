@@ -115,7 +115,7 @@ def _load(package):
 REGISTRY = {
     "medgemma": {
         "package": "medgemma",
-        "version": "2.2.0",
+        "version": "2.3.0",
         "adapter_canned": "stdlib-canned",
         "adapter_live": "medgemma-live",
         "licence": {
