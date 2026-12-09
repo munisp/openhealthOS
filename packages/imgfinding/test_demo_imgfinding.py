@@ -97,7 +97,7 @@ class TestDrillPins(unittest.TestCase):
         self.assertEqual(drill["task"], "image-finding-draft")
         self.assertEqual(drill["binding"], "verified")
         self.assertEqual(drill["evidence_engine"],
-                         "imgfinding:1.0.0")
+                         "imgfinding:1.1.0")
 
     def test_census_drill(self):
         drill = self.body["drills"][7]

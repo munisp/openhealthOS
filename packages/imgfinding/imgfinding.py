@@ -49,8 +49,15 @@ Doctrines honoured:
 
 import hashlib
 import json
+import os
+import sys
 
-__version__ = "1.0.0"
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "medsiglip"))
+
+import medsiglip  # noqa: E402
+from inferlock import ArtifactRegistry as _InferlockRegistry  # noqa: E402
+
+__version__ = "1.1.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. There is nothing to approximate: binding is exact
@@ -305,13 +312,83 @@ def fetch_image(image_ref):
 
 
 # ---------------------------------------------------------------------------
+# Prescreen adoption (ADR-0113, wave 49): zero-shot pre-screening computes
+# THROUGH medsiglip — the rail runs the screen, imgfinding mints the
+# finding. A screen POSITIVE is a draft pre-screen, never a diagnosis; the
+# finding still mints through propose/ratify. The fixture pins one canned
+# screen per task; the report is computed at call time, never replayed.
+# ---------------------------------------------------------------------------
+
+PRESCREEN = {
+    "engine": "medsiglip",
+    "engine_version": medsiglip.__version__,
+    "pattern": "zero-shot pre-screen (a screen above threshold is a draft "
+               "pre-screen, never a diagnosis)",
+    "posture": {
+        "prescreen_is_diagnosis": False,
+        "prescreen_mints_finding": False,
+        "threshold_improvised": False,
+        "live_encoder_fetched": False,
+    },
+    "adopted_from_birth": "wave 49 (ADR-0113)",
+}
+
+PRESCREEN_FIXTURE = {
+    "cxr-zero-shot-screen": {"image_ref": "cxr-0117",
+                             "threshold": medsiglip.SCREEN_THRESHOLD},
+    "derm-zero-shot-screen": {"image_ref": "derm-0042",
+                              "threshold": medsiglip.SCREEN_THRESHOLD},
+}
+
+
+def prescreen_report(provider=None):
+    """Run every pinned fixture screen THROUGH medsiglip and report the
+    computed verdicts. Positive screens name their label as draft
+    pre-screens; no finding is minted here — the propose/ratify rail
+    mints findings."""
+    registry = _InferlockRegistry()
+    medsiglip.register_artifacts(registry)
+    screens = []
+    for task, fixture in PRESCREEN_FIXTURE.items():
+        out = medsiglip.run_task(
+            task,
+            {"image_ref": fixture["image_ref"],
+             "threshold": fixture["threshold"]},
+            registry,
+            executed_at="2026-12-09T00:00:00Z",
+        )
+        screen = medsiglip.screen_verdict(
+            medsiglip.CANNED_OUTPUTS[task]["scores"],
+            fixture["threshold"],
+        )
+        screens.append({
+            "task": task,
+            "image_ref": fixture["image_ref"],
+            "verdict": screen["verdict"],
+            "label": screen.get("label"),
+            "draft": True,
+            "output_sha256": out["record"]["output_sha256"],
+        })
+    positive = [s for s in screens if s["verdict"] == "positive"]
+    return {
+        "engine": PRESCREEN["engine"],
+        "engine_version": PRESCREEN["engine_version"],
+        "screens": screens,
+        "screen_count": len(screens),
+        "positive_count": len(positive),
+        "findings_minted": 0,
+        "draft_only": True,
+    }
+
+
+# ---------------------------------------------------------------------------
 # Census: posture and adoption as computed data.
 # ---------------------------------------------------------------------------
 
 def census():
     return {
         "adapter": ADAPTER,
-        "version": "imgfinding@1.0.0",
+        "version": "imgfinding@1.1.0",
         "codes": len(FINDING_CODES),
         "modalities": sorted(MODALITIES),
         "lateralities": sorted(LATERALITIES),
@@ -326,6 +403,13 @@ def census():
         "adopter_count": len(ADOPTERS),
         "adopted_from_birth": ADOPTED_FROM_BIRTH,
         "adoption_scope": ADOPTION_SCOPE,
+        "prescreen": {
+            "engine": PRESCREEN["engine"],
+            "engine_version": PRESCREEN["engine_version"],
+            "pattern": PRESCREEN["pattern"],
+            "posture": dict(PRESCREEN["posture"]),
+            "fixture_tasks": sorted(PRESCREEN_FIXTURE),
+        },
     }
 
 
@@ -337,5 +421,7 @@ __all__ = [
     "ImgError", "ImgRefusal",
     "digest_bytes", "make_source_image", "propose_finding",
     "ratify_finding", "verify_binding", "export_findings",
-    "confidence_score", "fetch_image", "census",
+    "confidence_score", "fetch_image",
+    "PRESCREEN", "PRESCREEN_FIXTURE", "prescreen_report",
+    "census",
 ]

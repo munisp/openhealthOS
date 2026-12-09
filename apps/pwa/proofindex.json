@@ -167,7 +167,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "de2304e193996d8eb52fdfc1d1b5ba8fc6d805684d6d315660e8ffbd8098b376",
+        "presented": "54e4d3b242a300224a40d9aa65d47d395d3e2296969bd2ce687994986e322805",
         "payload_version": "refreshproof-demo@1.0.0"
       },
       {
@@ -178,7 +178,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "185eba0b0ef0088e301dc529b3680521dd316009749f3c98d6a7fc365676dace",
+        "presented": "906e111ddc703eda60dd12c2cf83d0d09e8acbe567c1a50919aaed3826a044c1",
         "payload_version": "shellproof-demo@1.0.0"
       },
       {
@@ -189,7 +189,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "da8879aa826327577c04b422e5bd3692af51a946dc59132be28ed5adea29cf82",
+        "presented": "e43b4a619a7bc80bfe9f4ac56f053bcc7cd7efc7cb806102ffc3899e3cb215ad",
         "payload_version": "adrproof-demo@1.0.0"
       },
       {
@@ -200,7 +200,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "92308d4e66be0d2092b7f948f85635ce4c73843aa06275f93a211ede9de9b6b6",
+        "presented": "e307acc25933bd9bc27b68bd1648346463cd1aa93f99218a17f7fcff32bcf3af",
         "payload_version": "ledgerproof-demo@1.0.0"
       },
       {
@@ -211,7 +211,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "624b25bcae71a0f76f3cfcc04c59a14e8f9dfb058fd41083afca3b3ce31581aa",
+        "presented": "3766a4cd2d9cebd329861bfc7bdac9249b8660a2afbaae9f4f46a3d52753b8e1",
         "payload_version": null
       },
       {
@@ -244,7 +244,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "96b718ebfc70f1d628572b0af56895d116f490dc51594d5796858c44becfcf21",
+        "presented": "a8c3e5272a9e7ab3c42c9b348b1fb6bb8572ff2328bd7bb3dc57e8e820a1b9f7",
         "payload_version": null
       },
       {
@@ -376,7 +376,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "8478a39e594845ad9746afbcceca091a60a358af21b04791c6bbb7fb5322c964",
+        "presented": "bb927fce77dd228d408f6275582bc1666a1c5e83ac70dd5acfcab6978398a65c",
         "payload_version": null
       },
       {
@@ -454,6 +454,17 @@
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
         "presented": "3baec00b0b86becd446c1fa3973c1879125c29cfb80ee33d4ed816c64c1d1b54",
+        "payload_version": null
+      },
+      {
+        "path": "apps/pwa/siglipproof.json",
+        "title": "SigLipProof zero-shot pre-screen port proof",
+        "contract": "compact",
+        "exporter": "packages/medsiglip/demo_medsiglip.py",
+        "status": "verified",
+        "severity": "green",
+        "detail": "sha256 matches the recorded compact contract",
+        "presented": "1d6c79577fe12ffaaf2289ce9b0542af944ad7022d67e064a43d912e28a8eb0b",
         "payload_version": null
       },
       {
@@ -645,8 +656,8 @@
       }
     ],
     "summary": {
-      "total": 58,
-      "verified": 58,
+      "total": 59,
+      "verified": 59,
       "drift": 0,
       "absent": 0,
       "red": 0,
@@ -654,8 +665,8 @@
       "all_verified": true
     },
     "coverage": {
-      "stamped_on_disk": 59,
-      "registered": 58,
+      "stamped_on_disk": 60,
+      "registered": 59,
       "self_excluded": [
         {
           "path": "apps/pwa/proofindex.json",
@@ -666,7 +677,7 @@
       "complete": true
     },
     "contracts": {
-      "compact": 50,
+      "compact": 51,
       "spaced-utf8": 8
     }
   },
@@ -720,5 +731,5 @@
     "proofindex": "proofindex@1.2.0",
     "demo": "proofindex-demo@1.1.0"
   },
-  "sha256": "7c9e0f8844685ffd374fd2f9dfde29b479953bdebdc02aab269e669793c7fb63"
+  "sha256": "99b9474564878bfac9d80e25805e381db617b515ca0ae7212bc8aafa1d12f64c"
 }
