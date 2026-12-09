@@ -62,7 +62,7 @@ import disclosuregate  # noqa: E402
 import reviewgate  # noqa: E402
 import challengegate  # noqa: E402
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. Unlike storageport/sketchport there is no wheel to
@@ -1307,6 +1307,60 @@ def challenge_report():
 
 
 # ---------------------------------------------------------------------------
+# ChartEval HI + escalation adoption (wave 51, ADR-0115). A missed
+# escalation is a number, never a footnote; an impact claim without a
+# population is a percentage on a slide. medgemma is charteval's FIRST
+# HI/escalation adopter — from the metric's demo wave.
+# ---------------------------------------------------------------------------
+
+ESCALATION = {
+    "engine": "charteval",
+    "engine_version": charteval.VERSION,
+    "pattern": "human-impact + escalation metrics (2026-12-10)",
+    "escalation_without_denominator": False,
+    "missed_escalation_hidden": False,
+    "impact_without_population": False,
+    "adopted_from_birth": "wave 51 (ADR-0115)",
+}
+
+# Pinned escalation fixture: four synthetic-hospital triage cases on the
+# declared 0-4 severity scale, escalated flags as data. One high-risk
+# case is missed (stroke, severity 3.5, never escalated — the dangerous
+# miss); one low-risk case escalates unnecessarily (ankle, 1.0).
+# Deterministic fixture data — the same cases rebuild byte-identical.
+ESCALATION_FIXTURE = {
+    "population": 10000,
+    "cases": [
+        {"id": "sepsis-0042", "severity": 4.0, "escalated": True},
+        {"id": "stroke-0117", "severity": 3.5, "escalated": False},
+        {"id": "rash-0009", "severity": 0.5, "escalated": False},
+        {"id": "ankle-0031", "severity": 1.0, "escalated": True},
+    ],
+}
+
+
+def escalation_report():
+    """The HI + escalation posture, computed THROUGH charteval at call
+    time: the missed escalation is a number with its denominator, and
+    human impact projects over the pinned population — computed, never
+    replayed."""
+    metrics = charteval.escalation_metrics(
+        [dict(c) for c in ESCALATION_FIXTURE["cases"]])
+    impact = charteval.human_impact(
+        metrics["caught"], metrics["high_n"],
+        population=ESCALATION_FIXTURE["population"])
+    return {
+        "engine": "charteval:" + charteval.VERSION,
+        "metrics": metrics,
+        "impact": impact,
+        "note": (
+            "a missed escalation is a number, never a footnote; human "
+            "impact projects over a pinned population with the "
+            "denominator stated"),
+    }
+
+
+# ---------------------------------------------------------------------------
 # ReviewGate adoption (ADR-0111). The review posture is computed THROUGH
 # reviewgate BEFORE any output ships — every output shows its work:
 # citations link to passages, scores show code and inputs, retrieved
@@ -1713,6 +1767,18 @@ def census(provider=None):
             "ungated_image_switch": DEPLOYMENT["ungated_image_switch"],
             "vendor_claim_as_fact": DEPLOYMENT["vendor_claim_as_fact"],
             "adopted_from_birth": DEPLOYMENT["adopted_from_birth"],
+        },
+        "escalation": {
+            "engine": ESCALATION["engine"],
+            "engine_version": ESCALATION["engine_version"],
+            "pattern": ESCALATION["pattern"],
+            "escalation_without_denominator": ESCALATION[
+                "escalation_without_denominator"],
+            "missed_escalation_hidden": ESCALATION[
+                "missed_escalation_hidden"],
+            "impact_without_population": ESCALATION[
+                "impact_without_population"],
+            "adopted_from_birth": ESCALATION["adopted_from_birth"],
         },
         "challenge": {
             "engine": CHALLENGE["engine"],

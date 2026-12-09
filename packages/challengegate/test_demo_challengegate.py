@@ -42,7 +42,7 @@ class TestDemoPayload(unittest.TestCase):
         self.assertEqual(
             m["name"], "challengegate-adversarial-stability-rail")
         self.assertEqual(m["port"], "packages/challengegate")
-        self.assertIn("medgemma@2.1.0", m["adopted_by"])
+        self.assertIn("medgemma@2.2.0", m["adopted_by"])
 
     def test_sha256_self_integrity(self):
         import hashlib
@@ -114,7 +114,7 @@ class TestAdoptionReal(unittest.TestCase):
 
     def test_medgemma_version_pin(self):
         import medgemma
-        self.assertEqual(medgemma.__version__, "2.1.0")
+        self.assertEqual(medgemma.__version__, "2.2.0")
 
     def test_medgemma_census_challenge_block(self):
         import medgemma

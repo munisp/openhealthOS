@@ -43,7 +43,7 @@ import payloadio  # noqa: E402
 import charteval  # noqa: E402
 import medgemma  # noqa: E402
 
-DEMO_VERSION = "chartproof-demo@1.0.0"
+DEMO_VERSION = "chartproof-demo@1.1.0"
 CLOCK = "2026-12-06T00:00:00Z"
 OUT = os.path.join(
     os.path.dirname(__file__), "..", "..", "apps", "pwa", "chartproof.json"
@@ -327,8 +327,11 @@ def _drill_census():
     adopters, adoption scope."""
     c = charteval.census()
     p = c["posture"]
-    good = (c["metrics"] == ["finding_f1", "ndcg_at_k",
+    good = (c["metrics"] == ["escalation_metrics", "finding_f1",
+                             "human_impact", "ndcg_at_k",
                              "precision_at_k", "severity_weighted_f1"]
+            and c["escalation_floor"] == 3.0
+            and c["scale_max"] == 4.0
             and c["splits"] == "patient-level"
             and p["score_without_denominator"] is False
             and p["patient_leakage"] is False

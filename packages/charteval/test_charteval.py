@@ -90,8 +90,11 @@ def test_census_posture_and_metrics():
     c = census()
     assert c["adapter"] == "stdlib-exact"
     assert c["version"] == VERSION
-    assert c["metrics"] == ["finding_f1", "ndcg_at_k", "precision_at_k",
+    assert c["metrics"] == ["escalation_metrics", "finding_f1",
+                            "human_impact", "ndcg_at_k", "precision_at_k",
                             "severity_weighted_f1"]
+    assert c["escalation_floor"] == 3.0
+    assert c["scale_max"] == 4.0
     assert c["splits"] == "patient-level"
     p = c["posture"]
     assert p["score_without_denominator"] is False
@@ -99,6 +102,9 @@ def test_census_posture_and_metrics():
     assert p["chart_unseen_penalised"] is False
     assert p["floor_hardcoded"] is False
     assert p["unweighted_severity"] is False
+    assert p["escalation_without_denominator"] is False
+    assert p["missed_escalation_hidden"] is False
+    assert p["impact_without_population"] is False
 
 
 def test_census_adoption_scope_stated():

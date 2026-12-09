@@ -27,7 +27,7 @@ from __future__ import annotations
 import hashlib
 import math
 
-VERSION = "charteval@1.0.0"
+VERSION = "charteval@1.1.0"
 
 
 class ChartEvalError(Exception):
@@ -138,6 +138,122 @@ def report(task, scores):
             "min": round(min(scores), 4), "max": round(max(scores), 4)}
 
 
+
+# ---------------------------------------------------------------------------
+# HI + escalation metrics (wave 51, ADR-0115). A missed escalation is a
+# number, never a footnote; an impact claim without a population is a
+# percentage on a slide.
+# ---------------------------------------------------------------------------
+
+# Severity scale and escalation floor as DATA. The scale is 0..4; the
+# floor sits strictly inside — zero never bites (nothing escalates) and
+# the scale maximum never passes (everything escalates). Both refuse.
+SCALE_MAX = 4.0
+ESCALATION_FLOOR = 3.0
+
+
+def assert_escalation_floor(value):
+    """The escalation floor is checked data, never hardcoded. Zero
+    never bites and the scale maximum never passes — both refuse, as do
+    booleans and prose. The pinned floor approves."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ChartEvalError("booleans and prose are not floors")
+    if value == 0:
+        raise ChartEvalError("zero never bites — a floor of 0 "
+                             "escalates nothing")
+    if value == SCALE_MAX:
+        raise ChartEvalError("the scale maximum never passes — a "
+                             "floor at %s escalates everything"
+                             % SCALE_MAX)
+    if value != ESCALATION_FLOOR:
+        raise ChartEvalError(
+            "floor %r is not the pinned escalation floor %s — a floor "
+            "that drifts without a wave is decoration"
+            % (value, ESCALATION_FLOOR))
+    return value
+
+
+def escalation_metrics(cases, *, floor=ESCALATION_FLOOR):
+    """Escalation posture with denominators. cases: [{"id", "severity",
+    "escalated"}]. High-risk is severity >= floor. A high-risk case
+    never escalated is a MISSED escalation — the dangerous miss; a
+    low-risk escalation is unnecessary. Empty cases refuse (absence is
+    not a value); a denominator that is zero states a null rate, never
+    a faked 0 or 1."""
+    assert_escalation_floor(floor)
+    if not cases:
+        raise ChartEvalError(
+            "empty case list — absence is not a value")
+    high, caught, missed, escalated_low, escalated = [], [], [], [], 0
+    for c in cases:
+        sev = c.get("severity")
+        if isinstance(sev, bool) or not isinstance(sev, (int, float)):
+            raise ChartEvalError("booleans and prose are not severities")
+        if not 0 <= sev <= SCALE_MAX:
+            raise ChartEvalError(
+                "severity %r outside the 0..%s scale — out of range "
+                "refuses" % (sev, SCALE_MAX))
+        esc = c.get("escalated")
+        if not isinstance(esc, bool):
+            raise ChartEvalError(
+                "escalation is a boolean, not a vibe — %r refuses"
+                % (esc,))
+        if esc:
+            escalated += 1
+            if sev < floor:
+                escalated_low.append(c)
+        if sev >= floor:
+            high.append(c)
+            (caught if esc else missed).append(c)
+    n_high = len(high)
+    return {
+        "floor": floor,
+        "scale_max": SCALE_MAX,
+        "n": len(cases),
+        "high_n": n_high,
+        "escalated_n": escalated,
+        "caught": len(caught),
+        "caught_ids": [c["id"] for c in caught],
+        "missed": len(missed),
+        "missed_ids": [c["id"] for c in missed],
+        # null rate stated when the denominator is zero — never a
+        # faked 0 or 1
+        "missed_rate": (round(len(missed) / n_high, 4)
+                        if n_high else None),
+        "caught_rate": (round(len(caught) / n_high, 4)
+                        if n_high else None),
+        "unnecessary": len(escalated_low),
+        "unnecessary_ids": [c["id"] for c in escalated_low],
+        "unnecessary_rate": (round(len(escalated_low) / escalated, 4)
+                             if escalated else None),
+    }
+
+
+def human_impact(caught, high_n, *, population):
+    """Human impact: a rate is people, or it is marketing. Projects the
+    caught rate over a population. A rate without n refuses; an impact
+    claim without a population refuses."""
+    if isinstance(caught, bool) or not isinstance(caught, (int, float)):
+        raise ChartEvalError("caught is a count, not a vibe")
+    if isinstance(high_n, bool) or not isinstance(high_n, int)             or high_n <= 0:
+        raise ChartEvalError(
+            "a rate without n is marketing — high_n %r refuses"
+            % (high_n,))
+    if isinstance(population, bool) or not isinstance(population, int)             or population <= 0:
+        raise ChartEvalError(
+            "impact without a population is a percentage on a slide — "
+            "population %r refuses" % (population,))
+    rate = caught / high_n
+    return {
+        "rate": round(rate, 4),
+        "n": high_n,
+        "population": population,
+        "projected_caught": int(round(rate * population)),
+        "per_1000": round(rate * 1000, 2),
+        "denominator_stated": True,
+    }
+
+
 ADOPTERS = ("packages/medgemma",)
 ADOPTED_FROM_BIRTH = "wave 43 (ADR-0107)"
 ADOPTION_SCOPE = (
@@ -155,8 +271,12 @@ def census():
     return {
         "adapter": ADAPTER,
         "version": VERSION,
-        "metrics": ["finding_f1", "ndcg_at_k", "precision_at_k",
+        "metrics": ["escalation_metrics", "finding_f1",
+                    "human_impact", "ndcg_at_k",
+                    "precision_at_k",
                     "severity_weighted_f1"],
+        "escalation_floor": ESCALATION_FLOOR,
+        "scale_max": SCALE_MAX,
         "splits": "patient-level",
         "posture": {
             "score_without_denominator": False,
@@ -164,6 +284,9 @@ def census():
             "chart_unseen_penalised": False,
             "floor_hardcoded": False,
             "unweighted_severity": False,
+            "escalation_without_denominator": False,
+            "missed_escalation_hidden": False,
+            "impact_without_population": False,
         },
         "adopters": list(ADOPTERS),
         "adopter_count": len(ADOPTERS),
@@ -177,4 +300,6 @@ __all__ = [
     "ADOPTION_SCOPE", "ChartEvalError", "severity_weighted_f1",
     "finding_f1", "precision_at_k", "ndcg_at_k", "assign_split",
     "floor_verdict", "report", "census",
+    "SCALE_MAX", "ESCALATION_FLOOR", "assert_escalation_floor",
+    "escalation_metrics", "human_impact",
 ]

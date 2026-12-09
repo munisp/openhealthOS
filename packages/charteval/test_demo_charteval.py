@@ -29,7 +29,7 @@ class TestDemoDeterminism(unittest.TestCase):
 
     def test_version_and_clock_pinned(self):
         body = demo_charteval.run_demo()
-        self.assertEqual(body["demo"], "chartproof-demo@1.0.0")
+        self.assertEqual(body["demo"], "chartproof-demo@1.1.0")
         self.assertEqual(body["generated_at"], "2026-12-06T00:00:00Z")
 
 
@@ -102,7 +102,7 @@ class TestDrillPins(unittest.TestCase):
         self.assertTrue(drill["cds_verdict"]["verdict"].startswith(
             "below-physician-mean"))
         self.assertEqual(drill["engine"],
-                         "charteval:charteval@1.0.0")
+                         "charteval:charteval@1.1.0")
 
     def test_census_drill(self):
         drill = self.body["drills"][7]

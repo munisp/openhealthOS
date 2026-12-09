@@ -41,9 +41,9 @@
  },
  "live_audit": {
   "summary": {
-   "files": 114,
-   "distinct_numbers": 114,
-   "max_number": 114,
+   "files": 115,
+   "distinct_numbers": 115,
+   "max_number": 115,
    "duplicates": 0,
    "gaps": 0,
    "red_verdicts": 0,
@@ -85,5 +85,5 @@
   "One canonical headline; a second variant is a defect. Normalise the files, never teach the gate a variant.",
   "The audit reads the real chain at export: if the estate drifts, this payload goes stale and the freshness gate names it."
  ],
- "sha256": "c6f55434c284b3633a7521e7d0d1889f035d1cdd730b71b0830cf0934cad6362"
+ "sha256": "11af425046f829117b94fa77f14d4d29f27a0d2fbbbd0af7e41fb87e1ac36bb4"
 }
