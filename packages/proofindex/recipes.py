@@ -56,6 +56,7 @@ RECIPES = [
     {'name': 'disclosureproof', 'package': 'packages/disclosuregate', 'kind': 'file', 'write': "__import__('demo_disclosuregate').main()", 'paths': ['apps/pwa/disclosureproof.json']},
     {'name': 'deviceproof', 'package': 'packages/devicegate', 'kind': 'file', 'write': "__import__('demo_devicegate').main()", 'paths': ['apps/pwa/deviceproof.json']},
     {'name': 'reviewproof', 'package': 'packages/reviewgate', 'kind': 'file', 'write': "__import__('demo_reviewgate').main()", 'paths': ['apps/pwa/reviewproof.json']},
+    {'name': 'challengeproof', 'package': 'packages/challengegate', 'kind': 'file', 'write': "__import__('demo_challengegate').main()", 'paths': ['apps/pwa/challengeproof.json']},
     {'name': 'termproof', 'package': 'packages/termgate', 'kind': 'file', 'write': "__import__('demo_termgate').main()", 'paths': ['apps/pwa/termproof.json']},
     {'name': 'pdfproof', 'package': 'packages/pdfport', 'kind': 'file', 'write': "__import__('demo_pdfport').main()", 'paths': ['apps/pwa/pdfproof.json']},
     {'name': 'agentwrite', 'package': 'packages/agentwrite', 'kind': 'file', 'write': "__import__('demo_agentwrite').main()", 'paths': ['apps/pwa/agentwrite.json']},

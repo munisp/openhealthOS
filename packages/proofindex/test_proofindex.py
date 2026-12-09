@@ -106,8 +106,8 @@ class TestVerifyAllRealTree(unittest.TestCase):
 
     def test_every_payload_verified(self):
         report = verify_all(root=REPO_ROOT, generated_at="T")
-        self.assertEqual(report["summary"]["total"], 57)
-        self.assertEqual(report["summary"]["verified"], 57)
+        self.assertEqual(report["summary"]["total"], 58)
+        self.assertEqual(report["summary"]["verified"], 58)
         self.assertTrue(report["summary"]["all_verified"])
         for v in report["payloads"]:
             self.assertEqual(v["status"], "verified", v["path"])
@@ -115,7 +115,7 @@ class TestVerifyAllRealTree(unittest.TestCase):
     def test_contract_census(self):
         report = verify_all(root=REPO_ROOT, generated_at="T")
         self.assertEqual(report["contracts"],
-                         {"compact": 49, "spaced-utf8": 8})
+                         {"compact": 50, "spaced-utf8": 8})
 
     def test_absent_is_stated_not_raised(self):
         ghost = {"path": "apps/pwa/definitely-not-here.json",
@@ -157,7 +157,7 @@ class TestDemoProofindex(unittest.TestCase):
         self.assertTrue(p["flags"]["all_verified"])
         self.assertTrue(p["flags"]["coverage_complete"])
         self.assertTrue(p["flags"]["drills_named"])
-        self.assertEqual(len(p["registry"]["payloads"]), 57)
+        self.assertEqual(len(p["registry"]["payloads"]), 58)
         self.assertEqual({d["verdict"] for d in p["drills"]},
                          {"drift", "non-canonical-stamp",
                           "contract-mismatch", "absent",
@@ -337,6 +337,8 @@ EXPORTERS = [
      _MEM % "__import__('demo_devicegate').run_demo()"),
     ("reviewproof", "packages/reviewgate",
      _MEM % "__import__('demo_reviewgate').run_demo()"),
+    ("challengeproof", "packages/challengegate",
+     _MEM % "__import__('demo_challengegate').run_demo()"),
     ("termproof", "packages/termgate",
      _MEM % "__import__('demo_termgate').run_demo()"),
     ("portal", "packages/ips",

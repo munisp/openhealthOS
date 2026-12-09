@@ -31,7 +31,7 @@ import payloadio  # noqa: E402
 import medgemma  # noqa: E402
 from inferlock import ArtifactRegistry, InferenceContract, InferlockError  # noqa: E402
 
-DEMO_VERSION = "medproof-demo@2.0.0"
+DEMO_VERSION = "medproof-demo@2.1.0"
 CLOCK = "2026-12-05T00:00:00Z"
 OUT = os.path.join(
     os.path.dirname(__file__), "..", "..", "apps", "pwa", "medproof.json"
@@ -80,6 +80,9 @@ MECHANISM = {
     "review": ("reviewgate — every output shows its work: citations "
                "link to passages, scores show code and inputs, records "
                "bound by digest, author never reviews own (ADR-0111)"),
+    "challenge": ("challengegate — every draft is attacked before it "
+                  "ships: below floor escalates naming the attack, "
+                  "escalation rate is a feature (ADR-0112)"),
 }
 
 REGISTRY_SCOPE = {
@@ -114,6 +117,7 @@ INPUTS = {
     "device-report": {"device": "edge-tablet-12gb"},
     "disclosure-report": {"tier": "mobile-4b"},
     "review-report": {"outputs": 1},
+    "challenge-report": {"drafts": 2},
 }
 
 TRUTH = {

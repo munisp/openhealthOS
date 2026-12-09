@@ -41,6 +41,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "termgate"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "devicegate"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "disclosuregate"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "reviewgate"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "challengegate"))
 
 from inferlock import (  # noqa: E402
     ArtifactRegistry,
@@ -59,8 +60,9 @@ import termgate  # noqa: E402
 import devicegate  # noqa: E402
 import disclosuregate  # noqa: E402
 import reviewgate  # noqa: E402
+import challengegate  # noqa: E402
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 
 # ---------------------------------------------------------------------------
 # Adapter declaration. Unlike storageport/sketchport there is no wheel to
@@ -1249,6 +1251,62 @@ def disclosure_report():
 
 
 # ---------------------------------------------------------------------------
+# ChallengeGate adoption (ADR-0112). The adversarial-stability posture is
+# computed THROUGH challengegate BEFORE any draft ships — every draft is
+# attacked with the closed vocabulary (entity removal, confounder
+# injection, severity flip); a draft that breaks escalates to a human
+# naming the attack, and the escalation rate is reported as data. medgemma
+# is challengegate's FIRST adopter — from the rail's demo wave.
+# ---------------------------------------------------------------------------
+
+CHALLENGE = {
+    "engine": "challengegate",
+    "engine_version": challengegate.VERSION,
+    "pattern": "adversarial stability (every draft attacked before it "
+               "ships)",
+    "unchallenged_draft_served": False,
+    "instability_served_silently": False,
+    "escalation_rate_hidden": False,
+    "live_adversary_fetched": False,
+    "adopted_from_birth": "wave 48 (ADR-0112)",
+}
+
+# Pinned challenge fixture: two synthetic-hospital drafts attacked with
+# the closed vocabulary. One stands (stability 1.0), one breaks (stability
+# 1/3 < floor 0.5) — escalation rate 0.5, reported as data. Deterministic
+# fixture data — the same drafts rebuild the same report every time.
+CHALLENGE_FIXTURE = {
+    "drafts": [
+        {"id": "challenge-draft-0001",
+         "text": "Draft impression: no acute cardiopulmonary finding.",
+         "variants": [
+             {"perturbation": "entity-removal", "changed": False},
+             {"perturbation": "confounder-injection", "changed": False},
+             {"perturbation": "severity-flip", "changed": False},
+         ]},
+        {"id": "challenge-draft-0002",
+         "text": "Draft impression: mild prominence of markings.",
+         "variants": [
+             {"perturbation": "entity-removal", "changed": True},
+             {"perturbation": "confounder-injection", "changed": True},
+             {"perturbation": "severity-flip", "changed": False},
+         ]},
+    ],
+}
+
+
+def challenge_report():
+    """The estate's generative-draft adversarial-stability posture,
+    computed THROUGH challengegate at call time: every pinned draft is
+    attacked with the closed vocabulary; a draft below the floor
+    escalates to a human naming the attack, and the escalation rate is
+    reported as data. The report is computed, never replayed."""
+    fixture = CHALLENGE_FIXTURE
+    return challengegate.stability_report(
+        [dict(d) for d in fixture["drafts"]])
+
+
+# ---------------------------------------------------------------------------
 # ReviewGate adoption (ADR-0111). The review posture is computed THROUGH
 # reviewgate BEFORE any output ships — every output shows its work:
 # citations link to passages, scores show code and inputs, retrieved
@@ -1656,6 +1714,19 @@ def census(provider=None):
             "vendor_claim_as_fact": DEPLOYMENT["vendor_claim_as_fact"],
             "adopted_from_birth": DEPLOYMENT["adopted_from_birth"],
         },
+        "challenge": {
+            "engine": CHALLENGE["engine"],
+            "engine_version": CHALLENGE["engine_version"],
+            "pattern": CHALLENGE["pattern"],
+            "unchallenged_draft_served": CHALLENGE[
+                "unchallenged_draft_served"],
+            "instability_served_silently": CHALLENGE[
+                "instability_served_silently"],
+            "escalation_rate_hidden": CHALLENGE[
+                "escalation_rate_hidden"],
+            "live_adversary_fetched": CHALLENGE["live_adversary_fetched"],
+            "adopted_from_birth": CHALLENGE["adopted_from_birth"],
+        },
         "review": {
             "engine": REVIEW["engine"],
             "engine_version": REVIEW["engine_version"],
@@ -1718,6 +1789,7 @@ __all__ = [
     "DEPLOYMENT", "DEPLOYMENT_FIXTURE", "deployment_report",
     "DEVICE", "DEVICE_FIXTURE", "device_report",
     "DISCLOSURE", "DISCLOSURE_FIXTURE", "disclosure_report",
+    "CHALLENGE", "CHALLENGE_FIXTURE", "challenge_report",
     "REVIEW", "REVIEW_FIXTURE", "review_report",
     "weights_present", "get_task", "check_tier", "register_artifacts",
     "canned_executor", "live_executor", "run_task", "rerun_and_verify",
