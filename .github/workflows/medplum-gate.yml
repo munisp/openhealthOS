@@ -30,9 +30,13 @@ jobs:
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
         with:
           go-version: "1.24"
+          cache-dependency-path: services/notification-service/go.sum
 
       - name: Build notification-service
-        run: go build -o /tmp/notification-service ./services/notification-service
+        working-directory: services/notification-service
+        run: |
+          go test ./...
+          go build -o /tmp/notification-service .
 
       - name: Start Medplum stack (postgres + redis + server)
         run: |
