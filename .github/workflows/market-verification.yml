@@ -1,0 +1,25 @@
+name: Market verification
+on:
+  push:
+    branches: [main, fix/multi-market-readiness-20261214]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.25', cache: false}
+      - name: Check synthetic claims and ledger boundaries
+        run: |
+          set -euo pipefail
+          demo/demo.sh > "$RUNNER_TEMP/claims.out"
+          grep -q '"decision": "APPROVE"' "$RUNNER_TEMP/claims.out"
+          grep -q '"decision": "PEND"' "$RUNNER_TEMP/claims.out"
+          grep -q '"preauth_id": "PA-' "$RUNNER_TEMP/claims.out"
+          (cd services/claims-orchestrator && go test ./...)
+          cargo test --manifest-path services/ledger/Cargo.toml
