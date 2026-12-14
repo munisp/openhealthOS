@@ -6,8 +6,8 @@ name: medplum-gate
 # in the main CI workflow.
 #
 # Medplum runs in Docker (available on GitHub-hosted runners; not in the
-# dev sandbox). The rest-hook callback reaches the notification service on
-# the runner host via the host-gateway mapping.
+# dev sandbox). The only callback target is a dedicated fixture container.
+# No published ports, external network routes, or host-gateway aliases.
 
 on:
   push:
@@ -36,7 +36,7 @@ jobs:
         working-directory: services/notification-service
         run: |
           go test ./...
-          go build -o /tmp/notification-service .
+          CGO_ENABLED=0 go build -o /tmp/notification-service .
 
       - name: Start Medplum stack (postgres + redis + server)
         run: |
@@ -44,7 +44,13 @@ jobs:
           export POSTGRES_PASSWORD="$(openssl rand -hex 32)"
           echo "::add-mask::$POSTGRES_PASSWORD"
           export MEDPLUM_DATABASE_PASSWORD="$POSTGRES_PASSWORD"
-          docker network create medplum-net
+          docker network create --internal medplum-net
+          test "$(docker network inspect -f '{{.Internal}}' medplum-net)" = true
+          mkdir -p "$RUNNER_TEMP/fixture"
+          cp /tmp/notification-service "$RUNNER_TEMP/fixture/server"
+          printf '%s\n' 'FROM scratch' 'COPY server /server' 'USER 65532:65532' 'ENTRYPOINT ["/server"]' > "$RUNNER_TEMP/fixture/Dockerfile"
+          docker build --network none -t fixture-inbox "$RUNNER_TEMP/fixture"
+          docker run -d --name inbox --network medplum-net --cap-drop ALL --read-only -e LISTEN=:18090 fixture-inbox
           docker run -d --name postgres --network medplum-net \
             -e POSTGRES_USER=medplum -e POSTGRES_PASSWORD -e POSTGRES_DB=medplum \
             --health-cmd "pg_isready -U medplum" --health-interval 5s \
@@ -56,8 +62,9 @@ jobs:
           done
           docker exec postgres pg_isready -h 127.0.0.1 -U medplum
           docker exec redis redis-cli ping | grep -q PONG
-          docker run -d --name medplum --network medplum-net -p 127.0.0.1:8103:8103 \
-            --add-host host.docker.internal:host-gateway \
+          # Local self-hosted fixture only. Restrict routing to this internal bridge.
+          docker run -d --name medplum --network medplum-net --cap-drop ALL \
+            -e MEDPLUM_ALLOW_UNSAFE_OUTBOUND=true \
             -e MEDPLUM_BASE_URL=http://localhost:8103/ \
             -e MEDPLUM_PORT=8103 \
             -e MEDPLUM_DATABASE_HOST=postgres \
@@ -73,10 +80,16 @@ jobs:
             -e MEDPLUM_SUPPORT_EMAIL=ci@example.invalid \
             medplum/medplum-server@sha256:6aa935e2a0d5a1b21cfdec5baab12b067c40d5ed37a3c306356ca0cf270f1ab0 env
 
+          for name in medplum inbox; do
+            ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$name")
+            test -n "$ip"
+            echo "${name}_ip=$ip" >> "$GITHUB_ENV"
+          done
+
       - name: Wait for Medplum healthcheck (first boot seeds the database)
         run: |
           for i in $(seq 1 60); do
-            if curl -sf http://localhost:8103/healthcheck | grep -q '"ok":true'; then
+            if curl -sf "http://$medplum_ip:8103/healthcheck" | grep -q '"ok":true'; then
               echo "medplum healthy after ~$((i * 5))s"; exit 0
             fi
             sleep 5
@@ -85,22 +98,19 @@ jobs:
           docker logs medplum 2>&1 | tail -80
           exit 1
 
-      - name: Run notification-service on the runner host
+      - name: Wait for the isolated notification service
         run: |
-          LISTEN=:18090 /tmp/notification-service >/tmp/ntf.log 2>&1 &
-          for i in $(seq 1 20); do
-            curl -sf http://127.0.0.1:18090/healthz && exit 0
-            sleep 1
-          done
-          cat /tmp/ntf.log; exit 1
+          curl --fail --retry 10 --retry-connrefused --retry-delay 1 "http://$inbox_ip:18090/healthz"
 
       - name: Run the Medplum gate
         run: |
           python3 tools/conformance/medplum_gate.py \
-            --medplum http://localhost:8103 \
-            --openhealth http://127.0.0.1:18090 \
-            --inbox-endpoint http://host.docker.internal:18090/fhir/inbox
+            --medplum "http://$medplum_ip:8103" \
+            --openhealth "http://$inbox_ip:18090" \
+            --inbox-endpoint http://inbox:18090/fhir/inbox
 
-      - name: Notification-service log (on failure)
-        if: failure()
-        run: if test -f /tmp/ntf.log; then tail -50 /tmp/ntf.log; fi
+      - name: Remove ephemeral services
+        if: always()
+        run: |
+          docker rm -f medplum inbox postgres redis
+          docker network rm medplum-net
