@@ -40,13 +40,23 @@ jobs:
 
       - name: Start Medplum stack (postgres + redis + server)
         run: |
+          set -euo pipefail
+          export POSTGRES_PASSWORD="$(openssl rand -hex 32)"
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          export MEDPLUM_DATABASE_PASSWORD="$POSTGRES_PASSWORD"
           docker network create medplum-net
           docker run -d --name postgres --network medplum-net \
-            -e POSTGRES_USER=medplum -e POSTGRES_PASSWORD=medplum -e POSTGRES_DB=medplum \
+            -e POSTGRES_USER=medplum -e POSTGRES_PASSWORD -e POSTGRES_DB=medplum \
             --health-cmd "pg_isready -U medplum" --health-interval 5s \
-            postgres:16-alpine
-          docker run -d --name redis --network medplum-net redis:7-alpine
-          docker run -d --name medplum --network medplum-net -p 8103:8103 \
+            postgres@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
+          docker run -d --name redis --network medplum-net redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+          for i in {1..40}; do
+            if docker exec postgres pg_isready -h 127.0.0.1 -U medplum && docker exec redis redis-cli ping | grep -q PONG; then break; fi
+            sleep 2
+          done
+          docker exec postgres pg_isready -h 127.0.0.1 -U medplum
+          docker exec redis redis-cli ping | grep -q PONG
+          docker run -d --name medplum --network medplum-net -p 127.0.0.1:8103:8103 \
             --add-host host.docker.internal:host-gateway \
             -e MEDPLUM_BASE_URL=http://localhost:8103/ \
             -e MEDPLUM_PORT=8103 \
@@ -54,10 +64,14 @@ jobs:
             -e MEDPLUM_DATABASE_PORT=5432 \
             -e MEDPLUM_DATABASE_DBNAME=medplum \
             -e MEDPLUM_DATABASE_USERNAME=medplum \
-            -e MEDPLUM_DATABASE_PASSWORD=medplum \
+            -e MEDPLUM_DATABASE_PASSWORD \
             -e MEDPLUM_REDIS_HOST=redis \
             -e MEDPLUM_REDIS_PORT=6379 \
-            medplum/medplum-server:latest
+            -e MEDPLUM_APP_BASE_URL=http://localhost:3000/ \
+            -e MEDPLUM_STORAGE_BASE_URL=http://localhost:8103/storage/ \
+            -e MEDPLUM_BINARY_STORAGE=file:./binary/ \
+            -e MEDPLUM_SUPPORT_EMAIL=ci@example.invalid \
+            medplum/medplum-server@sha256:6aa935e2a0d5a1b21cfdec5baab12b067c40d5ed37a3c306356ca0cf270f1ab0 env
 
       - name: Wait for Medplum healthcheck (first boot seeds the database)
         run: |
@@ -89,4 +103,4 @@ jobs:
 
       - name: Notification-service log (on failure)
         if: failure()
-        run: cat /tmp/ntf.log
+        run: if test -f /tmp/ntf.log; then tail -50 /tmp/ntf.log; fi
