@@ -66,6 +66,9 @@ jobs:
           docker run -d --name medplum --network medplum-net --cap-drop ALL \
             -e MEDPLUM_ALLOW_UNSAFE_OUTBOUND=true \
             -e MEDPLUM_BASE_URL=http://localhost:8103/ \
+            -e MEDPLUM_SUBSCRIPTIONS_ENABLED=true \
+            -e MEDPLUM_SERVER_SCOPED_SUBSCRIPTIONS_ENABLED=true \
+            -e MEDPLUM_LOG_LEVEL=DEBUG \
             -e MEDPLUM_PORT=8103 \
             -e MEDPLUM_DATABASE_HOST=postgres \
             -e MEDPLUM_DATABASE_PORT=5432 \
@@ -108,6 +111,16 @@ jobs:
             --medplum "http://$medplum_ip:8103" \
             --openhealth "http://$inbox_ip:18090" \
             --inbox-endpoint http://inbox:18090/fhir/inbox
+
+      - name: Count delivery diagnostics without exporting clinical data
+        if: failure()
+        run: |
+          docker logs medplum 2>&1 | python3 -c '
+          import sys
+          text=sys.stdin.read()
+          for word in ["Evaluate 0 subscription","Evaluate 2 subscription","matchesCriteria","URL is not allowed","ECONNREFUSED","ENOTFOUND","fetch failed","Subscription delivery","Invalid URL","subscription job","Error","Subscription/"]:
+              print(word,text.count(word))'
+          docker exec postgres psql -U medplum -d medplum -c "select content::jsonb->>'status' as state,count(*) from \"Subscription\" group by 1;"  || echo "No subscription summary"
 
       - name: Remove ephemeral services
         if: always()
