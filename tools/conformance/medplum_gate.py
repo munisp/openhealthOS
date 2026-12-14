@@ -27,6 +27,9 @@ stdlib only; exits non-zero with the failing step named.
 from __future__ import annotations
 
 import argparse
+import secrets
+import hashlib
+import base64
 import json
 import sys
 import threading
@@ -117,10 +120,19 @@ class MockMedplum(BaseHTTPRequestHandler):
     def do_POST(self):
         b = self._body()
         if self.path == "/auth/login":
+            if b.get("codeChallengeMethod") != "S256" or not b.get("codeChallenge"):
+                self._send(400, {"error":"invalid_request"})
+                return
+            self.server.challenge = b["codeChallenge"]
             self._send(200, {"login": "MOCK-LOGIN-1"})
         elif self.path == "/auth/code":
             self._send(200, {"code": "MOCK-CODE-1"})
         elif self.path == "/oauth2/token":
+            expected = getattr(self.server, "challenge", "")
+            self.server.challenge = ""
+            if not expected or not secrets.compare_digest(expected, challenge(b.get("code_verifier", ""))):
+                self._send(400, {"error":"invalid_request"})
+                return
             self._send(200, {"access_token": "MOCK-TOKEN", "token_type": "Bearer"})
         elif self.path == "/fhir/R4/Subscription":
             sub = dict(b, id=f"mock-sub-{len(self.subscriptions) + 1}")
@@ -154,24 +166,33 @@ class MockMedplum(BaseHTTPRequestHandler):
 
 # ------------------------------------------------------------------ gate steps
 
+def challenge(verifier: str) -> str:
+    digest = hashlib.sha256(verifier.encode("ascii")).digest()
+    return base64.urlsafe_b64encode(digest).decode("ascii").rstrip("=")
+
+
 def medplum_login(base: str, email: str, password: str) -> str | None:
     """Headless login: /auth/login → /auth/code → /oauth2/token. Tolerates
     servers that return the code directly from /auth/login."""
-    st, r = req("POST", f"{base}/auth/login", {"email": email, "password": password})
+    verifier = secrets.token_urlsafe(48)
+    st, r = req("POST", f"{base}/auth/login", {
+        "email": email, "password": password, "codeChallengeMethod": "S256",
+        "codeChallenge": challenge(verifier),
+    })
     if st != 200:
-        check("G1", "medplum login", False, f"auth/login got {st} {r}")
+        check("G1", "medplum login", False, f"auth/login got {st}")
         return None
     code = r.get("code")
     if not code:
         st, r2 = req("POST", f"{base}/auth/code", {"login": r.get("login")})
         if st != 200:
-            check("G1", "medplum login", False, f"auth/code got {st} {r2}")
+            check("G1", "medplum login", False, f"auth/code got {st}")
             return None
         code = r2.get("code")
     st, tok = req("POST", f"{base}/oauth2/token",
-                  form={"grant_type": "authorization_code", "code": code})
+                  form={"grant_type": "authorization_code", "code": code, "code_verifier": verifier})
     if st != 200 or not tok.get("access_token"):
-        check("G1", "medplum login", False, f"oauth2/token got {st} {tok}")
+        check("G1", "medplum login", False, f"oauth2/token got {st}")
         return None
     check("G1", "medplum login (headless)", True)
     return tok["access_token"]
@@ -186,7 +207,7 @@ def create_subscription(base: str, token: str, criteria: str, endpoint: str) -> 
     }
     st, r = req("POST", f"{base}/fhir/R4/Subscription", sub,
                 {"Authorization": f"Bearer {token}"})
-    return check("G2", f"subscription {criteria}", st in (200, 201), f"got {st} {r}")
+    return check("G2", f"subscription {criteria}", st in (200, 201), f"got {st}")
 
 
 def notifications(openhealth: str) -> list[dict]:
