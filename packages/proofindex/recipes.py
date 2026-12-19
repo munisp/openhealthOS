@@ -62,6 +62,7 @@ RECIPES = [
     {'name': 'hiproof', 'package': 'packages/charteval', 'kind': 'file', 'write': "__import__('demo_hiproof').main()", 'paths': ['apps/pwa/hiproof.json']},
     {'name': 'toxproof', 'package': 'packages/toxgate', 'kind': 'file', 'write': "__import__('demo_toxproof').main()", 'paths': ['apps/pwa/toxproof.json']},
     {'name': 'doseproof', 'package': 'packages/dosegate', 'kind': 'file', 'write': "__import__('demo_doseproof').main()", 'paths': ['apps/pwa/doseproof.json']},
+    {'name': 'ucproof', 'package': 'packages/uccatalog', 'kind': 'file', 'write': "__import__('demo_ucproof').main()", 'paths': ['apps/pwa/ucproof.json']},
     {'name': 'termproof', 'package': 'packages/termgate', 'kind': 'file', 'write': "__import__('demo_termgate').main()", 'paths': ['apps/pwa/termproof.json']},
     {'name': 'pdfproof', 'package': 'packages/pdfport', 'kind': 'file', 'write': "__import__('demo_pdfport').main()", 'paths': ['apps/pwa/pdfproof.json']},
     {'name': 'agentwrite', 'package': 'packages/agentwrite', 'kind': 'file', 'write': "__import__('demo_agentwrite').main()", 'paths': ['apps/pwa/agentwrite.json']},

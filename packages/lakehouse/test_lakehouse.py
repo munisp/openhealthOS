@@ -74,5 +74,29 @@ class LakehouseTest(unittest.TestCase):
         self.assertEqual(result["format"], "parquet" if HAVE_PARQUET else "jsonl")
 
 
+class TestCatalogManifest(unittest.TestCase):
+    def test_manifest_computes_through_uccatalog(self):
+        import lakehouse
+        m = lakehouse.catalog_manifest()
+        self.assertEqual(lakehouse.__version__, "1.1.0")
+        self.assertEqual(m["engine"], "uccatalog:uccatalog@1.0.0")
+        self.assertIs(m["draft"], True)
+        self.assertEqual(m["commits"], 0)
+        self.assertEqual(len(m["plans"]), 4)
+        self.assertEqual(m["adopted_from_birth"], "wave 54 (ADR-0118)")
+
+    def test_manifest_deterministic(self):
+        import lakehouse
+        self.assertEqual(lakehouse.catalog_manifest(),
+                         lakehouse.catalog_manifest())
+
+    def test_manifest_plans_are_drafts(self):
+        import lakehouse
+        for plan in lakehouse.catalog_manifest()["plans"]:
+            self.assertIs(plan["draft"], True)
+            self.assertEqual(plan["operation"], "create-if-absent")
+            self.assertEqual(len(plan["ratified_by"]), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

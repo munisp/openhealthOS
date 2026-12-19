@@ -32,6 +32,8 @@ try:
 except ImportError:
     HAVE_PARQUET = False
 
+__version__ = "1.1.0"
+
 
 def _day(ts: str) -> str:
     """Partition key from an ISO timestamp; undated events land in 'unknown'."""
@@ -154,6 +156,29 @@ def build(events: list[dict], out: str, scrub=None,
                sketch_parents=sketch_parents)
     return {"bronze_rows": nb, "silver_rows": ns, "gold": agg,
             "format": "parquet" if HAVE_PARQUET else "jsonl"}
+
+
+def catalog_manifest() -> dict:
+    """DRAFT Unity Catalog registration manifest for the medallion
+    layers — computed THROUGH packages/uccatalog (ADR-0118).
+
+    The pipeline writes the data; the catalog names it. This manifest
+    is the adoption: four DRAFT plans, byte-identical on recompute,
+    commits always zero — a plan that writes is a mutation, not a
+    computation."""
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__),
+                                    "..", "uccatalog"))
+    import uccatalog
+    plans = [uccatalog.register_asset(name)
+             for name in sorted(uccatalog.ASSETS)]
+    return {
+        "engine": "uccatalog:" + uccatalog.VERSION,
+        "lakehouse_version": __version__,
+        "draft": True,
+        "commits": 0,
+        "plans": plans,
+        "adopted_from_birth": uccatalog.ADOPTED_FROM_BIRTH,
+    }
 
 
 def main(argv=None) -> int:
