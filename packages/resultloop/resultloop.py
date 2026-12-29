@@ -214,3 +214,28 @@ class ResultLoop:
         if did not in self.deliveries:
             raise LoopError(f"unknown delivery: {did}")
         return self.deliveries[did]
+
+
+def tat_report():
+    """Diagnostic turnaround census — computed THROUGH tatgate (ADR-0120).
+
+    Declared timestamps only; the clock is never rewritten. Live
+    analyzer contracts are a stated amber (live-analyzer-unverified).
+    """
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "tatgate"))
+    import tatgate
+    agings = {}
+    for contract in sorted(tatgate.TAT_CONTRACTS):
+        limit = tatgate.TAT_CONTRACTS[contract]["tat_hours"]
+        h = limit / 4.0
+        plan = tatgate.compute_aging(
+            contract,
+            {"order": 0.0, "sample": h, "result": 2.0 * h,
+             "report": 3.0 * h})
+        agings[contract] = plan
+    return {"engine": "tatgate:" + tatgate.VERSION, "draft": True, "commits": 0,
+            "contracts": sorted(tatgate.TAT_CONTRACTS),
+            "stages": list(tatgate.STAGES),
+            "sample_agings": agings,
+            "adopted_from_birth": tatgate.ADOPTED_FROM_BIRTH}

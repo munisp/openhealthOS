@@ -68,3 +68,20 @@ class TestDowntime(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestProvenanceReport:
+    def test_shape(self):
+        from cmms import provenance_report
+        r = provenance_report()
+        assert r["engine"] == "equipgate:equipgate@1.0.0"
+        assert r["draft"] is True
+        assert r["commits"] == 0
+        assert len(r["models"]) == 3
+        assert r["adopted_from_birth"] == "wave 59 (ADR-0123)"
+
+    def test_chain_through_gate(self):
+        from cmms import provenance_report
+        r = provenance_report()
+        assert r["sample_chain"]["intact"] is True
+        assert r["sample_serial"]["counterfeit"] is False

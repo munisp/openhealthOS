@@ -167,7 +167,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "a2aa694903e7317f42bbc0c9896f8eec9e840e62ec26f3d573af41a1e8cca36d",
+        "presented": "c7366f2c70afe33fc265b460e3ea51223285738b5159a7d73c9f0fe632a39ec0",
         "payload_version": "refreshproof-demo@1.0.0"
       },
       {
@@ -178,7 +178,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "b53c0bf56e09a74649b9eebc0de7cb8e3e8f180469e9df94285279a6f99c7d82",
+        "presented": "4bea81a99909735a9f0dde6315e9d5ea65338fc8bcb25d5342cee9144998b101",
         "payload_version": "shellproof-demo@1.0.0"
       },
       {
@@ -189,7 +189,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "0a68c28ff9c25a8c6a8f08bc286c4ecb52eb48a43bf0048f649ef9ab30d4f4a3",
+        "presented": "99ba746f815d5ff01481980ff0df4179ff11ed3ed58043b76afbb5886cf863dc",
         "payload_version": "adrproof-demo@1.0.0"
       },
       {
@@ -200,7 +200,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "d0b3903b32cdcc4ffeea5ee98ac285a13cd3acb9c5c4e299f3c71ba06ebfd2ff",
+        "presented": "a34b6d7e2b770b1ae2b048823f9e3cb998d5b3edfac4ae110753089b23604f04",
         "payload_version": "ledgerproof-demo@1.0.0"
       },
       {
@@ -211,7 +211,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "c52eb85a3dcc40d1468a39bb65e051d2c739a70fda415fd087b936ed6ce9db67",
+        "presented": "d734656332b96847a7ba22e75e403fbc8e6321d94ef0f787695ac5fa8cf7571d",
         "payload_version": null
       },
       {
@@ -523,6 +523,72 @@
         "payload_version": null
       },
       {
+        "path": "apps/pwa/affilproof.json",
+        "title": "AffilProof affiliate diagnostics network proof",
+        "contract": "compact",
+        "exporter": "packages/affilgate/demo_affilproof.py",
+        "status": "verified",
+        "severity": "green",
+        "detail": "sha256 matches the recorded compact contract",
+        "presented": "f0232792a1666bf510096460c07c10582050f699a123d1b51938f4b50e4f7918",
+        "payload_version": null
+      },
+      {
+        "path": "apps/pwa/tatproof.json",
+        "title": "TatProof diagnostic turnaround proof",
+        "contract": "compact",
+        "exporter": "packages/tatgate/demo_tatproof.py",
+        "status": "verified",
+        "severity": "green",
+        "detail": "sha256 matches the recorded compact contract",
+        "presented": "61fd341cfd0dcc9defaa74349b96d19289a49236ae20006a82cb10abf60d2680",
+        "payload_version": null
+      },
+      {
+        "path": "apps/pwa/occproof.json",
+        "title": "OccProof occupational-health mandate proof",
+        "contract": "compact",
+        "exporter": "packages/occgate/demo_occproof.py",
+        "status": "verified",
+        "severity": "green",
+        "detail": "sha256 matches the recorded compact contract",
+        "presented": "a0017b906adba5b817058d5767207cb19b94946d095a74723bb2d17c9bc8a79b",
+        "payload_version": null
+      },
+      {
+        "path": "apps/pwa/prevproof.json",
+        "title": "PrevProof preventive-membership screening proof",
+        "contract": "compact",
+        "exporter": "packages/prevgate/demo_prevproof.py",
+        "status": "verified",
+        "severity": "green",
+        "detail": "sha256 matches the recorded compact contract",
+        "presented": "814bd6d5dafb60736699be29c2d83b75422ec9650e686cb5641322f79cdca648",
+        "payload_version": null
+      },
+      {
+        "path": "apps/pwa/equipproof.json",
+        "title": "EquipProof equipment provenance proof",
+        "contract": "compact",
+        "exporter": "packages/equipgate/demo_equipproof.py",
+        "status": "verified",
+        "severity": "green",
+        "detail": "sha256 matches the recorded compact contract",
+        "presented": "ad95e30a012ef1f71a2cdcade3300f86449c95394107949d3d552cf985dff36e",
+        "payload_version": null
+      },
+      {
+        "path": "apps/pwa/hmoproof.json",
+        "title": "HmoProof HMO authorization proof",
+        "contract": "compact",
+        "exporter": "packages/hmogate/demo_hmoproof.py",
+        "status": "verified",
+        "severity": "green",
+        "detail": "sha256 matches the recorded compact contract",
+        "presented": "390cb72648a78c7d9969bf218cd6c96296c0a01f09285fbbd095fa5fa6e64b94",
+        "payload_version": null
+      },
+      {
         "path": "apps/pwa/termproof.json",
         "title": "TermProof terms-compliance rail proof",
         "contract": "compact",
@@ -711,8 +777,8 @@
       }
     ],
     "summary": {
-      "total": 64,
-      "verified": 64,
+      "total": 70,
+      "verified": 70,
       "drift": 0,
       "absent": 0,
       "red": 0,
@@ -720,8 +786,8 @@
       "all_verified": true
     },
     "coverage": {
-      "stamped_on_disk": 65,
-      "registered": 64,
+      "stamped_on_disk": 71,
+      "registered": 70,
       "self_excluded": [
         {
           "path": "apps/pwa/proofindex.json",
@@ -732,7 +798,7 @@
       "complete": true
     },
     "contracts": {
-      "compact": 56,
+      "compact": 62,
       "spaced-utf8": 8
     }
   },
@@ -786,5 +852,5 @@
     "proofindex": "proofindex@1.2.0",
     "demo": "proofindex-demo@1.1.0"
   },
-  "sha256": "0c6d29a3257ea44cbeb5c5632868e873bf90c3914a56472c7143a6211ac1ab61"
+  "sha256": "58834b395a935f7f71afa0c643c0215e199d5c4a8e5873043617112baaf3a2dc"
 }

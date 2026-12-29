@@ -41,3 +41,24 @@ def route(need, registry, today, fallback=None):
                 "stale_noted": r["unverified_stale"]}
     return {"ok": False, "reason": "no-verified-capability",
             "fallback": fallback, "stale_noted": r["unverified_stale"]}
+
+
+def network_report():
+    """Affiliate network census — computed THROUGH affilgate
+    (ADR-0119). The router matches capability; the network registry
+    names WHO may refer to WHOM, four-eyes, with the SLA as data."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__),
+                                      "..", "affilgate"))
+    import affilgate
+    plan = affilgate.register_referral(
+        "aff-ayetoro-clinic", "aff-oluyole-diagnostics")
+    return {
+        "engine": "affilgate:" + affilgate.VERSION,
+        "draft": True,
+        "commits": 0,
+        "affiliates": affilgate.census()["affiliates"],
+        "sla_hours": affilgate.SLA_HOURS,
+        "sample_plan": plan,
+        "adopted_from_birth": affilgate.ADOPTED_FROM_BIRTH,
+    }

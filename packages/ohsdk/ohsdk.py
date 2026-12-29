@@ -106,3 +106,18 @@ class Client:
 
     def bulk_status(self, job_url: str) -> dict:
         return self._call("GET", job_url.replace(self.base, ""))
+
+
+def cohort_report():
+    """Occupational-health cohort census — computed THROUGH occgate
+    (ADR-0121). k-floor privacy: aggregates only, never a worker."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "occgate"))
+    import occgate
+    cohort = [{"worker": "w%d" % i, "fit": i < 8, "certified_on": 1}
+              for i in range(10)]
+    plan = occgate.cohort_census("food-handlers", cohort)
+    return {"engine": "occgate:" + occgate.VERSION, "draft": True,
+            "commits": 0, "mandates": sorted(occgate.MANDATED_TESTS),
+            "k_floor": occgate.K_FLOOR, "sample_census": plan,
+            "adopted_from_birth": occgate.ADOPTED_FROM_BIRTH}

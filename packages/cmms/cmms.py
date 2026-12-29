@@ -150,3 +150,22 @@ class CMMS:
         if asset_id not in self.assets:
             raise CMMSError("unknown asset")
         return self.assets[asset_id]
+
+
+def provenance_report():
+    """Equipment provenance census — computed THROUGH equipgate
+    (ADR-0123). The checksum is the contract; a counterfeit
+    refuses; uptime breaches name delta_pct."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "equipgate"))
+    import equipgate
+    chain = equipgate.seal_history(
+        "PSA50-000001",
+        [{"day": 1, "actor": "bio-sade", "kind": "commissioned"},
+         {"day": 40, "actor": "bio-tunde", "kind": "pm-service"}])
+    return {"engine": "equipgate:" + equipgate.VERSION, "draft": True,
+            "commits": 0, "models": sorted(equipgate.EQUIPMENT),
+            "sample_serial": equipgate.check_serial(
+                "oxygen-plant-psa-50", "PSA50-000001"),
+            "sample_chain": equipgate.verify_history(chain),
+            "adopted_from_birth": equipgate.ADOPTED_FROM_BIRTH}

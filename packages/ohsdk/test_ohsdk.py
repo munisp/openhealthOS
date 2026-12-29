@@ -78,3 +78,20 @@ def test_bulk_export():
     c = make(fh)
     out = c.bulk_export(["Patient", "Observation"])
     assert out["job"] == "j1"
+
+
+class TestCohortReport:
+    def test_shape(self):
+        from ohsdk import cohort_report
+        r = cohort_report()
+        assert r["engine"] == "occgate:occgate@1.0.0"
+        assert r["draft"] is True
+        assert r["commits"] == 0
+        assert len(r["mandates"]) == 3
+        assert r["adopted_from_birth"] == "wave 57 (ADR-0121)"
+
+    def test_census_through_gate(self):
+        from ohsdk import cohort_report
+        r = cohort_report()
+        assert r["sample_census"]["cohort_size"] == 10
+        assert r["sample_census"]["fit"] == 8

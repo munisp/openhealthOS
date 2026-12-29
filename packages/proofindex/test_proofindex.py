@@ -106,8 +106,8 @@ class TestVerifyAllRealTree(unittest.TestCase):
 
     def test_every_payload_verified(self):
         report = verify_all(root=REPO_ROOT, generated_at="T")
-        self.assertEqual(report["summary"]["total"], 64)
-        self.assertEqual(report["summary"]["verified"], 64)
+        self.assertEqual(report["summary"]["total"], 70)
+        self.assertEqual(report["summary"]["verified"], 70)
         self.assertTrue(report["summary"]["all_verified"])
         for v in report["payloads"]:
             self.assertEqual(v["status"], "verified", v["path"])
@@ -115,7 +115,7 @@ class TestVerifyAllRealTree(unittest.TestCase):
     def test_contract_census(self):
         report = verify_all(root=REPO_ROOT, generated_at="T")
         self.assertEqual(report["contracts"],
-                         {"compact": 56, "spaced-utf8": 8})
+                         {"compact": 62, "spaced-utf8": 8})
 
     def test_absent_is_stated_not_raised(self):
         ghost = {"path": "apps/pwa/definitely-not-here.json",
@@ -157,7 +157,7 @@ class TestDemoProofindex(unittest.TestCase):
         self.assertTrue(p["flags"]["all_verified"])
         self.assertTrue(p["flags"]["coverage_complete"])
         self.assertTrue(p["flags"]["drills_named"])
-        self.assertEqual(len(p["registry"]["payloads"]), 64)
+        self.assertEqual(len(p["registry"]["payloads"]), 70)
         self.assertEqual({d["verdict"] for d in p["drills"]},
                          {"drift", "non-canonical-stamp",
                           "contract-mismatch", "absent",
@@ -351,6 +351,18 @@ EXPORTERS = [
      _MEM % "__import__('demo_doseproof').run_demo()"),
     ("ucproof", "packages/uccatalog",
      _MEM % "__import__('demo_ucproof').run_demo()"),
+    ("affilproof", "packages/affilgate",
+     _MEM % "__import__('demo_affilproof').run_demo()"),
+    ("tatproof", "packages/tatgate",
+     _MEM % "__import__('demo_tatproof').run_demo()"),
+    ("occproof", "packages/occgate",
+     _MEM % "__import__('demo_occproof').run_demo()"),
+    ("prevproof", "packages/prevgate",
+     _MEM % "__import__('demo_prevproof').run_demo()"),
+    ("equipproof", "packages/equipgate",
+     _MEM % "__import__('demo_equipproof').run_demo()"),
+    ("hmoproof", "packages/hmogate",
+     _MEM % "__import__('demo_hmoproof').run_demo()"),
     ("termproof", "packages/termgate",
      _MEM % "__import__('demo_termgate').run_demo()"),
     ("portal", "packages/ips",

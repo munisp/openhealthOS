@@ -42,3 +42,20 @@ def test_cli_exit_code():
                           "claims": [{"member_id": "A"}]}),
         capture_output=True, text=True, cwd=os.path.dirname(__file__))
     assert p.returncode == 1
+
+
+class TestHmoReport:
+    def test_shape(self):
+        from nhiaclaims import hmo_report
+        r = hmo_report()
+        assert r["engine"] == "hmogate:hmogate@1.0.0"
+        assert r["draft"] is True
+        assert r["commits"] == 0
+        assert len(r["desks"]) == 3
+        assert r["adopted_from_birth"] == "wave 60 (ADR-0124)"
+
+    def test_link_through_gate(self):
+        from nhiaclaims import hmo_report
+        r = hmo_report()
+        assert r["sample_link"]["linked"] is True
+        assert r["sample_decision"]["decision"] == "APPROVED"

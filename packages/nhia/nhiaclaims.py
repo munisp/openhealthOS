@@ -59,3 +59,24 @@ def main(argv):
 
 if __name__ == "__main__":
     raise SystemExit(main(sys.argv))
+
+
+def hmo_report():
+    """HMO authorization census — computed THROUGH hmogate
+    (ADR-0124). The rail never auto-approves; an unlinked claim
+    refuses naming the gap."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "hmogate"))
+    import hmogate
+    plan = hmogate.request_authorization(
+        "desk-nhia-ffs-canned", member_id="mem-1",
+        tariff_code="CONS-01", est_amount=5000.0)
+    decided = hmogate.record_decision(plan, decision="APPROVED",
+                                      by="hmo-amina")
+    link = hmogate.link_claim(decided, {"claim_id": "CLM-1",
+                                        "auth_code":
+                                        decided["auth_code"]})
+    return {"engine": "hmogate:" + hmogate.VERSION, "draft": True,
+            "commits": 0, "desks": sorted(hmogate.AUTH_DESKS),
+            "sample_decision": decided, "sample_link": link,
+            "adopted_from_birth": hmogate.ADOPTED_FROM_BIRTH}

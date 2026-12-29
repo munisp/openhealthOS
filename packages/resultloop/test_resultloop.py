@@ -175,3 +175,21 @@ class TestCLI(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTatReport(unittest.TestCase):
+    def test_report_shape(self):
+        from resultloop import tat_report
+        r = tat_report()
+        self.assertEqual(r["engine"], "tatgate:tatgate@1.0.0")
+        self.assertTrue(r["draft"])
+        self.assertEqual(r["commits"], 0)
+        self.assertEqual(len(r["contracts"]), 3)
+        self.assertEqual(r["adopted_from_birth"], "wave 56 (ADR-0120)")
+
+    def test_agings_through_gate(self):
+        from resultloop import tat_report
+        r = tat_report()
+        self.assertEqual(sorted(r["sample_agings"]), r["contracts"])
+        for plan in r["sample_agings"].values():
+            self.assertTrue(plan["within_tat"]); self.assertFalse(plan["escalated"])

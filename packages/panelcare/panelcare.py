@@ -219,3 +219,21 @@ class PanelRegistry:
         }
         payload["sha256"] = _sha(payload)
         return payload
+
+
+def preventive_report():
+    """Preventive-screening census — computed THROUGH prevgate
+    (ADR-0122). Overdue escalates naming months_overdue; the rail
+    never reads a wall clock."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "prevgate"))
+    import prevgate
+    statuses = {}
+    for code in sorted(prevgate.SCREENING_SCHEDULES):
+        statuses[code] = prevgate.screening_status(
+            code, last_screened_month=1, current_month=20,
+            member_age=45)
+    return {"engine": "prevgate:" + prevgate.VERSION, "draft": True,
+            "commits": 0, "schedules": sorted(prevgate.SCREENING_SCHEDULES),
+            "sample_statuses": statuses,
+            "adopted_from_birth": prevgate.ADOPTED_FROM_BIRTH}

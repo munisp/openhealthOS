@@ -125,3 +125,21 @@ class TestKPIs:
         reg.panels["dr-okafor"] = panel
         assert reg.find_panel("p-ada") == "dr-okafor"
         assert reg.find_panel("p-ghost") is None
+
+
+class TestPreventiveReport:
+    def test_shape(self):
+        from panelcare import preventive_report
+        r = preventive_report()
+        assert r["engine"] == "prevgate:prevgate@1.0.0"
+        assert r["draft"] is True
+        assert r["commits"] == 0
+        assert len(r["schedules"]) == 3
+        assert r["adopted_from_birth"] == "wave 58 (ADR-0122)"
+
+    def test_statuses_through_gate(self):
+        from panelcare import preventive_report
+        r = preventive_report()
+        bp = r["sample_statuses"]["bp-screen"]
+        assert bp["months_overdue"] == 7
+        assert bp["escalated"] is True

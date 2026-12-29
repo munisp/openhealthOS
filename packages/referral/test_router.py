@@ -33,5 +33,23 @@ class TestRouter(unittest.TestCase):
         self.assertEqual(out["unverified_stale"], ["fac-stale"])
 
 
+class TestNetworkReport(unittest.TestCase):
+    def test_report_computes_through_affilgate(self):
+        import router
+        rep = router.network_report()
+        self.assertEqual(rep["engine"], "affilgate:affilgate@1.0.0")
+        self.assertIs(rep["draft"], True)
+        self.assertEqual(rep["commits"], 0)
+        self.assertEqual(len(rep["affiliates"]), 3)
+        self.assertEqual(rep["sla_hours"], 48.0)
+        self.assertEqual(rep["adopted_from_birth"],
+                         "wave 55 (ADR-0119)")
+
+    def test_report_deterministic(self):
+        import router
+        self.assertEqual(router.network_report(),
+                         router.network_report())
+
+
 if __name__ == "__main__":
     unittest.main()
