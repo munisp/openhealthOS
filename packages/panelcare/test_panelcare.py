@@ -2,6 +2,7 @@
 
 import pytest
 
+import panelcare
 from panelcare import (Error, Panel, PanelRegistry, VERSION,
                        RECALL_INTERVALS)
 
@@ -143,3 +144,20 @@ class TestPreventiveReport:
         bp = r["sample_statuses"]["bp-screen"]
         assert bp["months_overdue"] == 7
         assert bp["escalated"] is True
+
+
+class TestJourneyReport:
+    def test_computed_through_journeygate(self):
+        rep = panelcare.journey_report()
+        assert rep["engine"] == "journeygate:journeygate@1.0.0"
+        assert rep["commits"] == 0
+        assert len(rep["models"]) == 3
+
+    def test_sample_journey_names_drop_off(self):
+        j = panelcare.journey_report()["sample_journey"]
+        assert j["drop_off"] == "pnc"
+        assert j["complete"] is False
+        assert j["variance"]["delivery"]["delta_days"] == 5
+
+    def test_deterministic_recompute(self):
+        assert panelcare.journey_report() == panelcare.journey_report()

@@ -73,6 +73,7 @@ RECIPES = [
     {'name': 'fieldproof', 'package': 'packages/fieldreview', 'kind': 'file', 'write': "__import__('demo_fieldproof').main()", 'paths': ['apps/pwa/fieldproof.json']},
     {'name': 'pseudproof', 'package': 'packages/pseudgate', 'kind': 'file', 'write': "__import__('demo_pseudproof').main()", 'paths': ['apps/pwa/pseudproof.json']},
     {'name': 'dshiftproof', 'package': 'packages/dshiftgate', 'kind': 'file', 'write': "__import__('demo_dshiftproof').main()", 'paths': ['apps/pwa/dshiftproof.json']},
+    {'name': 'journeyproof', 'package': 'packages/journeygate', 'kind': 'file', 'write': "__import__('demo_journeyproof').main()", 'paths': ['apps/pwa/journeyproof.json']},
     {'name': 'termproof', 'package': 'packages/termgate', 'kind': 'file', 'write': "__import__('demo_termgate').main()", 'paths': ['apps/pwa/termproof.json']},
     {'name': 'pdfproof', 'package': 'packages/pdfport', 'kind': 'file', 'write': "__import__('demo_pdfport').main()", 'paths': ['apps/pwa/pdfproof.json']},
     {'name': 'agentwrite', 'package': 'packages/agentwrite', 'kind': 'file', 'write': "__import__('demo_agentwrite').main()", 'paths': ['apps/pwa/agentwrite.json']},

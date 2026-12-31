@@ -237,3 +237,25 @@ def preventive_report():
             "commits": 0, "schedules": sorted(prevgate.SCREENING_SCHEDULES),
             "sample_statuses": statuses,
             "adopted_from_birth": prevgate.ADOPTED_FROM_BIRTH}
+
+
+def journey_report():
+    """Patient-journey census — computed THROUGH journeygate
+    (ADR-0129). A journey you cannot recompute is a rumour:
+    events are declared, order is checked never rewritten,
+    drop-off is named, variance names delta_days."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "journeygate"))
+    import journeygate
+    events = [{"milestone": "booking", "day": 10},
+              {"milestone": "anc-1", "day": 12},
+              {"milestone": "anc-4", "day": 140},
+              {"milestone": "delivery", "day": 295}]
+    sample = journeygate.journey_analytics(
+        "PSE-JNY001", events, model="anc-pregnancy")
+    return {"engine": "journeygate:" + journeygate.VERSION,
+            "draft": True, "commits": 0,
+            "models": sorted(journeygate.JOURNEY_MODELS),
+            "k_floor": journeygate.K_FLOOR,
+            "sample_journey": sample,
+            "adopted_from_birth": journeygate.ADOPTED_FROM_BIRTH}
