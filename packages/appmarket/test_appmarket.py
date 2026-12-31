@@ -137,3 +137,29 @@ class TestLaunchAndAccess(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestConsentGateReport(unittest.TestCase):
+    def test_computed_through_consentgate(self):
+        import appmarket  # noqa: E402
+        rep = appmarket.consent_gate_report()
+        self.assertEqual(rep["engine"],
+                         "consentgate:consentgate@1.0.0")
+        self.assertEqual(rep["commits"], 0)
+        self.assertEqual(len(rep["purposes"]), 5)
+        self.assertEqual(rep["adopted_from_birth"],
+                         "wave 68 (ADR-0132)")
+
+    def test_checks_never_infer(self):
+        import appmarket  # noqa: E402
+        rep = appmarket.consent_gate_report()
+        checks = rep["sample_checks"]
+        self.assertIs(checks["valid"]["consented"], True)
+        self.assertIs(checks["wrong_purpose"]["consented"], False)
+        self.assertIs(checks["expired"]["consented"], False)
+        self.assertIn("25", checks["expired"]["reason"])
+
+    def test_deterministic_recompute(self):
+        import appmarket  # noqa: E402
+        self.assertEqual(appmarket.consent_gate_report(),
+                         appmarket.consent_gate_report())

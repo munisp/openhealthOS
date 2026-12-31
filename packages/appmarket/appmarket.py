@@ -187,3 +187,32 @@ class AppRegistry:
                 "tokens_active": sum(1 for t in self.tokens.values()
                                      if t["state"] == "active"),
                 "audit_events": len(self.audit)}
+
+
+def consent_gate_report():
+    """Consent-gate census — computed THROUGH consentgate
+    (ADR-0132). A patient-scoped launch has always required a
+    consent reference; now the reference has a directive behind
+    it — consent is a verified record, never an assumption."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "consentgate"))
+    import consentgate
+    proposal = consentgate.propose_grant("PSE-7f3a", "treatment",
+                                         granted_day=10,
+                                         expires_day=375)
+    directive = consentgate.ratify_grant(proposal,
+                                         grantor="con-amina",
+                                         witness="con-tunde")
+    checks = {
+        "valid": consentgate.verify_consent(
+            directive, purpose="treatment", day=100),
+        "wrong_purpose": consentgate.verify_consent(
+            directive, purpose="research-cohort", day=100),
+        "expired": consentgate.verify_consent(
+            directive, purpose="treatment", day=400),
+    }
+    return {"engine": "consentgate:" + consentgate.VERSION,
+            "draft": True, "commits": 0,
+            "purposes": sorted(consentgate.PURPOSES),
+            "sample_directive": directive, "sample_checks": checks,
+            "adopted_from_birth": consentgate.ADOPTED_FROM_BIRTH}
