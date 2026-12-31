@@ -84,6 +84,7 @@ RECIPES = [
     {'name': 'lineageproof', 'package': 'packages/lineagegate', 'kind': 'file', 'write': "__import__('demo_lineageproof').main()", 'paths': ['apps/pwa/lineageproof.json']},
     {'name': 'releaseproof', 'package': 'packages/releasegate', 'kind': 'file', 'write': "__import__('demo_releaseproof').main()", 'paths': ['apps/pwa/releaseproof.json']},
     {'name': 'nlqproof', 'package': 'packages/nlqgate', 'kind': 'file', 'write': "__import__('demo_nlqproof').main()", 'paths': ['apps/pwa/nlqproof.json']},
+    {'name': 'protoproof', 'package': 'packages/protogate', 'kind': 'file', 'write': "__import__('demo_protoproof').main()", 'paths': ['apps/pwa/protoproof.json']},
     {'name': 'termproof', 'package': 'packages/termgate', 'kind': 'file', 'write': "__import__('demo_termgate').main()", 'paths': ['apps/pwa/termproof.json']},
     {'name': 'pdfproof', 'package': 'packages/pdfport', 'kind': 'file', 'write': "__import__('demo_pdfport').main()", 'paths': ['apps/pwa/pdfproof.json']},
     {'name': 'agentwrite', 'package': 'packages/agentwrite', 'kind': 'file', 'write': "__import__('demo_agentwrite').main()", 'paths': ['apps/pwa/agentwrite.json']},

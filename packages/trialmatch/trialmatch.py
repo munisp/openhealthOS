@@ -190,3 +190,61 @@ def nlq_cohort_report():
             == replay["membership_digest"],
             "uncovered_span_refusal": refuse,
             "adopted_from_birth": nlqgate.ADOPTED_FROM_BIRTH}
+
+
+def protocol_import_report():
+    """Protocol-import report — computed THROUGH protogate
+    (ADR-0140). The fixture protocol's criteria are declared as
+    DRAFT candidates with verbatim spans, approved per-criterion
+    by NAMED reviewers, imported, registered, and screened;
+    a paraphrased quote refuses."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "protogate"))
+    import protogate
+    doc = ("PROTOCOL NCT-DEMO-80 version 3\n"
+           "Inclusion: participants must have dementia and be "
+           "aged 80 or over at enrolment.\n"
+           "Exclusion: participants with delirium are excluded.\n"
+           "Endpoint: change in MMSE at 12 weeks.\n")
+    q_age = "aged 80 or over"
+    q_del = "participants with delirium are excluded"
+    candidates = [
+        protogate.declare_candidate(
+            doc, "inclusion",
+            {"field": "age", "op": "gte", "value": 80},
+            q_age, [doc.index(q_age), doc.index(q_age) + len(q_age)]),
+        protogate.declare_candidate(
+            doc, "exclusion",
+            {"field": "has_delirium", "op": "eq", "value": True},
+            q_del, [doc.index(q_del), doc.index(q_del) + len(q_del)])]
+    candidates = protogate.approve(candidates, 0, reviewer="dr-ayo")
+    candidates = protogate.approve(candidates, 1, reviewer="dr-funke")
+    imp = protogate.import_criteria(
+        candidates, protocol_id="NCT-DEMO-80",
+        protocol_version="3")
+    reg = TrialRegistry()
+    reg.register("NCT-DEMO-80",
+                 protocol_version=imp["protocol_version"],
+                 inclusion=imp["inclusion"],
+                 exclusion=imp["exclusion"],
+                 site="lagos",
+                 ratified_by=("dr-ayo", "dr-funke"))
+    screened = screen(reg, "NCT-DEMO-80",
+                      {"P-1": {"age": 81, "has_delirium": False},
+                       "P-2": {"age": 81, "has_delirium": True}})
+    paraphrase_refusal = None
+    try:
+        protogate.declare_candidate(
+            doc, "inclusion",
+            {"field": "age", "op": "gte", "value": 80},
+            "aged eighty or over", [0, 5])
+    except protogate.ProtoError as exc:
+        paraphrase_refusal = str(exc)
+    return {"engine": "protogate:" + protogate.VERSION,
+            "draft": True, "commits": 0,
+            "import": imp,
+            "screened": [{"patient_ref": s["patient_ref"],
+                          "verdict": s["verdict"]}
+                         for s in screened],
+            "paraphrase_refusal": paraphrase_refusal,
+            "adopted_from_birth": protogate.ADOPTED_FROM_BIRTH}

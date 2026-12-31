@@ -124,3 +124,25 @@ class TestNlqCohortReport(unittest.TestCase):
         self.assertIn("wave 70",
                       trialmatch.nlq_cohort_report()[
                           "adopted_from_birth"])
+
+
+class TestProtocolImportReport(unittest.TestCase):
+    def test_engine_and_verdicts(self):
+        import trialmatch  # noqa: E402
+        rep = trialmatch.protocol_import_report()
+        self.assertTrue(rep["engine"].startswith(
+            "protogate:protogate@"))
+        self.assertEqual([s["verdict"] for s in rep["screened"]],
+                         ["eligible", "excluded"])
+
+    def test_paraphrase_refuses(self):
+        import trialmatch  # noqa: E402
+        self.assertIn("paraphrase",
+                      trialmatch.protocol_import_report()[
+                          "paraphrase_refusal"])
+
+    def test_adopted_from_birth(self):
+        import trialmatch  # noqa: E402
+        self.assertIn("wave 71",
+                      trialmatch.protocol_import_report()[
+                          "adopted_from_birth"])

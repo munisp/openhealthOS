@@ -1,0 +1,266 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 71 (ADR-0140)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/trialmatch"
+    ],
+    "kind_count": 4,
+    "kinds": [
+      "endpoint",
+      "exclusion",
+      "inclusion",
+      "schedule"
+    ],
+    "ops": [
+      "eq",
+      "gte",
+      "lte",
+      "in"
+    ],
+    "package": "protogate",
+    "posture": {
+      "auto_approval": false,
+      "infers_criteria": false,
+      "non_deterministic_extract": false,
+      "overridden_counts": false,
+      "paraphrased_quotes": false,
+      "silent_skips": false,
+      "unratified_kinds": false
+    },
+    "scope": "trialmatch protocol-import-report \u2014 first site, from the rail's demo wave",
+    "version": "1.0.0"
+  },
+  "demo": "protoproof-demo@1.0.0",
+  "doctrine": [
+    "a criterion you cannot quote is a rumor",
+    "paraphrase is not evidence",
+    "import is a human ceremony \u2014 named, per-criterion",
+    "extraction is deterministic or the drift is named",
+    "approved criteria register THROUGH trialmatch",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "evidence": [
+        "an unknown section kind refuses naming candidates",
+        "a singly-ratified kind refuses \u2014 four eyes, not two"
+      ],
+      "fate": "green",
+      "kinds": [
+        "endpoint",
+        "exclusion",
+        "inclusion",
+        "schedule"
+      ],
+      "name": "kinds-are-closed-four-eyes-data",
+      "refusals": [
+        "protogate refuses: unknown kind 'vibe' \u2014 absence is not a value; candidates: ['endpoint', 'exclusion', 'inclusion', 'schedule']",
+        "protogate refuses: kind 'vibe' is unratified \u2014 four eyes, not two"
+      ],
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a paraphrased quote refuses \u2014 paraphrase is not evidence",
+        "an out-of-bounds span refuses \u2014 provenance is a proof obligation"
+      ],
+      "fate": "green",
+      "name": "quotes-are-verbatim-never-paraphrased",
+      "refusals": [
+        "protogate refuses: quote does not match span [0, 5] \u2014 paraphrase is not evidence",
+        "protogate refuses: span [10, 5] is out of bounds \u2014 a quote must be recomputable"
+      ],
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "the unapproved exclusion is NAMED by index \u2014 import is a human ceremony, never bulk autocomplete"
+      ],
+      "fate": "green",
+      "name": "import-refuses-naming-unapproved",
+      "refusal": "protogate refuses: unapproved candidates [1] \u2014 import is a human ceremony",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "the same document yields the same candidate digest \u2014 extraction is a pure function"
+      ],
+      "extract_digest": "ecca0462a66acd4f77113865ec29115fedb454f3deb3bfeead0c0dd70f71427b",
+      "fate": "green",
+      "name": "extract-is-deterministic-byte-identical",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "approved criteria register and screen THROUGH trialmatch \u2014 the protocol version rides every verdict",
+        "the delirium exclusion overrides \u2014 safety first"
+      ],
+      "fate": "green",
+      "import": {
+        "endpoints": [],
+        "engine": "protogate@1.0.0",
+        "exclusion": [
+          {
+            "field": "has_delirium",
+            "op": "eq",
+            "value": true
+          }
+        ],
+        "extract_digest": "ecca0462a66acd4f77113865ec29115fedb454f3deb3bfeead0c0dd70f71427b",
+        "inclusion": [
+          {
+            "field": "age",
+            "op": "gte",
+            "value": 80
+          }
+        ],
+        "protocol_id": "NCT-DEMO-80",
+        "protocol_version": "3",
+        "schedules": [],
+        "status": "IMPORTED"
+      },
+      "name": "approved-criteria-register-through-trialmatch",
+      "severity": "green",
+      "verdicts": [
+        {
+          "patient_ref": "P-1",
+          "verdict": "eligible"
+        },
+        {
+          "patient_ref": "P-2",
+          "verdict": "excluded"
+        }
+      ]
+    },
+    {
+      "evidence": [
+        "fidelity against a production protocol PDF is not independently verified here \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-protocol-document-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "trialmatch imports and screens its fixture protocol THROUGH protogate \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-trialmatch-protocol-import-report",
+      "report": {
+        "adopted_from_birth": "wave 71 (ADR-0140)",
+        "commits": 0,
+        "draft": true,
+        "engine": "protogate:protogate@1.0.0",
+        "import": {
+          "endpoints": [],
+          "engine": "protogate@1.0.0",
+          "exclusion": [
+            {
+              "field": "has_delirium",
+              "op": "eq",
+              "value": true
+            }
+          ],
+          "extract_digest": "ecca0462a66acd4f77113865ec29115fedb454f3deb3bfeead0c0dd70f71427b",
+          "inclusion": [
+            {
+              "field": "age",
+              "op": "gte",
+              "value": 80
+            }
+          ],
+          "protocol_id": "NCT-DEMO-80",
+          "protocol_version": "3",
+          "schedules": [],
+          "status": "IMPORTED"
+        },
+        "paraphrase_refusal": "protogate refuses: quote does not match span [0, 5] \u2014 paraphrase is not evidence",
+        "screened": [
+          {
+            "patient_ref": "P-1",
+            "verdict": "eligible"
+          },
+          {
+            "patient_ref": "P-2",
+            "verdict": "excluded"
+          }
+        ]
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 71 (ADR-0140)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/trialmatch"
+        ],
+        "kind_count": 4,
+        "kinds": [
+          "endpoint",
+          "exclusion",
+          "inclusion",
+          "schedule"
+        ],
+        "ops": [
+          "eq",
+          "gte",
+          "lte",
+          "in"
+        ],
+        "package": "protogate",
+        "posture": {
+          "auto_approval": false,
+          "infers_criteria": false,
+          "non_deterministic_extract": false,
+          "overridden_counts": false,
+          "paraphrased_quotes": false,
+          "silent_skips": false,
+          "unratified_kinds": false
+        },
+        "scope": "trialmatch protocol-import-report \u2014 first site, from the rail's demo wave",
+        "version": "1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2026-12-31T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "trialmatch protocol-import-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 declared candidates carry verbatim spans; import is a human ceremony",
+    "name": "protogate-verbatim-import",
+    "pattern": "declare, quote, approve \u2014 a criterion you cannot quote is a rumor",
+    "port": "packages/protogate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "62d20e5b444994737022e0f135f2fc6a25ef918a2605c05ad4e24150d9bc293f",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "kinds-are-closed-four-eyes-data",
+        "quotes-are-verbatim-never-paraphrased",
+        "import-refuses-naming-unapproved",
+        "extract-is-deterministic-byte-identical",
+        "approved-criteria-register-through-trialmatch",
+        "live-protocol-document-unverified",
+        "adoption-real-trialmatch-protocol-import-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}
