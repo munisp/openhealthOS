@@ -281,3 +281,21 @@ class TestViolationsThroughThePinnedContract(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDateshiftReport(unittest.TestCase):
+    def test_shape(self):
+        from dicomport import dateshift_report
+        r = dateshift_report()
+        self.assertEqual(r["engine"], "dshiftgate:dshiftgate@1.0.0")
+        self.assertTrue(r["draft"])
+        self.assertEqual(r["commits"], 0)
+        self.assertEqual(len(r["modalities"]), 3)
+        self.assertEqual(r["adopted_from_birth"],
+                         "wave 64 (ADR-0128)")
+
+    def test_shift_through_gate(self):
+        from dicomport import dateshift_report
+        r = dateshift_report()
+        self.assertTrue(r["sample_plan"]["interval_check"])
+        self.assertTrue(r["sample_plan"]["covers_all_frames"])

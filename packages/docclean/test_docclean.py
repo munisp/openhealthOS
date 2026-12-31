@@ -74,3 +74,20 @@ class TestEnrichment(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLeakReport:
+    def test_shape(self):
+        from docclean import leak_report
+        r = leak_report()
+        assert r["engine"] == "phiguard:phiguard@1.0.0"
+        assert r["draft"] is True
+        assert r["commits"] == 0
+        assert len(r["classes"]) == 5
+        assert r["adopted_from_birth"] == "wave 61 (ADR-0125)"
+
+    def test_verdicts_through_gate(self):
+        from docclean import leak_report
+        r = leak_report()
+        assert r["clean_released"] is True
+        assert r["leaky_refused_spans"]["person-names"] == [0]

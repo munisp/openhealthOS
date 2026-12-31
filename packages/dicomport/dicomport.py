@@ -404,3 +404,21 @@ __all__ = [
     "DicomError", "DicomRefusal",
     "read_dataset", "validate", "census",
 ]
+
+
+def dateshift_report():
+    """DICOM date-shift census — computed THROUGH dshiftgate
+    (ADR-0128). The shift preserves intervals exactly; the
+    detection mode is declared, never a silent default."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "dshiftgate"))
+    import dshiftgate
+    plan = dshiftgate.shift_study(
+        "xr", {"acquisition_day": 100, "presentation_day": 103},
+        study_key="study-0001", detection_mode="standard")
+    return {"engine": "dshiftgate:" + dshiftgate.VERSION,
+            "draft": True, "commits": 0,
+            "modalities": sorted(dshiftgate.MODALITIES),
+            "detection_modes": sorted(dshiftgate.TEXT_DETECTION_MODES),
+            "sample_plan": plan,
+            "adopted_from_birth": dshiftgate.ADOPTED_FROM_BIRTH}

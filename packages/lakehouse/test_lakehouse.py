@@ -100,3 +100,22 @@ class TestCatalogManifest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPseudonymReport(unittest.TestCase):
+    def test_shape(self):
+        from lakehouse import pseudonym_report
+        r = pseudonym_report()
+        self.assertEqual(r["engine"], "pseudgate:pseudgate@1.0.0")
+        self.assertTrue(r["draft"])
+        self.assertEqual(r["commits"], 0)
+        self.assertEqual(len(r["tables"]), 3)
+        self.assertEqual(r["adopted_from_birth"],
+                         "wave 63 (ADR-0127)")
+
+    def test_stable_through_gate(self):
+        from lakehouse import pseudonym_report
+        r = pseudonym_report()
+        self.assertTrue(r["stable"])
+        self.assertEqual(r["sample_plan"]["unmapped_columns"],
+                         ["note"])

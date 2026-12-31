@@ -203,3 +203,27 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def pseudonym_report():
+    """Stable-pseudonym census — computed THROUGH pseudgate
+    (ADR-0127). Stability IS the contract: same real ID under the
+    same salt yields the same fake ID on every run; columns the
+    policy does not cover are named, never silently passed."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "pseudgate"))
+    import pseudgate
+    row = {"patient_id": "PAT-001", "birth_day": 1985,
+           "note": "free text"}
+    plan = pseudgate.pseudonymize_row(
+        "clarity-patient", row, salt_id="salt-canned-1",
+        current_year=2026)
+    rerun = pseudgate.pseudonymize_row(
+        "clarity-patient", row, salt_id="salt-canned-1",
+        current_year=2026)
+    return {"engine": "pseudgate:" + pseudgate.VERSION,
+            "draft": True, "commits": 0,
+            "tables": sorted(pseudgate.TABLE_POLICIES),
+            "stable": plan["row"] == rerun["row"],
+            "sample_plan": plan,
+            "adopted_from_birth": pseudgate.ADOPTED_FROM_BIRTH}

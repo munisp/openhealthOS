@@ -193,3 +193,21 @@ class TestReviewReport(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestFieldReviewReport(unittest.TestCase):
+    def test_shape(self):
+        from reviewgate import field_review_report
+        r = field_review_report()
+        self.assertEqual(r["engine"], "fieldreview:fieldreview@1.0.0")
+        self.assertTrue(r["draft"])
+        self.assertEqual(r["commits"], 0)
+        self.assertEqual(len(r["field_sets"]), 3)
+        self.assertEqual(r["adopted_from_birth"], "wave 62 (ADR-0126)")
+
+    def test_census_through_gate(self):
+        from reviewgate import field_review_report
+        r = field_review_report()
+        self.assertEqual(r["sample_census"]["reviewed"], 1)
+        self.assertEqual(r["sample_census"]["unreviewed"], 4)
+        self.assertTrue(r["comment_chain"]["intact"])

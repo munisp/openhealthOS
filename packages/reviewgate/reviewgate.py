@@ -221,3 +221,29 @@ __all__ = [
     "assert_reviewable", "assert_computation_provenance",
     "record_review", "review_report", "census",
 ]
+
+
+def field_review_report():
+    """Field-level review census — computed THROUGH fieldreview
+    (ADR-0126). Reviewed is a ratchet; the unreviewed count is
+    data, never inferred."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "fieldreview"))
+    import fieldreview
+    case = fieldreview.open_case(
+        "naaccr-tumor-core",
+        values={
+            "primary-site": {"value": "C50.4", "source": "ai-suggested"},
+            "histologic-type": {"value": "8720", "source": "ai-suggested"},
+            "date-of-diagnosis": {"value": "2026-01-15", "source": "human-typed"},
+            "laterality": {"value": "left", "source": "human-typed"},
+            "treatment-first-course": {"value": "surgery", "source": "human-typed"}})
+    fieldreview.mark_reviewed(case, "primary-site", by="rev-amina")
+    fieldreview.add_comment(case, "histologic-type",
+                            "confirm ICD-O-3", by="rev-tunde")
+    return {"engine": "fieldreview:" + fieldreview.VERSION,
+            "draft": True, "commits": 0,
+            "field_sets": sorted(fieldreview.FIELD_SETS),
+            "sample_census": fieldreview.review_census(case),
+            "comment_chain": fieldreview.verify_comment_chain(case),
+            "adopted_from_birth": fieldreview.ADOPTED_FROM_BIRTH}

@@ -137,3 +137,22 @@ def enrich_resource(resource, dictionary=None):
 
     walk(r)
     return r
+
+
+def leak_report():
+    """Post-de-id leak census — computed THROUGH phiguard
+    (ADR-0125). The guard is a second reader: it never trusts the
+    pipeline that produced the document."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "phiguard"))
+    import phiguard
+    verdict = phiguard.release_verdict(
+        {"id": "doc-1", "tokens": ["the", "patient", "recovered"]})
+    leaky = phiguard.release_verdict(
+        {"id": "doc-2", "tokens": ["amina", "seen", "2026-03-01"]})
+    return {"engine": "phiguard:" + phiguard.VERSION, "draft": True,
+            "commits": 0,
+            "classes": sorted(phiguard.IDENTIFIER_CLASSES),
+            "clean_released": verdict["released"],
+            "leaky_refused_spans": leaky["breaches"],
+            "adopted_from_birth": phiguard.ADOPTED_FROM_BIRTH}
