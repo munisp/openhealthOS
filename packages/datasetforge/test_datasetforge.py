@@ -217,3 +217,19 @@ class TestLineageResolutionReport(unittest.TestCase):
         self.assertIn("wave 69",
                       datasetforge.lineage_resolution_report()[
                           "adopted_from_birth"])
+
+
+class TestOmopProjectionReport(unittest.TestCase):
+    def test_engine_and_replay(self):
+        import datasetforge  # noqa: E402
+        rep = datasetforge.omop_projection_report()
+        self.assertTrue(rep["engine"].startswith(
+            "omopgate:omopgate@"))
+        self.assertTrue(rep["replay_identical"])
+        self.assertEqual(rep["projection"]["counts"]["rows"], 3)
+
+    def test_unmapped_and_adoption(self):
+        import datasetforge  # noqa: E402
+        rep = datasetforge.omop_projection_report()
+        self.assertIn("I10", rep["unmapped_refusal"])
+        self.assertIn("wave 72", rep["adopted_from_birth"])

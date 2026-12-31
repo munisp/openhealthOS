@@ -227,3 +227,39 @@ def pseudonym_report():
             "stable": plan["row"] == rerun["row"],
             "sample_plan": plan,
             "adopted_from_birth": pseudgate.ADOPTED_FROM_BIRTH}
+
+
+def archetype_report():
+    """Archetype report — computed THROUGH archegate (ADR-0143).
+    A blood-pressure observation validates and flattens
+    byte-identically across key order; an unknown slot refuses
+    NAMED, and a missing required slot refuses NAMED."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "archegate"))
+    import archegate
+    bp = {"systolic": 120, "diastolic": 80,
+          "position": "sitting"}
+    a = archegate.flatten("observation-bp", bp)
+    b = archegate.flatten(
+        "observation-bp",
+        {"position": "sitting", "diastolic": 80,
+         "systolic": 120})
+    unknown_refusal = None
+    try:
+        archegate.validate_record(
+            "observation-bp", dict(bp, vibes=1))
+    except archegate.ArcheError as exc:
+        unknown_refusal = str(exc)
+    missing_refusal = None
+    try:
+        archegate.validate_record("observation-bp",
+                                  {"systolic": 120})
+    except archegate.ArcheError as exc:
+        missing_refusal = str(exc)
+    return {"engine": "archegate:" + archegate.VERSION,
+            "draft": True, "commits": 0,
+            "flattened": a,
+            "replay_identical": a["digest"] == b["digest"],
+            "unknown_slot_refusal": unknown_refusal,
+            "missing_slot_refusal": missing_refusal,
+            "adopted_from_birth": archegate.ADOPTED_FROM_BIRTH}

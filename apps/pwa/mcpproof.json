@@ -1,0 +1,202 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 72 (ADR-0145)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/mcptools"
+    ],
+    "package": "mcpgate",
+    "posture": {
+      "auto_commits": false,
+      "hidden_tools": false,
+      "non_deterministic_listing": false,
+      "overridden_counts": false,
+      "schema_drift": false,
+      "unratified_tools": false,
+      "write_by_default": false
+    },
+    "scope": "mcptools pji-tool-report \u2014 first site, from the rail's demo wave",
+    "tool_count": 3,
+    "tools": [
+      "pji-cohort-run",
+      "pji-lineage-verify",
+      "pji-mention-classify"
+    ],
+    "version": "1.0.0"
+  },
+  "demo": "mcpproof-demo@1.0.0",
+  "doctrine": [
+    "PJI tools are read-only",
+    "a tool you cannot describe is a rumor",
+    "drift refuses named \u2014 never absorbed",
+    "the registry digest is the contract",
+    "descriptors are closed four-eyes data",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "evidence": [
+        "the tool registry is closed four-eyes data \u2014 an unknown tool refuses NAMING candidates"
+      ],
+      "fate": "green",
+      "name": "tools-are-closed-four-eyes-data",
+      "refusal": "mcpgate refuses: unknown tool 'pji-delete-everything' \u2014 absence is not a value; candidates: ['pji-cohort-run', 'pji-lineage-verify', 'pji-mention-classify']",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "every ratified PJI tool is read-only \u2014 a descriptor declaring writes refuses; writes stay PENDING in mcptools"
+      ],
+      "fate": "green",
+      "name": "pji-tools-are-read-only",
+      "refusal": "mcpgate refuses: tool 'rogue-tool' declares writes \u2014 PJI tools are read-only; writes stay PENDING in mcptools",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "the listing digest is stable across calls \u2014 the checksum is the contract"
+      ],
+      "fate": "green",
+      "name": "descriptors-are-deterministic",
+      "registry_digest": "feddf84fd04bfb744d3f3a4508ecf2ffe16001a8d6aac35bd36337fe19e907e6",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a tampered registration refuses NAMING the drifted keys \u2014 the registration is not the ratified data"
+      ],
+      "fate": "green",
+      "name": "drift-refuses-named",
+      "refusal": "mcpgate refuses: descriptor drift ['input_keys'] for tool 'pji-cohort-run' \u2014 the registration is not the ratified data",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a faithful registration verifies clean \u2014 the gate distinguishes drift from fidelity"
+      ],
+      "fate": "green",
+      "name": "verified-descriptor-round-trips",
+      "severity": "green",
+      "verification": {
+        "drift": [],
+        "engine": "mcpgate@1.0.0",
+        "name": "pji-mention-classify",
+        "status": "VERIFIED"
+      }
+    },
+    {
+      "evidence": [
+        "fidelity against a live MCP host's actual registrations is not independently verified here \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-mcp-host-registration-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "mcptools lists and verifies every descriptor THROUGH mcpgate \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-mcptools-pji-tool-report",
+      "report": {
+        "adopted_from_birth": "wave 72 (ADR-0145)",
+        "commits": 0,
+        "draft": true,
+        "drift_refusal": "mcpgate refuses: descriptor drift ['input_keys'] for tool 'pji-cohort-run' \u2014 the registration is not the ratified data",
+        "engine": "mcpgate:mcpgate@1.0.0",
+        "listing": {
+          "all_read_only": true,
+          "registry_digest": "feddf84fd04bfb744d3f3a4508ecf2ffe16001a8d6aac35bd36337fe19e907e6",
+          "tool_count": 3
+        },
+        "verifications": [
+          {
+            "drift": [],
+            "engine": "mcpgate@1.0.0",
+            "name": "pji-cohort-run",
+            "status": "VERIFIED"
+          },
+          {
+            "drift": [],
+            "engine": "mcpgate@1.0.0",
+            "name": "pji-lineage-verify",
+            "status": "VERIFIED"
+          },
+          {
+            "drift": [],
+            "engine": "mcpgate@1.0.0",
+            "name": "pji-mention-classify",
+            "status": "VERIFIED"
+          }
+        ]
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 72 (ADR-0145)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/mcptools"
+        ],
+        "package": "mcpgate",
+        "posture": {
+          "auto_commits": false,
+          "hidden_tools": false,
+          "non_deterministic_listing": false,
+          "overridden_counts": false,
+          "schema_drift": false,
+          "unratified_tools": false,
+          "write_by_default": false
+        },
+        "scope": "mcptools pji-tool-report \u2014 first site, from the rail's demo wave",
+        "tool_count": 3,
+        "tools": [
+          "pji-cohort-run",
+          "pji-lineage-verify",
+          "pji-mention-classify"
+        ],
+        "version": "1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2026-12-31T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "mcptools pji-tool-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 closed read-only registry; drift refuses named",
+    "name": "mcpgate-read-only-descriptors",
+    "pattern": "declare, list, verify \u2014 a tool you cannot describe is a rumor",
+    "port": "packages/mcpgate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "a43737048d0f81046b8cb7d885407b5ede25ac09edf39061d32555194b18a966",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "tools-are-closed-four-eyes-data",
+        "pji-tools-are-read-only",
+        "descriptors-are-deterministic",
+        "drift-refuses-named",
+        "verified-descriptor-round-trips",
+        "live-mcp-host-registration-unverified",
+        "adoption-real-mcptools-pji-tool-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}

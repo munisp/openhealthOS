@@ -408,3 +408,25 @@ class CDSRegistry:
                                      for s in suppressed],
                    "caller": caller})
         return {"cards": kept, "suppressed": suppressed}
+
+
+def guideline_concordance_report():
+    """Guideline-concordance report — computed THROUGH guidegate
+    (ADR-0141). A fixture ANC record is scored against the
+    ratified WHO guideline; deviance is NAMED, and a paraphrased
+    citation refuses."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "guidegate"))
+    import guidegate
+    conc = guidegate.concordance(["anc-ifa"], "who-anc-2026")
+    paraphrase_refusal = None
+    try:
+        guidegate.propose_recommendation(
+            "who-anc-2026", "anc-ifa", "iron tablets daily")
+    except guidegate.GuideError as exc:
+        paraphrase_refusal = str(exc)
+    return {"engine": "guidegate:" + guidegate.VERSION,
+            "draft": True, "commits": 0,
+            "concordance": conc,
+            "paraphrase_refusal": paraphrase_refusal,
+            "adopted_from_birth": guidegate.ADOPTED_FROM_BIRTH}

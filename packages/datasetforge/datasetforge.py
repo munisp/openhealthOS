@@ -286,3 +286,36 @@ def lineage_resolution_report():
             "published": rep["published"],
             "resolvable": rep["resolvable"],
             "adopted_from_birth": lineagegate.ADOPTED_FROM_BIRTH}
+
+
+def omop_projection_report():
+    """OMOP projection report — computed THROUGH omopgate
+    (ADR-0144). Three fixture records project deterministically;
+    a reversed replay is byte-identical, and an unmapped source
+    code refuses NAMED."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "omopgate"))
+    import omopgate
+    records = [
+        {"domain": "condition", "source_code": "E11",
+         "person_ref": "P-2", "date": "2026-01-01"},
+        {"domain": "condition", "source_code": "I10",
+         "person_ref": "P-1", "date": "2026-01-01"},
+        {"domain": "drug", "source_code": "MET500",
+         "person_ref": "P-2", "date": "2026-01-02"}]
+    mappings = {"E11": 201826, "I10": 320128,
+                "MET500": 1503297}
+    a = omopgate.project(records, mappings)
+    b = omopgate.project(list(reversed(records)), mappings)
+    unmapped_refusal = None
+    try:
+        omopgate.project(records, {"E11": 201826})
+    except omopgate.OmopError as exc:
+        unmapped_refusal = str(exc)
+    return {"engine": "omopgate:" + omopgate.VERSION,
+            "draft": True, "commits": 0,
+            "projection": a,
+            "replay_identical": a["projection_digest"]
+            == b["projection_digest"],
+            "unmapped_refusal": unmapped_refusal,
+            "adopted_from_birth": omopgate.ADOPTED_FROM_BIRTH}

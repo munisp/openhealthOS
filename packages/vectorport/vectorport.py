@@ -473,3 +473,27 @@ __all__ = [
     "check_digest", "make_index", "make_from_registry", "add", "delete",
     "persist", "add_media", "query", "rebuild_digest", "census",
 ]
+
+
+def bench_report():
+    """Bench report — computed THROUGH benchgate (ADR-0146). The
+    exact-scan workload is measured against the ratified
+    vector-scan-1k budget with an injected clock; a miss would
+    escalate NAMED, never averaged away."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "benchgate"))
+    import benchgate
+    index = make_index("bench-fixture", 4)
+    add(index, "v-1", [1.0, 0.0, 0.0, 0.0], "d" * 64)
+    add(index, "v-2", [0.0, 1.0, 0.0, 0.0], "e" * 64)
+
+    def workload():
+        return query(index, [1.0, 0.0, 0.0, 0.0], k=2)
+
+    ticks = iter(range(0, 100, 10))
+    result = benchgate.run_bench(
+        "vector-scan-1k", workload, lambda: next(ticks))
+    return {"engine": "benchgate:" + benchgate.VERSION,
+            "draft": True, "commits": 0,
+            "result": result,
+            "adopted_from_birth": benchgate.ADOPTED_FROM_BIRTH}

@@ -1,5 +1,7 @@
 """test_cdshooks.py — CDS Hooks service layer."""
 
+import unittest
+
 import pytest
 
 from cdshooks import (CDSError, CDSRegistry, make_card)
@@ -139,3 +141,20 @@ def test_census_adoption_stated():
     assert c["adopter_count"] == 1
     assert c["adopted_from_birth"] == "wave 42 (ADR-0106)"
     assert "cds-suggestion-draft" in c["adoption_scope"]
+
+
+class TestGuidelineConcordanceReport(unittest.TestCase):
+    def test_engine_and_deviance(self):
+        import cdshooks  # noqa: E402
+        rep = cdshooks.guideline_concordance_report()
+        self.assertTrue(rep["engine"].startswith(
+            "guidegate:guidegate@"))
+        self.assertEqual(rep["concordance"]["verdict"], "deviant")
+        self.assertEqual(rep["concordance"]["deviant_sections"],
+                         ["anc-8-contacts"])
+
+    def test_paraphrase_and_adoption(self):
+        import cdshooks  # noqa: E402
+        rep = cdshooks.guideline_concordance_report()
+        self.assertIn("paraphrase", rep["paraphrase_refusal"])
+        self.assertIn("wave 72", rep["adopted_from_birth"])

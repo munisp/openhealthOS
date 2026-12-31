@@ -117,3 +117,21 @@ def test_census_adoption_stated():
     assert c["adopter_count"] == 1
     assert c["adopted_from_birth"] == "wave 41 (ADR-0105)"
     assert "tool-call-draft" in c["adoption_scope"]
+
+
+def test_pji_tool_report_engine_and_verifications():
+    import mcptools  # noqa: E402
+    rep = mcptools.pji_tool_report()
+    assert rep["engine"].startswith("mcpgate:mcpgate@")
+    assert rep["listing"]["tool_count"] == 3
+    assert rep["listing"]["all_read_only"]
+    assert len(rep["verifications"]) == 3
+    assert all(v["status"] == "VERIFIED"
+               for v in rep["verifications"])
+
+
+def test_pji_tool_report_drift_and_adoption():
+    import mcptools  # noqa: E402
+    rep = mcptools.pji_tool_report()
+    assert "input_keys" in rep["drift_refusal"]
+    assert "wave 72" in rep["adopted_from_birth"]

@@ -1,0 +1,230 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 72 (ADR-0146)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/vectorport"
+    ],
+    "operation_count": 3,
+    "operations": [
+      "cohort-replay-5",
+      "payload-write",
+      "vector-scan-1k"
+    ],
+    "package": "benchgate",
+    "posture": {
+      "auto_graduates": false,
+      "hides_regressions": false,
+      "infers_budgets": false,
+      "non_deterministic_clock": false,
+      "overridden_counts": false,
+      "undeclared_samples": false,
+      "unratified_operations": false
+    },
+    "scope": "vectorport bench-report \u2014 first site, from the rail's demo wave",
+    "version": "1.0.0"
+  },
+  "demo": "benchproof-demo@1.0.0",
+  "doctrine": [
+    "a miss is named, never averaged away",
+    "the clock is injected \u2014 never ambient",
+    "budgets are closed four-eyes data",
+    "p99 is the worst declared sample, stated as data",
+    "a clean run is distinguished from a miss",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "budget": {
+        "ceiling_ms": 250,
+        "operation": "vector-scan-1k",
+        "samples": 5
+      },
+      "evidence": [
+        "budgets are closed four-eyes data \u2014 an unknown operation refuses NAMING candidates"
+      ],
+      "fate": "green",
+      "name": "budgets-are-closed-four-eyes-data",
+      "refusal": "benchgate refuses: unknown operation 'vibes-scan' \u2014 absence is not a value; candidates: ['cohort-replay-5', 'payload-write', 'vector-scan-1k']",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "fn and clock are injected callables \u2014 ambient time refuses; a benchmark is a deterministic function, not a stopwatch"
+      ],
+      "fate": "green",
+      "name": "clock-is-injected-never-ambient",
+      "refusal": "benchgate refuses: fn and clock are injected callables \u2014 never ambient time",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a miss escalates NAMING operation, budget, and observed p99 \u2014 never averaged away"
+      ],
+      "fate": "green",
+      "name": "miss-escalates-named",
+      "result": {
+        "budget_ms": 50,
+        "engine": "benchgate@1.0.0",
+        "escalation": "operation 'cohort-replay-5' exceeded its budget 50ms \u2014 p99 250ms; a miss is named, never averaged away",
+        "operation": "cohort-replay-5",
+        "p99_ms": 250,
+        "samples": [
+          250,
+          250,
+          250,
+          250,
+          250
+        ],
+        "within_budget": false
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "exactly the declared sample count is taken \u2014 p99 is the worst sample, stated as data"
+      ],
+      "fate": "green",
+      "name": "p99-over-declared-samples",
+      "result": {
+        "budget_ms": 100,
+        "engine": "benchgate@1.0.0",
+        "operation": "payload-write",
+        "p99_ms": 30,
+        "samples": [
+          1,
+          1,
+          2,
+          10,
+          30
+        ],
+        "within_budget": true
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a clean run reports within_budget with no escalation \u2014 the gate distinguishes"
+      ],
+      "fate": "green",
+      "name": "within-budget-passes-clean",
+      "result": {
+        "budget_ms": 100,
+        "engine": "benchgate@1.0.0",
+        "operation": "payload-write",
+        "p99_ms": 2,
+        "samples": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "within_budget": true
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "fidelity of these budgets against production hardware in low-resource deployments is not independently verified here \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-hardware-variance-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "vectorport measures its exact-scan workload THROUGH benchgate with an injected clock \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-vectorport-bench-report",
+      "report": {
+        "adopted_from_birth": "wave 72 (ADR-0146)",
+        "commits": 0,
+        "draft": true,
+        "engine": "benchgate:benchgate@1.0.0",
+        "result": {
+          "budget_ms": 250,
+          "engine": "benchgate@1.0.0",
+          "operation": "vector-scan-1k",
+          "p99_ms": 10,
+          "samples": [
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "within_budget": true
+        }
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 72 (ADR-0146)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/vectorport"
+        ],
+        "operation_count": 3,
+        "operations": [
+          "cohort-replay-5",
+          "payload-write",
+          "vector-scan-1k"
+        ],
+        "package": "benchgate",
+        "posture": {
+          "auto_graduates": false,
+          "hides_regressions": false,
+          "infers_budgets": false,
+          "non_deterministic_clock": false,
+          "overridden_counts": false,
+          "undeclared_samples": false,
+          "unratified_operations": false
+        },
+        "scope": "vectorport bench-report \u2014 first site, from the rail's demo wave",
+        "version": "1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2026-12-31T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "vectorport bench-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 injected fn and clock; p99 over declared samples; a miss is named",
+    "name": "benchgate-injected-clock",
+    "pattern": "declare, inject, measure \u2014 a miss is named, never averaged away",
+    "port": "packages/benchgate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "5951bd3b1b6a27e2ac59c6cdbdcf09d1eb457a001a0c468a051c43a6477b8aec",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "budgets-are-closed-four-eyes-data",
+        "clock-is-injected-never-ambient",
+        "miss-escalates-named",
+        "p99-over-declared-samples",
+        "within-budget-passes-clean",
+        "live-hardware-variance-unverified",
+        "adoption-real-vectorport-bench-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}

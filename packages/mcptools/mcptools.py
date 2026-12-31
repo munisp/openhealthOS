@@ -202,3 +202,35 @@ def handle_message(registry, line):
     return {"jsonrpc": "2.0", "id": mid,
             "error": {"code": -32601,
                       "message": f"method not found: {method}"}}
+
+
+def pji_tool_report():
+    """PJI tool report — computed THROUGH mcpgate (ADR-0145).
+    Every ratified PJI tool is read-only and verified against
+    its descriptor; a drifted registration refuses NAMED."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "mcpgate"))
+    import mcpgate
+    listed = mcpgate.descriptors()
+    verifications = []
+    for tool in listed["tools"]:
+        verifications.append(mcpgate.verify_descriptor(
+            tool["name"],
+            {"input_keys": tool["input_keys"],
+             "writes": tool["writes"]}))
+    drift_refusal = None
+    try:
+        mcpgate.verify_descriptor(
+            "pji-cohort-run",
+            {"input_keys": ("definition",), "writes": False})
+    except mcpgate.McpGateError as exc:
+        drift_refusal = str(exc)
+    return {"engine": "mcpgate:" + mcpgate.VERSION,
+            "draft": True, "commits": 0,
+            "listing": {"tool_count": listed["tool_count"],
+                        "all_read_only": listed["all_read_only"],
+                        "registry_digest":
+                            listed["registry_digest"]},
+            "verifications": verifications,
+            "drift_refusal": drift_refusal,
+            "adopted_from_birth": mcpgate.ADOPTED_FROM_BIRTH}

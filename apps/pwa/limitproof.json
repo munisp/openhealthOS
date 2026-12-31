@@ -1,0 +1,250 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 72 (ADR-0142)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/xrelease"
+    ],
+    "package": "limitgate",
+    "posture": {
+      "auto_approves": false,
+      "field_flattening": false,
+      "implies_allowance": false,
+      "non_deterministic_audit": false,
+      "overridden_counts": false,
+      "silent_over_disclosure": false,
+      "unratified_purposes": false
+    },
+    "purpose_count": 4,
+    "purposes": [
+      "payer-audit",
+      "registry-submission",
+      "research-extract",
+      "treatment-continuity"
+    ],
+    "scope": "xrelease disclosure-limit-report \u2014 first site, from the rail's demo wave",
+    "version": "1.0.0"
+  },
+  "demo": "limitproof-demo@1.0.0",
+  "doctrine": [
+    "minimum necessary is a gate, not a guideline",
+    "over-disclosure refuses named \u2014 never quietly dropped",
+    "absence is not permission",
+    "allowances are ratified four-eyes data",
+    "a clean manifest passes \u2014 the gate distinguishes",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "allowance": {
+        "allowed": [
+          "condition",
+          "medication",
+          "allergy",
+          "encounter-date"
+        ],
+        "purpose": "treatment-continuity"
+      },
+      "evidence": [
+        "allowances are ratified four-eyes data \u2014 the registry is closed"
+      ],
+      "fate": "green",
+      "name": "allowances-are-closed-four-eyes-data",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "the mrn is REFUSED by name \u2014 over-disclosure is never quietly dropped"
+      ],
+      "fate": "green",
+      "name": "over-disclosure-refuses-named",
+      "result": {
+        "counts": {
+          "granted": 1,
+          "refused": 1
+        },
+        "engine": "limitgate@1.0.0",
+        "granted": [
+          "diagnosis"
+        ],
+        "purpose": "registry-submission",
+        "refusal": "over-disclosure refuses: fields ['mrn'] exceed the 'registry-submission' allowance \u2014 minimum necessary is a gate",
+        "refused": [
+          {
+            "field": "mrn",
+            "field_class": "identifier",
+            "purpose": "registry-submission"
+          }
+        ],
+        "verdict": "REFUSED"
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a clean manifest passes WITHIN-ALLOWANCE \u2014 the gate distinguishes, it does not blanket-refuse"
+      ],
+      "fate": "green",
+      "name": "minimum-necessary-is-a-gate",
+      "result": {
+        "counts": {
+          "granted": 3,
+          "refused": 0
+        },
+        "engine": "limitgate@1.0.0",
+        "granted": [
+          "diagnosis",
+          "visit_date",
+          "vital_status"
+        ],
+        "purpose": "registry-submission",
+        "refused": [],
+        "verdict": "WITHIN-ALLOWANCE"
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "the fail-closed variant raises \u2014 a release rail cannot proceed past a named refusal"
+      ],
+      "fate": "green",
+      "name": "require-fails-closed",
+      "refusal": "limitgate refuses: over-disclosure refuses: fields ['mrn'] exceed the 'registry-submission' allowance \u2014 minimum necessary is a gate",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "no allowance exists for marketing \u2014 absence is not permission, never implied"
+      ],
+      "fate": "green",
+      "name": "absence-is-not-permission",
+      "refusal": "limitgate refuses: unknown purpose 'marketing' \u2014 absence is not permission; candidates: ['payer-audit', 'registry-submission', 'research-extract', 'treatment-continuity']",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "fidelity against a production release manifest is not independently verified here \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-release-manifest-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "xrelease checks its fixture manifests THROUGH limitgate \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-xrelease-disclosure-limit-report",
+      "report": {
+        "adopted_from_birth": "wave 72 (ADR-0142)",
+        "commits": 0,
+        "draft": true,
+        "engine": "limitgate:limitgate@1.0.0",
+        "over_disclosure": {
+          "counts": {
+            "granted": 2,
+            "refused": 1
+          },
+          "engine": "limitgate@1.0.0",
+          "granted": [
+            "diagnosis",
+            "visit_date"
+          ],
+          "purpose": "registry-submission",
+          "refusal": "over-disclosure refuses: fields ['mrn'] exceed the 'registry-submission' allowance \u2014 minimum necessary is a gate",
+          "refused": [
+            {
+              "field": "mrn",
+              "field_class": "identifier",
+              "purpose": "registry-submission"
+            }
+          ],
+          "verdict": "REFUSED"
+        },
+        "within_allowance": {
+          "counts": {
+            "granted": 3,
+            "refused": 0
+          },
+          "engine": "limitgate@1.0.0",
+          "granted": [
+            "diagnosis",
+            "visit_date",
+            "vital_status"
+          ],
+          "purpose": "registry-submission",
+          "refused": [],
+          "verdict": "WITHIN-ALLOWANCE"
+        }
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 72 (ADR-0142)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/xrelease"
+        ],
+        "package": "limitgate",
+        "posture": {
+          "auto_approves": false,
+          "field_flattening": false,
+          "implies_allowance": false,
+          "non_deterministic_audit": false,
+          "overridden_counts": false,
+          "silent_over_disclosure": false,
+          "unratified_purposes": false
+        },
+        "purpose_count": 4,
+        "purposes": [
+          "payer-audit",
+          "registry-submission",
+          "research-extract",
+          "treatment-continuity"
+        ],
+        "scope": "xrelease disclosure-limit-report \u2014 first site, from the rail's demo wave",
+        "version": "1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2026-12-31T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "xrelease disclosure-limit-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 allowances are ratified field classes; over-disclosure refuses named",
+    "name": "limitgate-minimum-necessary",
+    "pattern": "declare, check, refuse \u2014 minimum necessary is a gate, not a guideline",
+    "port": "packages/limitgate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "438e92f7d3887eee873bb90950764b113adb6c68f069d96d0650aa9b6a9d4d79",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "allowances-are-closed-four-eyes-data",
+        "over-disclosure-refuses-named",
+        "minimum-necessary-is-a-gate",
+        "require-fails-closed",
+        "absence-is-not-permission",
+        "live-release-manifest-unverified",
+        "adoption-real-xrelease-disclosure-limit-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}

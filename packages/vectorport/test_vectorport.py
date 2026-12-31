@@ -288,3 +288,21 @@ class TestCensus(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestBenchReport(unittest.TestCase):
+    def test_engine_and_budget(self):
+        import vectorport  # noqa: E402
+        rep = vectorport.bench_report()
+        self.assertTrue(rep["engine"].startswith(
+            "benchgate:benchgate@"))
+        self.assertEqual(rep["result"]["operation"],
+                         "vector-scan-1k")
+        self.assertTrue(rep["result"]["within_budget"])
+        self.assertEqual(len(rep["result"]["samples"]), 5)
+
+    def test_adopted_from_birth(self):
+        import vectorport  # noqa: E402
+        self.assertIn("wave 72",
+                      vectorport.bench_report()[
+                          "adopted_from_birth"])

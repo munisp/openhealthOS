@@ -119,3 +119,24 @@ class TestPseudonymReport(unittest.TestCase):
         self.assertTrue(r["stable"])
         self.assertEqual(r["sample_plan"]["unmapped_columns"],
                          ["note"])
+
+
+class TestArchetypeReport(unittest.TestCase):
+    def test_engine_and_replay(self):
+        import lakehouse  # noqa: E402
+        rep = lakehouse.archetype_report()
+        self.assertTrue(rep["engine"].startswith(
+            "archegate:archegate@"))
+        self.assertTrue(rep["replay_identical"])
+
+    def test_refusals_named(self):
+        import lakehouse  # noqa: E402
+        rep = lakehouse.archetype_report()
+        self.assertIn("vibes", rep["unknown_slot_refusal"])
+        self.assertIn("diastolic", rep["missing_slot_refusal"])
+
+    def test_adopted_from_birth(self):
+        import lakehouse  # noqa: E402
+        self.assertIn("wave 72",
+                      lakehouse.archetype_report()[
+                          "adopted_from_birth"])

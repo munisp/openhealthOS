@@ -201,3 +201,28 @@ def controlled_release_report():
             "revoked_status": revoked["status"],
             "revoked_follow_ups": revoked["follow_up_deliveries"],
             "adopted_from_birth": releasegate.ADOPTED_FROM_BIRTH}
+
+
+def disclosure_limit_report():
+    """Disclosure-limit report — computed THROUGH limitgate
+    (ADR-0142). A registry-submission manifest is checked
+    field by field; an over-disclosed identifier REFUSES
+    NAMED, and a clean manifest passes within allowance."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "limitgate"))
+    import limitgate
+    over = limitgate.check_manifest(
+        [{"field": "diagnosis", "field_class": "condition"},
+         {"field": "visit_date", "field_class": "encounter-date"},
+         {"field": "mrn", "field_class": "identifier"}],
+        "registry-submission")
+    clean = limitgate.require_within_allowance(
+        [{"field": "diagnosis", "field_class": "condition"},
+         {"field": "visit_date", "field_class": "encounter-date"},
+         {"field": "vital_status", "field_class": "outcome"}],
+        "registry-submission")
+    return {"engine": "limitgate:" + limitgate.VERSION,
+            "draft": True, "commits": 0,
+            "over_disclosure": over,
+            "within_allowance": clean,
+            "adopted_from_birth": limitgate.ADOPTED_FROM_BIRTH}

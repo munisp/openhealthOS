@@ -1,0 +1,194 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 72 (ADR-0143)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/lakehouse"
+    ],
+    "archetype_count": 2,
+    "archetypes": [
+      "encounter-note",
+      "observation-bp"
+    ],
+    "package": "archegate",
+    "posture": {
+      "absorbs_unknown_slots": false,
+      "auto_validates": false,
+      "infers_slots": false,
+      "non_deterministic_flatten": false,
+      "overridden_counts": false,
+      "silent_defaults": false,
+      "unratified_archetypes": false
+    },
+    "scope": "lakehouse archetype-report \u2014 first site, from the rail's demo wave",
+    "version": "1.0.0"
+  },
+  "demo": "archeproof-demo@1.0.0",
+  "doctrine": [
+    "a record that fits no archetype is prose",
+    "unknown slots are named, never absorbed",
+    "missing required slots are named \u2014 absence is not a value",
+    "flattening is deterministic or the drift is named",
+    "VALID commits nothing",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "evidence": [
+        "archetypes are closed four-eyes data \u2014 an unknown code refuses NAMING candidates"
+      ],
+      "fate": "green",
+      "name": "archetypes-are-closed-four-eyes-data",
+      "refusal": "archegate refuses: unknown archetype 'vibes-note' \u2014 absence is not a value; candidates: ['encounter-note', 'observation-bp']",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "an undeclared slot refuses NAMED \u2014 prose is never absorbed"
+      ],
+      "fate": "green",
+      "name": "unknown-slot-refuses-named",
+      "refusal": "archegate refuses: unknown slots ['vibes'] for archetype 'observation-bp' \u2014 prose is never absorbed",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "missing required slots are NAMED \u2014 optional slots stay optional; absence is not a value"
+      ],
+      "fate": "green",
+      "name": "missing-required-slot-refuses-named",
+      "refusal": "archegate refuses: missing required slots ['diastolic'] for archetype 'observation-bp' \u2014 absence is not a value",
+      "severity": "green"
+    },
+    {
+      "digest": "80723002c9fee048e93be76c02571588e10838c889e8a6189cdf26e57b31c04f",
+      "evidence": [
+        "canonical key order yields a byte-identical digest across input order \u2014 the checksum is the contract"
+      ],
+      "fate": "green",
+      "name": "flatten-is-deterministic-byte-identical",
+      "replay_identical": true,
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a conforming record validates with slots sorted and named \u2014 VALID commits nothing"
+      ],
+      "fate": "green",
+      "name": "valid-record-validates-named",
+      "severity": "green",
+      "validation": {
+        "archetype": "observation-bp",
+        "commits": 0,
+        "engine": "archegate@1.0.0",
+        "slots": [
+          "diastolic",
+          "position",
+          "systolic"
+        ],
+        "status": "VALID"
+      }
+    },
+    {
+      "evidence": [
+        "fidelity against the published openEHR CKM catalog is not independently verified here \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-archetype-catalog-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "lakehouse validates and flattens its fixture observation THROUGH archegate \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-lakehouse-archetype-report",
+      "report": {
+        "adopted_from_birth": "wave 72 (ADR-0143)",
+        "commits": 0,
+        "draft": true,
+        "engine": "archegate:archegate@1.0.0",
+        "flattened": {
+          "archetype": "observation-bp",
+          "digest": "80723002c9fee048e93be76c02571588e10838c889e8a6189cdf26e57b31c04f",
+          "engine": "archegate@1.0.0",
+          "flat": {
+            "diastolic": 80,
+            "position": "sitting",
+            "systolic": 120
+          },
+          "status": "FLATTENED"
+        },
+        "missing_slot_refusal": "archegate refuses: missing required slots ['diastolic'] for archetype 'observation-bp' \u2014 absence is not a value",
+        "replay_identical": true,
+        "unknown_slot_refusal": "archegate refuses: unknown slots ['vibes'] for archetype 'observation-bp' \u2014 prose is never absorbed"
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 72 (ADR-0143)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/lakehouse"
+        ],
+        "archetype_count": 2,
+        "archetypes": [
+          "encounter-note",
+          "observation-bp"
+        ],
+        "package": "archegate",
+        "posture": {
+          "absorbs_unknown_slots": false,
+          "auto_validates": false,
+          "infers_slots": false,
+          "non_deterministic_flatten": false,
+          "overridden_counts": false,
+          "silent_defaults": false,
+          "unratified_archetypes": false
+        },
+        "scope": "lakehouse archetype-report \u2014 first site, from the rail's demo wave",
+        "version": "1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2026-12-31T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "lakehouse archetype-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 declared slots with required flags; canonical flatten, digest is the contract",
+    "name": "archegate-archetyped-records",
+    "pattern": "declare, validate, flatten \u2014 a record that fits no archetype is prose",
+    "port": "packages/archegate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "7f6ecbd5d077d63cd91b8ae6b77f441c49407d71042f6443e87b57fb23a42e64",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "archetypes-are-closed-four-eyes-data",
+        "unknown-slot-refuses-named",
+        "missing-required-slot-refuses-named",
+        "flatten-is-deterministic-byte-identical",
+        "valid-record-validates-named",
+        "live-archetype-catalog-unverified",
+        "adoption-real-lakehouse-archetype-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}

@@ -123,3 +123,23 @@ class TestControlledReleaseReport(unittest.TestCase):
         self.assertIn("wave 69",
                       xrelease.controlled_release_report()[
                           "adopted_from_birth"])
+
+
+class TestDisclosureLimitReport(unittest.TestCase):
+    def test_engine_and_refusal(self):
+        import xrelease  # noqa: E402
+        rep = xrelease.disclosure_limit_report()
+        self.assertTrue(rep["engine"].startswith(
+            "limitgate:limitgate@"))
+        self.assertEqual(rep["over_disclosure"]["verdict"],
+                         "REFUSED")
+        self.assertEqual(rep["over_disclosure"]["refused"][0]
+                         ["field"], "mrn")
+        self.assertEqual(rep["within_allowance"]["verdict"],
+                         "WITHIN-ALLOWANCE")
+
+    def test_adopted_from_birth(self):
+        import xrelease  # noqa: E402
+        self.assertIn("wave 72",
+                      xrelease.disclosure_limit_report()[
+                          "adopted_from_birth"])

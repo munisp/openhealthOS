@@ -1,0 +1,232 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 72 (ADR-0141)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/cdshooks"
+    ],
+    "concordances": [
+      "concordant",
+      "deviant",
+      "unknown"
+    ],
+    "guideline_count": 2,
+    "guidelines": [
+      "who-anc-2026",
+      "who-tb-2026"
+    ],
+    "package": "guidegate",
+    "posture": {
+      "auto_applies": false,
+      "infers_concordance": false,
+      "non_deterministic_score": false,
+      "overridden_counts": false,
+      "paraphrased_citations": false,
+      "silent_deviance": false,
+      "unratified_guidelines": false
+    },
+    "scope": "cdshooks guideline-concordance-report \u2014 first site, from the rail's demo wave",
+    "version": "1.0.0"
+  },
+  "demo": "guideproof-demo@1.0.0",
+  "doctrine": [
+    "a recommendation you cannot quote is an opinion",
+    "paraphrase is not evidence",
+    "concordance is computed \u2014 deviance is named, never inferred",
+    "verification is four eyes, not two",
+    "a DRAFT commits nothing",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "evidence": [
+        "the registry is closed four-eyes data \u2014 an unknown guideline refuses NAMING the candidates; absence is not a value"
+      ],
+      "fate": "green",
+      "name": "guidelines-are-closed-four-eyes-data",
+      "refusal": "guidegate refuses: unknown guideline 'nppes-2026' \u2014 absence is not a value; candidates: ['who-anc-2026', 'who-tb-2026']",
+      "severity": "green"
+    },
+    {
+      "draft": {
+        "commits": 0,
+        "guideline": "who-anc-2026",
+        "quote": "iron and folic acid supplementation",
+        "section": "anc-ifa",
+        "status": "DRAFT"
+      },
+      "evidence": [
+        "the verbatim citation lands a DRAFT \u2014 it commits nothing",
+        "the paraphrase refuses NAMING the section \u2014 a recommendation you cannot quote is an opinion"
+      ],
+      "fate": "green",
+      "name": "paraphrase-is-not-evidence",
+      "refusal": "guidegate refuses: quote does not match section 'anc-ifa' verbatim \u2014 paraphrase is not evidence",
+      "severity": "green"
+    },
+    {
+      "concordance": {
+        "counts": {
+          "deviant": 1,
+          "performed": 1,
+          "ratified": 2
+        },
+        "deviant_sections": [
+          "anc-8-contacts"
+        ],
+        "engine": "guidegate@1.0.0",
+        "guideline": "who-anc-2026",
+        "performed": [
+          "anc-ifa"
+        ],
+        "verdict": "deviant"
+      },
+      "evidence": [
+        "deviance is NAMED by section \u2014 performed and missing are computed sets, never vibes"
+      ],
+      "fate": "green",
+      "name": "concordance-is-computed-never-inferred",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a performed section outside the ratified guideline refuses NAMED \u2014 unknown actions are never absorbed"
+      ],
+      "fate": "green",
+      "name": "unratified-action-refuses-named",
+      "refusal": "guidegate refuses: performed section 'vibes' is not ratified in 'who-anc-2026' \u2014 unknown actions are named, never absorbed",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "self-audit refuses; distinct eyes verify with overridden False"
+      ],
+      "fate": "green",
+      "name": "verification-is-four-eyes",
+      "refusal": "guidegate refuses: four eyes, not two \u2014 self-audit refuses",
+      "severity": "green",
+      "verified": {
+        "auditor": "dr-funke",
+        "counts": {
+          "deviant": 1,
+          "performed": 1,
+          "ratified": 2
+        },
+        "engine": "guidegate@1.0.0",
+        "guideline": "who-anc-2026",
+        "overridden": false,
+        "reporter": "dr-ayo",
+        "verdict": "deviant"
+      }
+    },
+    {
+      "evidence": [
+        "fidelity against the published WHO guideline PDF is not independently verified here \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-guideline-text-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "cdshooks scores its fixture ANC record THROUGH guidegate \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-cdshooks-guideline-concordance-report",
+      "report": {
+        "adopted_from_birth": "wave 72 (ADR-0141)",
+        "commits": 0,
+        "concordance": {
+          "counts": {
+            "deviant": 1,
+            "performed": 1,
+            "ratified": 2
+          },
+          "deviant_sections": [
+            "anc-8-contacts"
+          ],
+          "engine": "guidegate@1.0.0",
+          "guideline": "who-anc-2026",
+          "performed": [
+            "anc-ifa"
+          ],
+          "verdict": "deviant"
+        },
+        "draft": true,
+        "engine": "guidegate:guidegate@1.0.0",
+        "paraphrase_refusal": "guidegate refuses: quote does not match section 'anc-ifa' verbatim \u2014 paraphrase is not evidence"
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 72 (ADR-0141)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/cdshooks"
+        ],
+        "concordances": [
+          "concordant",
+          "deviant",
+          "unknown"
+        ],
+        "guideline_count": 2,
+        "guidelines": [
+          "who-anc-2026",
+          "who-tb-2026"
+        ],
+        "package": "guidegate",
+        "posture": {
+          "auto_applies": false,
+          "infers_concordance": false,
+          "non_deterministic_score": false,
+          "overridden_counts": false,
+          "paraphrased_citations": false,
+          "silent_deviance": false,
+          "unratified_guidelines": false
+        },
+        "scope": "cdshooks guideline-concordance-report \u2014 first site, from the rail's demo wave",
+        "version": "1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2026-12-31T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "cdshooks guideline-concordance-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 ratified sections carry verbatim text; concordance is computed, never inferred",
+    "name": "guidegate-verbatim-concordance",
+    "pattern": "declare, cite, compute \u2014 a recommendation you cannot quote is an opinion",
+    "port": "packages/guidegate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "0fd365be12a9e93be43beec11f17ebde741d50393169c7ce5c605ca0330c0ccd",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "guidelines-are-closed-four-eyes-data",
+        "paraphrase-is-not-evidence",
+        "concordance-is-computed-never-inferred",
+        "unratified-action-refuses-named",
+        "verification-is-four-eyes",
+        "live-guideline-text-unverified",
+        "adoption-real-cdshooks-guideline-concordance-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}
