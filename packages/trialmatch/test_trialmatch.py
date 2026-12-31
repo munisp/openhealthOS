@@ -102,3 +102,25 @@ class TestCohortReplayReport(unittest.TestCase):
         self.assertIn("wave 69",
                       trialmatch.cohort_replay_report()[
                           "adopted_from_birth"])
+
+
+class TestNlqCohortReport(unittest.TestCase):
+    def test_engine_and_replay(self):
+        import trialmatch  # noqa: E402
+        rep = trialmatch.nlq_cohort_report()
+        self.assertTrue(rep["engine"].startswith(
+            "nlqgate:nlqgate@"))
+        self.assertTrue(rep["via"].startswith("cohortgate:"))
+        self.assertTrue(rep["replay_identical"])
+
+    def test_buckets_and_refusal(self):
+        import trialmatch  # noqa: E402
+        rep = trialmatch.nlq_cohort_report()
+        self.assertEqual(rep["run"]["included"], ["P-1", "P-3"])
+        self.assertIn("uncovered span", rep["uncovered_span_refusal"])
+
+    def test_adopted_from_birth(self):
+        import trialmatch  # noqa: E402
+        self.assertIn("wave 70",
+                      trialmatch.nlq_cohort_report()[
+                          "adopted_from_birth"])

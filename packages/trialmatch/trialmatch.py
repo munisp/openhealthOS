@@ -145,3 +145,48 @@ def cohort_replay_report():
             "replay_identical": first["membership_digest"]
             == replay["membership_digest"],
             "adopted_from_birth": cohortgate.ADOPTED_FROM_BIRTH}
+
+
+def nlq_cohort_report():
+    """Natural-language cohort report — computed THROUGH nlqgate
+    (ADR-0139). The sentence parses to a DRAFT clause AST through
+    the ratified glossary, compiles THROUGH cohortgate, and the
+    replay stays byte-identical; the parse digest is pinned."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "nlqgate"))
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "cohortgate"))
+    import nlqgate
+    import cohortgate
+    query = ("patients with dementia aged 80 and over "
+             "without delirium diagnosed this year")
+    compiled = nlqgate.compile_query(query)
+    members = [{"id": "P-3", "birth_year": 1946,
+                "index_year": 2026, "conditions": ["dementia"]},
+               {"id": "P-1", "birth_year": 1946,
+                "index_year": 2026, "conditions": ["dementia"]},
+               {"id": "P-2", "birth_year": 1947,
+                "index_year": 2026, "conditions": ["dementia"]},
+               {"id": "P-4", "birth_year": None,
+                "index_year": 2026, "conditions": ["dementia"]},
+               {"id": "P-5", "birth_year": 1940,
+                "index_year": 2026,
+                "conditions": ["dementia", "delirium"]}]
+    first = cohortgate.run_cohort(compiled["compiled"], members)
+    replay = cohortgate.run_cohort(compiled["compiled"],
+                                   list(reversed(members)))
+    refuse = None
+    try:
+        nlqgate.parse_query(query + " and also something weird")
+    except nlqgate.NlqError as exc:
+        refuse = str(exc)
+    return {"engine": "nlqgate:" + nlqgate.VERSION,
+            "via": compiled["via"],
+            "draft": True, "commits": 0,
+            "query": compiled["query"],
+            "matched_phrases": compiled["matched_phrases"],
+            "ast_digest": compiled["ast_digest"],
+            "run": first,
+            "replay_identical": first["membership_digest"]
+            == replay["membership_digest"],
+            "uncovered_span_refusal": refuse,
+            "adopted_from_birth": nlqgate.ADOPTED_FROM_BIRTH}

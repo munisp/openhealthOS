@@ -1,0 +1,231 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 70 (ADR-0139)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/trialmatch"
+    ],
+    "package": "nlqgate",
+    "phrase_count": 4,
+    "phrases": [
+      "aged 80 and over",
+      "diagnosed this year",
+      "patients with dementia",
+      "without delirium"
+    ],
+    "posture": {
+      "free_text_predicates": false,
+      "fuzzy_guessing": false,
+      "infers_predicates": false,
+      "non_deterministic_parse": false,
+      "overridden_counts": false,
+      "silent_dropped_phrases": false,
+      "unratified_glossary": false
+    },
+    "scope": "trialmatch nlq-cohort-report \u2014 first site, from the rail's demo wave",
+    "version": "1.0.0"
+  },
+  "demo": "nlqproof-demo@1.0.0",
+  "doctrine": [
+    "a phrase you cannot trace to a typed clause is a guess",
+    "free text never becomes a predicate",
+    "uncovered spans refuse NAMED \u2014 never silently dropped",
+    "the parse is deterministic or the drift is named",
+    "compilation and the k-floor ride THROUGH cohortgate",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "evidence": [
+        "an unknown phrase refuses naming candidates",
+        "a singly-ratified phrase refuses \u2014 four eyes, not two"
+      ],
+      "fate": "green",
+      "name": "glossary-is-closed-four-eyes-data",
+      "phrases": [
+        "aged 80 and over",
+        "diagnosed this year",
+        "patients with dementia",
+        "without delirium"
+      ],
+      "refusals": [
+        "nlqgate refuses: unknown phrase 'vibes' \u2014 absence is not a value; candidates: ['aged 80 and over', 'diagnosed this year', 'patients with dementia', 'without delirium']",
+        "nlqgate refuses: phrase 'vibe' is unratified \u2014 four eyes, not two"
+      ],
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "empty prose refuses; a bool refuses \u2014 a query is a string",
+        "a sentence with no index event refuses \u2014 a cohort needs an anchor"
+      ],
+      "fate": "green",
+      "name": "parses-are-declared-never-inferred",
+      "refusals": [
+        "nlqgate refuses: a query is a non-empty string, not a bool/prose",
+        "nlqgate refuses: a query is a non-empty string, not a bool/prose",
+        "nlqgate refuses: no index event declared \u2014 a cohort needs an anchor; candidates: ['aged 80 and over', 'diagnosed this year', 'patients with dementia', 'without delirium']"
+      ],
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "the uncovered span is NAMED \u2014 never silently dropped, never fuzzy-matched into a predicate"
+      ],
+      "fate": "green",
+      "name": "uncovered-spans-refuse-naming-the-span",
+      "refusal": "nlqgate refuses: uncovered span 'and also something weird' \u2014 the parser never infers a predicate; candidates: ['aged 80 and over', 'diagnosed this year', 'patients with dementia', 'without delirium']",
+      "severity": "green"
+    },
+    {
+      "ast_digest": "940d99b0823864ee648ea972fa32bbb5e4fe87359d538bade024868f12b85fea",
+      "evidence": [
+        "case and whitespace change nothing \u2014 the parse is a pure function of text and registry",
+        "a parse is DRAFT data with zero commits \u2014 it never runs the cohort itself"
+      ],
+      "fate": "green",
+      "matched_phrases": [
+        "patients with dementia",
+        "diagnosed this year",
+        "aged 80 and over",
+        "without delirium"
+      ],
+      "name": "parse-is-deterministic-byte-identical",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "free text never becomes a predicate directly \u2014 the AST compiles THROUGH cohortgate",
+        "a one-person cell inherits cohortgate's k-floor refusal \u2014 safety rides the composition"
+      ],
+      "fate": "green",
+      "k_floor_refusal": "included count 1 is below k-floor 5 \u2014 a small cell is suppressed, never reported",
+      "name": "compiled-through-cohortgate-k-floor-rides",
+      "severity": "green",
+      "via": "cohortgate:cohortgate@1.0.0"
+    },
+    {
+      "evidence": [
+        "parity of this glossary parser against a production NLU model is not independently verified here \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-nlu-model-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "trialmatch parses and replays its fixture query THROUGH nlqgate and cohortgate \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-trialmatch-nlq-cohort-report",
+      "report": {
+        "adopted_from_birth": "wave 70 (ADR-0139)",
+        "ast_digest": "940d99b0823864ee648ea972fa32bbb5e4fe87359d538bade024868f12b85fea",
+        "commits": 0,
+        "draft": true,
+        "engine": "nlqgate:nlqgate@1.0.0",
+        "matched_phrases": [
+          "patients with dementia",
+          "diagnosed this year",
+          "aged 80 and over",
+          "without delirium"
+        ],
+        "query": "patients with dementia aged 80 and over without delirium diagnosed this year",
+        "replay_identical": true,
+        "run": {
+          "concept_set_version": 1,
+          "counts": {
+            "excluded": 2,
+            "included": 2,
+            "unknown": 1
+          },
+          "excluded": [
+            "P-2",
+            "P-5"
+          ],
+          "included": [
+            "P-1",
+            "P-3"
+          ],
+          "k_floor": 5,
+          "k_floor_refusal": "included count 2 is below k-floor 5 \u2014 a small cell is suppressed, never reported",
+          "membership_digest": "67483648d11c8b53e7f2e0ec8046ed0051c0196a24c1cd86e53280e8ca9ca629",
+          "name": "nlq:patients with dementia aged 80 and over without delirium diagnosed this year",
+          "unknown_birth_dates": [
+            "P-4"
+          ]
+        },
+        "uncovered_span_refusal": "nlqgate refuses: uncovered span 'and also something weird' \u2014 the parser never infers a predicate; candidates: ['aged 80 and over', 'diagnosed this year', 'patients with dementia', 'without delirium']",
+        "via": "cohortgate:cohortgate@1.0.0"
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 70 (ADR-0139)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/trialmatch"
+        ],
+        "package": "nlqgate",
+        "phrase_count": 4,
+        "phrases": [
+          "aged 80 and over",
+          "diagnosed this year",
+          "patients with dementia",
+          "without delirium"
+        ],
+        "posture": {
+          "free_text_predicates": false,
+          "fuzzy_guessing": false,
+          "infers_predicates": false,
+          "non_deterministic_parse": false,
+          "overridden_counts": false,
+          "silent_dropped_phrases": false,
+          "unratified_glossary": false
+        },
+        "scope": "trialmatch nlq-cohort-report \u2014 first site, from the rail's demo wave",
+        "version": "1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2026-12-31T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "trialmatch nlq-cohort-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 a deterministic longest-match parser over a ratified glossary; free text never becomes a predicate",
+    "name": "nlqgate-declared-parses",
+    "pattern": "parse, refuse, compile \u2014 a phrase you cannot trace to a typed clause is a guess",
+    "port": "packages/nlqgate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "47d96b5098bb630a2b141e78731c4658136fe15b092508282cf54218f2ddede1",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "glossary-is-closed-four-eyes-data",
+        "parses-are-declared-never-inferred",
+        "uncovered-spans-refuse-naming-the-span",
+        "parse-is-deterministic-byte-identical",
+        "compiled-through-cohortgate-k-floor-rides",
+        "live-nlu-model-unverified",
+        "adoption-real-trialmatch-nlq-cohort-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}
