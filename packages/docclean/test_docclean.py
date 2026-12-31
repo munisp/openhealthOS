@@ -91,3 +91,27 @@ class TestLeakReport:
         r = leak_report()
         assert r["clean_released"] is True
         assert r["leaky_refused_spans"]["person-names"] == [0]
+
+
+class TestAudioRedactionReport:
+    def test_computed_through_audiogate(self):
+        from docclean import audio_redaction_report
+        r = audio_redaction_report()
+        assert r["engine"] == "audiogate:audiogate@1.0.0"
+        assert r["draft"] is True
+        assert r["commits"] == 0
+        assert len(r["profiles"]) == 3
+        assert r["adopted_from_birth"] == "wave 67 (ADR-0131)"
+
+    def test_redaction_mutes_three_spans(self):
+        from docclean import audio_redaction_report
+        r = audio_redaction_report()
+        red = r["sample_redaction"]
+        assert red["redacted_s"] == 6.0
+        assert [m["cls"] for m in red["muted"]] == [
+            "person-name", "phone-number", "location"]
+        assert "residual" in red
+
+    def test_deterministic_recompute(self):
+        from docclean import audio_redaction_report
+        assert audio_redaction_report() == audio_redaction_report()

@@ -156,3 +156,29 @@ def leak_report():
             "clean_released": verdict["released"],
             "leaky_refused_spans": leaky["breaches"],
             "adopted_from_birth": phiguard.ADOPTED_FROM_BIRTH}
+
+
+def audio_redaction_report():
+    """Audio & burned-in-text redaction census — computed THROUGH
+    audiogate (ADR-0131). Detections propose, a named human
+    ratifies, a redaction carrying unapproved spans refuses
+    naming them; the residual is stated, never claimed clean."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "audiogate"))
+    import audiogate
+    candidates = [
+        {"cls": "person-name", "start_s": 1.0, "end_s": 2.5},
+        {"cls": "phone-number", "start_s": 5.0, "end_s": 8.0},
+        {"cls": "location", "start_s": 30.0, "end_s": 31.5},
+    ]
+    proposal = audiogate.propose_spans("clinic-voice-note",
+                                       candidates)
+    ratified = audiogate.ratify_spans(
+        proposal, approved_indices=[0, 1, 2], by="aud-sade")
+    redaction = audiogate.redact(ratified)
+    return {"engine": "audiogate:" + audiogate.VERSION,
+            "draft": True, "commits": 0,
+            "profiles": sorted(audiogate.MEDIA_PROFILES),
+            "sample_proposal": proposal,
+            "sample_redaction": redaction,
+            "adopted_from_birth": audiogate.ADOPTED_FROM_BIRTH}
