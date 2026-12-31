@@ -80,3 +80,25 @@ class TestTrialMatch(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestCohortReplayReport(unittest.TestCase):
+    def test_engine_and_replay(self):
+        import trialmatch  # noqa: E402
+        rep = trialmatch.cohort_replay_report()
+        self.assertTrue(rep["engine"].startswith(
+            "cohortgate:cohortgate@"))
+        self.assertTrue(rep["replay_identical"])
+
+    def test_buckets(self):
+        import trialmatch  # noqa: E402
+        run = trialmatch.cohort_replay_report()["run"]
+        self.assertEqual(run["included"], ["P-1", "P-3"])
+        self.assertEqual(run["excluded"], ["P-2", "P-5"])
+        self.assertEqual(run["unknown_birth_dates"], ["P-4"])
+
+    def test_adopted_from_birth(self):
+        import trialmatch  # noqa: E402
+        self.assertIn("wave 69",
+                      trialmatch.cohort_replay_report()[
+                          "adopted_from_birth"])

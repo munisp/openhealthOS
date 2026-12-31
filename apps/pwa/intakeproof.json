@@ -1,0 +1,216 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 69 (ADR-0133)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/docintel"
+    ],
+    "disposition_count": 5,
+    "dispositions": [
+      "accepted",
+      "corrupt",
+      "duplicate",
+      "identity-hold",
+      "quarantined"
+    ],
+    "package": "intakegate",
+    "posture": {
+      "auto_merges_identity_holds": false,
+      "counts_duplicates_twice": false,
+      "loses_source_items": false,
+      "overridden_reporting": false,
+      "processes_corrupt_files": false,
+      "silently_drops_items": false,
+      "unexplained_discrepancies": false
+    },
+    "scope": "docintel intake-accounting-report \u2014 first site, from the rail's demo wave",
+    "version": "1.0.0"
+  },
+  "demo": "intakeproof-demo@1.0.0",
+  "doctrine": [
+    "every source item is accounted \u2014 a lost item is a refusal",
+    "dispositions are four-eyes closed data, never prose",
+    "a duplicate links and never votes twice",
+    "identity holds wait for a named human",
+    "discrepancies are NAMED before publication",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "dispositions": [
+        "accepted",
+        "corrupt",
+        "duplicate",
+        "identity-hold",
+        "quarantined"
+      ],
+      "evidence": [
+        "an unknown disposition refuses naming candidates",
+        "an unratified disposition refuses; every live entry carries two named ratifiers"
+      ],
+      "fate": "green",
+      "name": "dispositions-are-closed-four-eyes-data",
+      "refusals": [
+        "intakegate refuses: unknown disposition 'shredded' \u2014 absence is not a value; candidates: ['accepted', 'corrupt', 'duplicate', 'identity-hold', 'quarantined']",
+        "intakegate refuses: disposition 'shredded' is unratified \u2014 four eyes, not two"
+      ],
+      "severity": "green"
+    },
+    {
+      "counts": {
+        "accepted": 3,
+        "corrupt": 0,
+        "duplicate": 1,
+        "identity-hold": 1,
+        "quarantined": 0
+      },
+      "evidence": [
+        "the five receipts reconcile exactly \u2014 nothing entered or left the manifest silently",
+        "an empty manifest refuses: absence is not a value"
+      ],
+      "fate": "green",
+      "name": "every-item-accounted-no-silent-drops",
+      "severity": "green",
+      "total": 5
+    },
+    {
+      "duplicate_links": {
+        "D2": "D1"
+      },
+      "evidence": [
+        "D2 points at D1's evidence \u2014 a copied statement never earns a second vote",
+        "a duplicate without its original refuses"
+      ],
+      "fate": "green",
+      "name": "duplicates-link-never-double-vote",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "the two non-accepted items are named D2 and D5 \u2014 discrepancies are explained before publication"
+      ],
+      "exceptions": [
+        "D2",
+        "D5"
+      ],
+      "fate": "green",
+      "name": "exceptions-named-by-source-id",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "two patients sharing a name and birth date stay separate until a named human resolves them"
+      ],
+      "fate": "green",
+      "name": "identity-holds-never-auto-merge",
+      "refusal": "intakegate refuses: identity holds never auto-merge \u2014 a named human resolves the crosswalk",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "live FHIR/S3 connector quarantine behavior is not independently verified in this environment \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-connector-quarantine-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "docintel computes its intake accounting THROUGH intakegate \u2014 adopted from birth, not decoration"
+      ],
+      "fate": "green",
+      "name": "adoption-real-docintel-intake-accounting-report",
+      "report": {
+        "accepted": 3,
+        "adopted_from_birth": "wave 69 (ADR-0133)",
+        "commits": 0,
+        "counts": {
+          "accepted": 3,
+          "corrupt": 0,
+          "duplicate": 1,
+          "identity-hold": 1,
+          "quarantined": 0
+        },
+        "draft": true,
+        "duplicate_links": {
+          "D2": "D1"
+        },
+        "engine": "intakegate:intakegate@1.0.0",
+        "exceptions": [
+          "D2",
+          "D5"
+        ],
+        "total": 5
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 69 (ADR-0133)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/docintel"
+        ],
+        "disposition_count": 5,
+        "dispositions": [
+          "accepted",
+          "corrupt",
+          "duplicate",
+          "identity-hold",
+          "quarantined"
+        ],
+        "package": "intakegate",
+        "posture": {
+          "auto_merges_identity_holds": false,
+          "counts_duplicates_twice": false,
+          "loses_source_items": false,
+          "overridden_reporting": false,
+          "processes_corrupt_files": false,
+          "silently_drops_items": false,
+          "unexplained_discrepancies": false
+        },
+        "scope": "docintel intake-accounting-report \u2014 first site, from the rail's demo wave",
+        "version": "1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2026-12-31T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "docintel intake-accounting-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 deterministic DECLARED dispositions; every item accounted or the discrepancy is named",
+    "name": "intakegate-intake-accounting",
+    "pattern": "record, account, name the exceptions \u2014 a lost item is a loud refusal, never a quiet count",
+    "port": "packages/intakegate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "645975f49f0789c0607dc2145a55f7323184e5294a5acc7cf17eb4db7e32503b",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "dispositions-are-closed-four-eyes-data",
+        "every-item-accounted-no-silent-drops",
+        "duplicates-link-never-double-vote",
+        "exceptions-named-by-source-id",
+        "identity-holds-never-auto-merge",
+        "live-connector-quarantine-unverified",
+        "adoption-real-docintel-intake-accounting-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}

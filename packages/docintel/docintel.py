@@ -316,3 +316,30 @@ def handoff(doc):
         "docclean_text": doc.text,
         "review_queue": [b.to_dict() for b in doc.needs_review()],
     }
+
+
+def intake_accounting_report():
+    """Intake accounting — computed THROUGH intakegate
+    (ADR-0133). The five-receipt pathology scenario: three
+    accepted documents, one duplicate link, one identity hold —
+    every item explained, nothing silently dropped."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "intakegate"))
+    import intakegate
+    def _item(sid, disp, **kw):
+        base = {"source_id": sid, "facility": "lagos-university-th",
+                "format": "pdf", "disposition": disp}
+        base.update(kw)
+        return base
+    items = [_item("D1", "accepted"), _item("D3", "accepted"),
+             _item("D4", "accepted"),
+             _item("D2", "duplicate", evidence_ref="D1"),
+             _item("D5", "identity-hold")]
+    rep = intakegate.intake_report(items, reporter="ink-bola",
+                                   auditor="ink-chidi")
+    return {"engine": "intakegate:" + intakegate.VERSION,
+            "draft": True, "commits": 0,
+            "total": rep["total"], "accepted": rep["accepted"],
+            "counts": rep["counts"], "exceptions": rep["exceptions"],
+            "duplicate_links": rep["duplicate_links"],
+            "adopted_from_birth": intakegate.ADOPTED_FROM_BIRTH}

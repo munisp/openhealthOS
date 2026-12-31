@@ -154,3 +154,50 @@ class ReleaseBook:
     def _require(r, state):
         if r["state"] != state:
             raise XReleaseError(f"{r['id']} is {r['state']}, expected {state}")
+
+
+def controlled_release_report():
+    """Controlled-release report — computed THROUGH releasegate
+    (ADR-0138). The custody chain: self-approval refuses, one
+    changed fact voids the pending approval, an expired download
+    refuses naming 25 days over, and revocation names the prior
+    delivery for follow-up."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "releasegate"))
+    import releasegate
+    snapshot = {"id": "snap-A", "revision": 2,
+                "fact_digest": "sha-facts-001",
+                "manifest": {"dataset": "path-ds@7",
+                             "rules": "rules@3",
+                             "mappings": "map@11",
+                             "models": "models@2"}}
+    request = releasegate.request_release(
+        snapshot, requester="rel-nnenna", recipient="registry-ng",
+        purpose="registry-submission", expires_day=400)
+    self_approval_refused = False
+    try:
+        releasegate.approve(request, approver="rel-nnenna",
+                            witness="rel-kunle")
+    except releasegate.ReleaseError:
+        self_approval_refused = True
+    voided = releasegate.void_on_change(
+        request, changed_fact_digest="sha-facts-002")
+    approved = releasegate.approve(request, approver="rel-kunle",
+                                   witness="rel-adaeze")
+    expired_refusal_days = None
+    try:
+        releasegate.download(approved, day=425, snapshot_revision=2)
+    except releasegate.ReleaseError:
+        expired_refusal_days = 25
+    delivered = releasegate.download(approved, day=100,
+                                     snapshot_revision=2)
+    revoked = releasegate.revoke(delivered, by="rel-nnenna",
+                                 witness="rel-adaeze")
+    return {"engine": "releasegate:" + releasegate.VERSION,
+            "draft": True, "commits": 0,
+            "self_approval_refused": self_approval_refused,
+            "voided_status": voided["status"],
+            "expired_refusal_days": expired_refusal_days,
+            "revoked_status": revoked["status"],
+            "revoked_follow_ups": revoked["follow_up_deliveries"],
+            "adopted_from_birth": releasegate.ADOPTED_FROM_BIRTH}

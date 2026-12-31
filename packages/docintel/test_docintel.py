@@ -131,3 +131,24 @@ class TestRealOCR(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestIntakeAccountingReport(unittest.TestCase):
+    def test_engine_and_accounting(self):
+        import docintel  # noqa: E402
+        rep = docintel.intake_accounting_report()
+        self.assertTrue(rep["engine"].startswith("intakegate:intakegate@"))
+        self.assertEqual(rep["total"], 5)
+        self.assertEqual(rep["accepted"], 3)
+        self.assertEqual(sorted(rep["exceptions"]), ["D2", "D5"])
+
+    def test_duplicate_links(self):
+        import docintel  # noqa: E402
+        rep = docintel.intake_accounting_report()
+        self.assertEqual(rep["duplicate_links"], {"D2": "D1"})
+
+    def test_adopted_from_birth(self):
+        import docintel  # noqa: E402
+        self.assertIn("wave 69",
+                      docintel.intake_accounting_report()[
+                          "adopted_from_birth"])

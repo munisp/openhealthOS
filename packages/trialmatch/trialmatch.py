@@ -104,3 +104,44 @@ def screen(registry, trial_id, phenotypes):
     order = {"eligible": 0, "unknown": 1, "excluded": 2}
     out.sort(key=lambda r: order[r["verdict"]])
     return out
+
+
+def cohort_replay_report():
+    """Cohort-replay report — computed THROUGH cohortgate
+    (ADR-0136). The dementia-80 fixture: the patient aged exactly
+    80 at diagnosis is in, the 79-year-old is out, the unknown
+    birth date is its own bucket, and a reversed replay is
+    byte-identical."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "cohortgate"))
+    import cohortgate
+    definition = {"name": "dementia-80plus",
+                  "concept_set_version": 3,
+                  "inclusions": [
+                      {"kind": "inclusion",
+                       "params": {"has_condition": "dementia"}},
+                      {"kind": "inclusion",
+                       "params": {"min_age": 80}}],
+                  "exclusions": [
+                      {"kind": "exclusion",
+                       "params": {"has_condition": "delirium"}}],
+                  "index_event": "diagnosis", "window_days": 0}
+    members = [{"id": "P-3", "birth_year": 1946,
+                "index_year": 2026, "conditions": ["dementia"]},
+               {"id": "P-1", "birth_year": 1946,
+                "index_year": 2026, "conditions": ["dementia"]},
+               {"id": "P-2", "birth_year": 1947,
+                "index_year": 2026, "conditions": ["dementia"]},
+               {"id": "P-4", "birth_year": None,
+                "index_year": 2026, "conditions": ["dementia"]},
+               {"id": "P-5", "birth_year": 1940, "index_year": 2026,
+                "conditions": ["dementia", "delirium"]}]
+    first = cohortgate.run_cohort(definition, members)
+    replay = cohortgate.run_cohort(definition,
+                                   list(reversed(members)))
+    return {"engine": "cohortgate:" + cohortgate.VERSION,
+            "draft": True, "commits": 0,
+            "run": first,
+            "replay_identical": first["membership_digest"]
+            == replay["membership_digest"],
+            "adopted_from_birth": cohortgate.ADOPTED_FROM_BIRTH}

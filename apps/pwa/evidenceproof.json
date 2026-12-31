@@ -1,0 +1,222 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 69 (ADR-0135)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/adjudicator"
+    ],
+    "decision_count": 4,
+    "decisions": [
+      "accept",
+      "correct",
+      "defer",
+      "reject"
+    ],
+    "package": "evidencegate",
+    "posture": {
+      "accepts_without_reason": false,
+      "auto_resolves_conflicts": false,
+      "counts_copy_as_evidence": false,
+      "loses_prior_value": false,
+      "overridden_decisions": false,
+      "self_review": false,
+      "silent_overwrite": false
+    },
+    "scope": "adjudicator evidence-decision-report \u2014 first site, from the rail's demo wave",
+    "version": "1.0.0"
+  },
+  "demo": "evidenceproof-demo@1.0.0",
+  "doctrine": [
+    "a copied statement never earns a second vote",
+    "conflicts stay PENDING until a reviewer decides",
+    "a decision without a reason refuses",
+    "the old value is superseded, never erased",
+    "stale edits refuse naming the current revision",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "decisions": [
+        "accept",
+        "correct",
+        "defer",
+        "reject"
+      ],
+      "evidence": [
+        "an unknown decision refuses naming candidates",
+        "an unratified decision refuses \u2014 four eyes, not two"
+      ],
+      "fate": "green",
+      "name": "decisions-are-closed-four-eyes-data",
+      "refusals": [
+        "evidencegate refuses: unknown decision 'guess' \u2014 absence is not a value; candidates: ['accept', 'correct', 'defer', 'reject']",
+        "evidencegate refuses: decision 'guess' is unratified \u2014 four eyes, not two"
+      ],
+      "severity": "green"
+    },
+    {
+      "candidates": [
+        {
+          "source": "D1",
+          "value": "pT1"
+        },
+        {
+          "source": "D3",
+          "value": "pT2"
+        }
+      ],
+      "evidence": [
+        "D2 is a byte-copy of D1 \u2014 it supplies a second pointer to the same evidence, never a second vote"
+      ],
+      "fate": "green",
+      "name": "copies-never-earn-a-second-vote",
+      "severity": "green"
+    },
+    {
+      "distinct_values": [
+        "pT1",
+        "pT2"
+      ],
+      "evidence": [
+        "pT1 and pT2 both stay on the reviewer screen \u2014 neither enters the approved field",
+        "accept with two distinct values refuses"
+      ],
+      "fate": "green",
+      "name": "conflicts-stay-pending-never-auto-resolve",
+      "severity": "green",
+      "status": "PENDING"
+    },
+    {
+      "decided_value": "pT2",
+      "evidence": [
+        "the reviewer picked pT2 with a recorded reason \u2014 pT1 stays in history, superseded never erased",
+        "a decision without a reason refuses"
+      ],
+      "fate": "green",
+      "history": [
+        {
+          "by": "evd-kemi",
+          "decision": "correct",
+          "reason": "addendum D3 explicitly documents pT2",
+          "revision": 0,
+          "superseded_value": null,
+          "witness": "evd-seun"
+        }
+      ],
+      "name": "decisions-record-reason-and-supersede",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "two reviewers on revision 0 \u2014 the first write wins, the second gets the conflict naming revision 1"
+      ],
+      "fate": "green",
+      "name": "stale-edits-refuse-naming-revision",
+      "refusal": "evidencegate refuses: stale edit \u2014 the fact is at revision 1, you offered 0; compare revisions, never lose the first",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "the 25% review-time target is a proposed pilot measure, not a demonstrated result \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-reviewer-workload-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "adjudicator resolves its fixture conflict THROUGH evidencegate \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-adjudicator-evidence-decision-report",
+      "report": {
+        "adopted_from_birth": "wave 69 (ADR-0135)",
+        "commits": 0,
+        "copy_votes": 1,
+        "decided_value": "pT2",
+        "draft": true,
+        "engine": "evidencegate:evidencegate@1.0.0",
+        "history": [
+          {
+            "by": "evd-kemi",
+            "decision": "correct",
+            "reason": "addendum D3 explicitly documents pT2",
+            "revision": 0,
+            "superseded_value": null,
+            "witness": "evd-seun"
+          }
+        ],
+        "revision": 1,
+        "status_before": "PENDING"
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 69 (ADR-0135)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/adjudicator"
+        ],
+        "decision_count": 4,
+        "decisions": [
+          "accept",
+          "correct",
+          "defer",
+          "reject"
+        ],
+        "package": "evidencegate",
+        "posture": {
+          "accepts_without_reason": false,
+          "auto_resolves_conflicts": false,
+          "counts_copy_as_evidence": false,
+          "loses_prior_value": false,
+          "overridden_decisions": false,
+          "self_review": false,
+          "silent_overwrite": false
+        },
+        "scope": "adjudicator evidence-decision-report \u2014 first site, from the rail's demo wave",
+        "version": "1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2026-12-31T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "adjudicator evidence-decision-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 deterministic DRAFT/PENDING proposals; decisions are four-eyes closed data",
+    "name": "evidencegate-conflicting-fact-resolution",
+    "pattern": "propose with evidence, hold the conflict, decide with a reason \u2014 append-only, never silent",
+    "port": "packages/evidencegate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "418509e186f529965ac58427db24e22f18f46ce7a6f340ad8174f51aea7292d1",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "decisions-are-closed-four-eyes-data",
+        "copies-never-earn-a-second-vote",
+        "conflicts-stay-pending-never-auto-resolve",
+        "decisions-record-reason-and-supersede",
+        "stale-edits-refuse-naming-revision",
+        "live-reviewer-workload-unverified",
+        "adoption-real-adjudicator-evidence-decision-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}

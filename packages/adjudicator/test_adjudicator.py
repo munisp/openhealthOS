@@ -107,3 +107,25 @@ class TestPreauth(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestEvidenceDecisionReport(unittest.TestCase):
+    def test_engine_and_decision(self):
+        import adjudicator  # noqa: E402
+        rep = adjudicator.evidence_decision_report()
+        self.assertTrue(rep["engine"].startswith(
+            "evidencegate:evidencegate@"))
+        self.assertEqual(rep["status_before"], "PENDING")
+        self.assertEqual(rep["decided_value"], "pT2")
+        self.assertEqual(rep["revision"], 1)
+
+    def test_copy_never_votes_twice(self):
+        import adjudicator  # noqa: E402
+        self.assertEqual(
+            adjudicator.evidence_decision_report()["copy_votes"], 1)
+
+    def test_adopted_from_birth(self):
+        import adjudicator  # noqa: E402
+        self.assertIn("wave 69",
+                      adjudicator.evidence_decision_report()[
+                          "adopted_from_birth"])

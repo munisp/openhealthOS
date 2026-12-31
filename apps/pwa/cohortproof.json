@@ -1,0 +1,229 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 69 (ADR-0136)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/trialmatch"
+    ],
+    "clause_count": 4,
+    "clauses": [
+      "exclusion",
+      "inclusion",
+      "index-event",
+      "window"
+    ],
+    "k_floor": 5,
+    "package": "cohortgate",
+    "posture": {
+      "infers_birth_dates": false,
+      "k_floor_bypass": false,
+      "non_deterministic_order": false,
+      "overridden_counts": false,
+      "silent_exclusion": false,
+      "unbounded_reads": false,
+      "version_drift": false
+    },
+    "scope": "trialmatch cohort-replay-report \u2014 first site, from the rail's demo wave",
+    "version": "1.0.0"
+  },
+  "demo": "cohortproof-demo@1.0.0",
+  "doctrine": [
+    "a cohort you cannot replay is an anecdote",
+    "definitions are typed data pinned to a version",
+    "unknown birth dates are a bucket, never a guess",
+    "the k-floor is a stated refusal",
+    "a changed concept set is a NEW VERSION",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "clauses": [
+        "exclusion",
+        "inclusion",
+        "index-event",
+        "window"
+      ],
+      "evidence": [
+        "an unknown clause refuses naming candidates",
+        "an unratified clause refuses \u2014 four eyes, not two"
+      ],
+      "fate": "green",
+      "name": "clauses-are-closed-four-eyes-data",
+      "refusals": [
+        "cohortgate refuses: unknown clause 'vibe' \u2014 absence is not a value; candidates: ['exclusion', 'inclusion', 'index-event', 'window']",
+        "cohortgate refuses: clause 'vibe' is unratified \u2014 four eyes, not two"
+      ],
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a definition missing its index event refuses naming the field \u2014 cohort logic is never inferred",
+        "a prose concept-set version refuses \u2014 a changed concept set is a NEW VERSION"
+      ],
+      "fate": "green",
+      "name": "definitions-are-declared-typed-versioned",
+      "refusals": [
+        "cohortgate refuses: definition lacks 'index_event' \u2014 cohort logic is never inferred",
+        "cohortgate refuses: concept_set_version is a positive int \u2014 a changed concept set is a NEW VERSION"
+      ],
+      "severity": "green"
+    },
+    {
+      "counts": {
+        "excluded": 2,
+        "included": 2,
+        "unknown": 1
+      },
+      "evidence": [
+        "reversed input order yields the same digest \u2014 membership order is canonical, never incidental"
+      ],
+      "fate": "green",
+      "membership_digest": "67483648d11c8b53e7f2e0ec8046ed0051c0196a24c1cd86e53280e8ca9ca629",
+      "name": "replay-is-byte-identical",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "the patient aged exactly 80 is in; the 79-year-old is out; the delirium exclusion overrides",
+        "P-4's unknown birth date is its own bucket \u2014 absence is not a value"
+      ],
+      "excluded": [
+        "P-2",
+        "P-5"
+      ],
+      "fate": "green",
+      "included": [
+        "P-1",
+        "P-3"
+      ],
+      "name": "age-boundary-is-exact-unknown-is-a-bucket",
+      "severity": "green",
+      "unknown_birth_dates": [
+        "P-4"
+      ]
+    },
+    {
+      "evidence": [
+        "a one-person cell is suppressed with the reason stated \u2014 never reported, never silently merged"
+      ],
+      "fate": "green",
+      "k_floor_refusal": "included count 1 is below k-floor 5 \u2014 a small cell is suppressed, never reported",
+      "name": "k-floor-is-a-stated-refusal",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "live snapshot parity against a production OMOP instance is not independently verified here \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-cohort-snapshot-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "trialmatch replays its fixture cohort THROUGH cohortgate \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-trialmatch-cohort-replay-report",
+      "report": {
+        "adopted_from_birth": "wave 69 (ADR-0136)",
+        "commits": 0,
+        "draft": true,
+        "engine": "cohortgate:cohortgate@1.0.0",
+        "replay_identical": true,
+        "run": {
+          "concept_set_version": 3,
+          "counts": {
+            "excluded": 2,
+            "included": 2,
+            "unknown": 1
+          },
+          "excluded": [
+            "P-2",
+            "P-5"
+          ],
+          "included": [
+            "P-1",
+            "P-3"
+          ],
+          "k_floor": 5,
+          "k_floor_refusal": "included count 2 is below k-floor 5 \u2014 a small cell is suppressed, never reported",
+          "membership_digest": "67483648d11c8b53e7f2e0ec8046ed0051c0196a24c1cd86e53280e8ca9ca629",
+          "name": "dementia-80plus",
+          "unknown_birth_dates": [
+            "P-4"
+          ]
+        }
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 69 (ADR-0136)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/trialmatch"
+        ],
+        "clause_count": 4,
+        "clauses": [
+          "exclusion",
+          "inclusion",
+          "index-event",
+          "window"
+        ],
+        "k_floor": 5,
+        "package": "cohortgate",
+        "posture": {
+          "infers_birth_dates": false,
+          "k_floor_bypass": false,
+          "non_deterministic_order": false,
+          "overridden_counts": false,
+          "silent_exclusion": false,
+          "unbounded_reads": false,
+          "version_drift": false
+        },
+        "scope": "trialmatch cohort-replay-report \u2014 first site, from the rail's demo wave",
+        "version": "1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2026-12-31T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "trialmatch cohort-replay-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 deterministic typed definitions; replay is byte-identical or the drift is named",
+    "name": "cohortgate-reproducible-cohorts",
+    "pattern": "declare, pin, replay \u2014 a cohort you cannot reproduce is an anecdote",
+    "port": "packages/cohortgate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "1824ce7758f655620ce82adbda846e63b57f8e7df494fc32386b70a592854b04",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "clauses-are-closed-four-eyes-data",
+        "definitions-are-declared-typed-versioned",
+        "replay-is-byte-identical",
+        "age-boundary-is-exact-unknown-is-a-bucket",
+        "k-floor-is-a-stated-refusal",
+        "live-cohort-snapshot-unverified",
+        "adoption-real-trialmatch-cohort-replay-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}

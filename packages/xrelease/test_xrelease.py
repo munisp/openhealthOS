@@ -100,3 +100,26 @@ class TestXRelease(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestControlledReleaseReport(unittest.TestCase):
+    def test_engine_and_chain(self):
+        import xrelease  # noqa: E402
+        rep = xrelease.controlled_release_report()
+        self.assertTrue(rep["engine"].startswith(
+            "releasegate:releasegate@"))
+        self.assertTrue(rep["self_approval_refused"])
+        self.assertEqual(rep["voided_status"], "VOID")
+
+    def test_expiry_and_revocation(self):
+        import xrelease  # noqa: E402
+        rep = xrelease.controlled_release_report()
+        self.assertEqual(rep["expired_refusal_days"], 25)
+        self.assertEqual(rep["revoked_status"], "REVOKED")
+        self.assertEqual(rep["revoked_follow_ups"], [100])
+
+    def test_adopted_from_birth(self):
+        import xrelease  # noqa: E402
+        self.assertIn("wave 69",
+                      xrelease.controlled_release_report()[
+                          "adopted_from_birth"])

@@ -134,3 +134,28 @@ class TestModelGate(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestMentionContextReport(unittest.TestCase):
+    def test_engine_and_counts(self):
+        import mednlp  # noqa: E402
+        rep = mednlp.mention_context_report()
+        self.assertTrue(rep["engine"].startswith(
+            "mentiongate:mentiongate@"))
+        self.assertEqual(rep["total"], 4)
+        self.assertEqual(rep["patient_facts"], ["hypertension"])
+        self.assertEqual(len(rep["held_out"]), 3)
+
+    def test_family_held_out(self):
+        import mednlp  # noqa: E402
+        rep = mednlp.mention_context_report()
+        fam = [h for h in rep["held_out"]
+               if h["experiencer"] == "family-member"]
+        self.assertEqual(len(fam), 1)
+        self.assertEqual(fam[0]["concept"], "breast cancer")
+
+    def test_adopted_from_birth(self):
+        import mednlp  # noqa: E402
+        self.assertIn("wave 69",
+                      mednlp.mention_context_report()[
+                          "adopted_from_birth"])

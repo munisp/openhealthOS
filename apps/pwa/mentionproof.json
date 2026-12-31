@@ -1,0 +1,246 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 69 (ADR-0134)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/mednlp"
+    ],
+    "assertion_count": 4,
+    "assertions": [
+      "affirmed",
+      "historical",
+      "negated",
+      "suspected"
+    ],
+    "certainties": [
+      "confirmed",
+      "probable",
+      "ruled-out"
+    ],
+    "certainty_count": 3,
+    "experiencer_count": 3,
+    "experiencers": [
+      "family-member",
+      "other",
+      "patient"
+    ],
+    "package": "mentiongate",
+    "posture": {
+      "conflates_family_history": false,
+      "counts_suspected_as_confirmed": false,
+      "ignores_certainty": false,
+      "ignores_negation": false,
+      "infers_context": false,
+      "loses_source_span": false,
+      "overridden_classification": false
+    },
+    "scope": "mednlp mention-context-report \u2014 first site, from the rail's demo wave",
+    "version": "1.0.0"
+  },
+  "demo": "mentionproof-demo@1.0.0",
+  "doctrine": [
+    "context is closed four-eyes data, never inferred",
+    "a negated mention is evidence of absence, not presence",
+    "family history never counts as a patient fact",
+    "suspected and historical stay distinct from confirmed",
+    "a mention without a span is a rumour",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "assertions": [
+        "affirmed",
+        "historical",
+        "negated",
+        "suspected"
+      ],
+      "certainties": [
+        "confirmed",
+        "probable",
+        "ruled-out"
+      ],
+      "evidence": [
+        "an unknown context value refuses naming candidates",
+        "an unratified value refuses \u2014 four eyes, not two"
+      ],
+      "experiencers": [
+        "family-member",
+        "other",
+        "patient"
+      ],
+      "fate": "green",
+      "name": "context-sets-are-closed-four-eyes-data",
+      "refusals": [
+        "mentiongate refuses: unknown assertion 'maybe' \u2014 absence is not a value; candidates: ['affirmed', 'historical', 'negated', 'suspected']",
+        "mentiongate refuses: assertion 'maybe' is unratified \u2014 four eyes, not two"
+      ],
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a mention missing its certainty refuses naming the field \u2014 context is never guessed"
+      ],
+      "fate": "green",
+      "name": "mentions-are-declared-never-inferred",
+      "refusals": [
+        "mentiongate refuses: mention lacks 'certainty' \u2014 context is never inferred"
+      ],
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a negated mention never counts as the condition",
+        "a probable mention never counts as confirmed"
+      ],
+      "fate": "green",
+      "name": "negation-and-certainty-stay-distinct",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "the mother's cancer stays the mother's \u2014 the affected person is explicit (AMIA 2015: 58.7% of free-text family mentions vs 5.2% structured)"
+      ],
+      "fate": "green",
+      "name": "family-history-never-counts-as-patient-fact",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "empty, backwards and prose spans all refuse \u2014 a mention without a span is a rumour"
+      ],
+      "fate": "green",
+      "name": "source-spans-are-proof-obligations",
+      "refusals": [
+        "mentiongate refuses: source_span is [start, end) of positive extent \u2014 a mention without a span is a rumour",
+        "mentiongate refuses: source_span is [start, end) of positive extent \u2014 a mention without a span is a rumour",
+        "mentiongate refuses: source_span is [start, end) of positive extent \u2014 a mention without a span is a rumour"
+      ],
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "live clinical-NLP context accuracy is not independently adjudicated here \u2014 blinded review is required before any field leaves manual review"
+      ],
+      "fate": "amber",
+      "name": "live-nlp-context-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "mednlp computes its context census THROUGH mentiongate \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-mednlp-mention-context-report",
+      "report": {
+        "adopted_from_birth": "wave 69 (ADR-0134)",
+        "commits": 0,
+        "draft": true,
+        "engine": "mentiongate:mentiongate@1.0.0",
+        "held_out": [
+          {
+            "assertion": "negated",
+            "certainty": "confirmed",
+            "concept": "diabetes",
+            "experiencer": "patient"
+          },
+          {
+            "assertion": "affirmed",
+            "certainty": "confirmed",
+            "concept": "breast cancer",
+            "experiencer": "family-member"
+          },
+          {
+            "assertion": "suspected",
+            "certainty": "probable",
+            "concept": "tuberculosis",
+            "experiencer": "patient"
+          }
+        ],
+        "patient_facts": [
+          "hypertension"
+        ],
+        "total": 4
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 69 (ADR-0134)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/mednlp"
+        ],
+        "assertion_count": 4,
+        "assertions": [
+          "affirmed",
+          "historical",
+          "negated",
+          "suspected"
+        ],
+        "certainties": [
+          "confirmed",
+          "probable",
+          "ruled-out"
+        ],
+        "certainty_count": 3,
+        "experiencer_count": 3,
+        "experiencers": [
+          "family-member",
+          "other",
+          "patient"
+        ],
+        "package": "mentiongate",
+        "posture": {
+          "conflates_family_history": false,
+          "counts_suspected_as_confirmed": false,
+          "ignores_certainty": false,
+          "ignores_negation": false,
+          "infers_context": false,
+          "loses_source_span": false,
+          "overridden_classification": false
+        },
+        "scope": "mednlp mention-context-report \u2014 first site, from the rail's demo wave",
+        "version": "1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2026-12-31T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "mednlp mention-context-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 deterministic DECLARED mentions; context is four-eyes closed data, never inferred",
+    "name": "mentiongate-clinical-context",
+    "pattern": "assertion, experiencer, certainty \u2014 a negated mention is evidence of absence, not presence",
+    "port": "packages/mentiongate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "c2576bfc03578ae7cbee0b0429f6ff4521d82e06d3f6a77fc34470080876f94e",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "context-sets-are-closed-four-eyes-data",
+        "mentions-are-declared-never-inferred",
+        "negation-and-certainty-stay-distinct",
+        "family-history-never-counts-as-patient-fact",
+        "source-spans-are-proof-obligations",
+        "live-nlp-context-unverified",
+        "adoption-real-mednlp-mention-context-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}

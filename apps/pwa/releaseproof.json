@@ -1,0 +1,199 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 69 (ADR-0138)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/xrelease"
+    ],
+    "package": "releasegate",
+    "posture": {
+      "embeds_documents": false,
+      "expires_silently": false,
+      "overridden_releases": false,
+      "self_approval": false,
+      "silent_revocation": false,
+      "transfers_to_new_snapshot": false,
+      "unpinned_manifest": false
+    },
+    "purpose_count": 4,
+    "purposes": [
+      "payer-audit",
+      "registry-submission",
+      "research-extract",
+      "treatment-continuity"
+    ],
+    "scope": "xrelease controlled-release-report \u2014 first site, from the rail's demo wave",
+    "version": "1.0.0"
+  },
+  "demo": "releaseproof-demo@1.0.0",
+  "doctrine": [
+    "the approver is never the requester",
+    "the manifest pins every version it ships",
+    "one changed fact voids a pending approval",
+    "an expired grant refuses naming the days",
+    "approvals never transfer across revisions",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "evidence": [
+        "an unknown purpose refuses naming candidates",
+        "an unratified purpose refuses \u2014 four eyes, not two"
+      ],
+      "fate": "green",
+      "name": "purposes-are-closed-four-eyes-data",
+      "purposes": [
+        "payer-audit",
+        "registry-submission",
+        "research-extract",
+        "treatment-continuity"
+      ],
+      "refusals": [
+        "releasegate refuses: unknown purpose 'marketing' \u2014 absence is not a value; candidates: ['payer-audit', 'registry-submission', 'research-extract', 'treatment-continuity']",
+        "releasegate refuses: purpose 'marketing' is unratified \u2014 four eyes, not two"
+      ],
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a blank models pin refuses naming the field \u2014 the manifest is the shipping list"
+      ],
+      "fate": "green",
+      "name": "manifests-are-pinned-never-implied",
+      "refusal": "releasegate refuses: manifest 'models' is a pinned string, not a bool/prose",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "the requester cannot approve their own release",
+        "approver and witness are two named humans"
+      ],
+      "fate": "green",
+      "name": "self-approval-refuses-four-eyes",
+      "refusals": [
+        "releasegate refuses: self-approval refuses \u2014 the approver is never the requester",
+        "releasegate refuses: four eyes, not two \u2014 approver and witness differ"
+      ],
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "changing one fact voids the pending approval \u2014 approvals never transfer to a new snapshot"
+      ],
+      "fate": "green",
+      "name": "one-changed-fact-voids-pending-approval",
+      "severity": "green",
+      "status": "VOID",
+      "void_reason": "underlying facts changed digest sha-facts-001 -> sha-facts-002; approvals never transfer to a new snapshot"
+    },
+    {
+      "evidence": [
+        "day 425 against a day-400 grant refuses naming 25 days over",
+        "an approval for revision 2 refuses on revision 3"
+      ],
+      "fate": "green",
+      "name": "expiry-and-supersession-refuse-naming",
+      "refusals": [
+        "releasegate refuses: grant expired 25 day(s) ago \u2014 an expired approval stops the download",
+        "releasegate refuses: snapshot moved to revision 3; this approval covers revision 2 \u2014 approvals never transfer"
+      ],
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "live recipient endpoint verification is not independently verified in this environment \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-recipient-endpoint-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "xrelease runs its custody chain THROUGH releasegate \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-xrelease-controlled-release-report",
+      "report": {
+        "adopted_from_birth": "wave 69 (ADR-0138)",
+        "commits": 0,
+        "draft": true,
+        "engine": "releasegate:releasegate@1.0.0",
+        "expired_refusal_days": 25,
+        "revoked_follow_ups": [
+          100
+        ],
+        "revoked_status": "REVOKED",
+        "self_approval_refused": true,
+        "voided_status": "VOID"
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 69 (ADR-0138)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/xrelease"
+        ],
+        "package": "releasegate",
+        "posture": {
+          "embeds_documents": false,
+          "expires_silently": false,
+          "overridden_releases": false,
+          "self_approval": false,
+          "silent_revocation": false,
+          "transfers_to_new_snapshot": false,
+          "unpinned_manifest": false
+        },
+        "purpose_count": 4,
+        "purposes": [
+          "payer-audit",
+          "registry-submission",
+          "research-extract",
+          "treatment-continuity"
+        ],
+        "scope": "xrelease controlled-release-report \u2014 first site, from the rail's demo wave",
+        "version": "1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2026-12-31T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "xrelease controlled-release-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 deterministic DRAFT/APPROVED/VOID transitions; manifests are pinned data",
+    "name": "releasegate-controlled-releases",
+    "pattern": "request, approve with independent eyes, ship exactly what was pinned \u2014 approvals never transfer",
+    "port": "packages/releasegate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "7b4e5e2a647b385e972432a45ce8c5899c614dd618ca7e59afcd793b95e1542e",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "purposes-are-closed-four-eyes-data",
+        "manifests-are-pinned-never-implied",
+        "self-approval-refuses-four-eyes",
+        "one-changed-fact-voids-pending-approval",
+        "expiry-and-supersession-refuse-naming",
+        "live-recipient-endpoint-unverified",
+        "adoption-real-xrelease-controlled-release-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}

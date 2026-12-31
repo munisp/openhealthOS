@@ -195,3 +195,25 @@ class TestSchemaMapReport(unittest.TestCase):
     def test_deterministic_recompute(self):
         self.assertEqual(datasetforge.schema_map_report(),
                          datasetforge.schema_map_report())
+
+
+class TestLineageResolutionReport(unittest.TestCase):
+    def test_engine_and_publication(self):
+        import datasetforge  # noqa: E402
+        rep = datasetforge.lineage_resolution_report()
+        self.assertTrue(rep["engine"].startswith(
+            "lineagegate:lineagegate@"))
+        self.assertEqual(rep["published"], ["F-1", "F-2", "F-3"])
+        self.assertEqual(rep["resolvable"], "100%")
+
+    def test_orphan_blocked_named(self):
+        import datasetforge  # noqa: E402
+        self.assertEqual(
+            datasetforge.lineage_resolution_report()[
+                "blocked_orphan"], "F-7")
+
+    def test_adopted_from_birth(self):
+        import datasetforge  # noqa: E402
+        self.assertIn("wave 69",
+                      datasetforge.lineage_resolution_report()[
+                          "adopted_from_birth"])

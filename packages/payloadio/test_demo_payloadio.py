@@ -60,19 +60,19 @@ class TestDemoPayloadio(unittest.TestCase):
         self.assertEqual(d["seam-closes-the-window"]
                          ["read_after_publish"], 2)
         # the flake replayed under the seam: never skipped
-        self.assertEqual(d["wave-19-flake-replayed"]["scans"], 79)
+        self.assertEqual(d["wave-19-flake-replayed"]["scans"], 85)
         self.assertEqual(d["wave-19-flake-replayed"]["skipped"], 0)
 
     def test_adoption_census_matches_live_tree(self):
         p = demo_payloadio.run_demo()
         census = {d["name"]: d for d in p["drills"]}["adoption-census"]
         # post-registration live state (wave-20 gotcha applied):
-        # 78 registered payloads + 1 self-excluded = 79; 72 writer
+        # 84 registered payloads + 1 self-excluded = 85; 78 writer
         # modules, all via the seam; the one raw write-open is the
         # declared ledgeranchor tmpdir exception.
-        self.assertEqual(census["payloads"], 79)
-        self.assertEqual(census["writer_modules"], 72)
-        self.assertEqual(census["via_seam"], 72)
+        self.assertEqual(census["payloads"], 85)
+        self.assertEqual(census["writer_modules"], 78)
+        self.assertEqual(census["via_seam"], 78)
         self.assertEqual(census["raw_write_opens"], 4)
         self.assertEqual(census["declared_exceptions"], 2)
         self.assertEqual(census["offenders"], [])

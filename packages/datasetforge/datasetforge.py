@@ -252,3 +252,37 @@ def schema_map_report():
             "sources": sorted(schemagate.FIELD_SOURCES),
             "sample_map": amap, "sample_applied": applied,
             "adopted_from_birth": schemagate.ADOPTED_FROM_BIRTH}
+
+
+def lineage_resolution_report():
+    """Lineage-resolution report — computed THROUGH lineagegate
+    (ADR-0137). Four fixture facts: F-7's missing run link blocks
+    publication and is NAMED; with the link restored, all four
+    resolve and publish at 100%."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "lineagegate"))
+    import lineagegate
+    def _fact(fid):
+        return {"id": fid, "value": "pT2",
+                "locator": {"source_version": "D3-rev2",
+                            "field_path": "page-1/table/stage",
+                            "processing_run": "run-2026-12-31-07",
+                            "rule_or_model_version": "stage-rules@3",
+                            "reviewer_action": "review-441"}}
+    broken = _fact("F-7")
+    del broken["locator"]["processing_run"]
+    blocked_orphan = None
+    try:
+        lineagegate.publish([_fact("F-1"), broken],
+                            by="lin-joke", witness="lin-dami")
+    except lineagegate.LineageError as exc:
+        blocked_orphan = "F-7" if "F-7" in str(exc) else None
+    rep = lineagegate.publish(
+        [_fact("F-1"), _fact("F-2"), _fact("F-3")],
+        by="lin-joke", witness="lin-dami")
+    return {"engine": "lineagegate:" + lineagegate.VERSION,
+            "draft": True, "commits": 0,
+            "blocked_orphan": blocked_orphan,
+            "published": rep["published"],
+            "resolvable": rep["resolvable"],
+            "adopted_from_birth": lineagegate.ADOPTED_FROM_BIRTH}

@@ -1,0 +1,196 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 69 (ADR-0137)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/datasetforge"
+    ],
+    "locator_field_count": 5,
+    "locator_fields": [
+      "field_path",
+      "processing_run",
+      "reviewer_action",
+      "rule_or_model_version",
+      "source_version"
+    ],
+    "package": "lineagegate",
+    "posture": {
+      "embeds_source_text": false,
+      "infers_provenance": false,
+      "loses_revision_link": false,
+      "mutable_locator": false,
+      "overridden_publication": false,
+      "publishes_orphans": false,
+      "silent_drop": false
+    },
+    "scope": "datasetforge lineage-resolution-report \u2014 first site, from the rail's demo wave",
+    "version": "1.0.0"
+  },
+  "demo": "lineageproof-demo@1.0.0",
+  "doctrine": [
+    "every published fact resolves to its source \u2014 no exceptions",
+    "one orphan blocks publication and is named",
+    "provenance is declared, never inferred",
+    "a fact is a reference, never embedded text",
+    "the locator is immutable",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "evidence": [
+        "an unknown locator field refuses naming candidates",
+        "an unratified field refuses \u2014 four eyes, not two"
+      ],
+      "fate": "green",
+      "locator_fields": [
+        "field_path",
+        "processing_run",
+        "reviewer_action",
+        "rule_or_model_version",
+        "source_version"
+      ],
+      "name": "locator-fields-are-closed-four-eyes-data",
+      "refusals": [
+        "lineagegate refuses: unknown locator field 'vibes' \u2014 absence is not a value; candidates: ['field_path', 'processing_run', 'reviewer_action', 'rule_or_model_version', 'source_version']",
+        "lineagegate refuses: locator field 'vibes' is unratified \u2014 four eyes, not two"
+      ],
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a fact with no locator refuses \u2014 provenance is never inferred after the fact"
+      ],
+      "fate": "green",
+      "name": "provenance-is-declared-never-inferred",
+      "refusal": "lineagegate refuses: fact 'F-2' has no locator \u2014 provenance is never inferred",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "F-7's missing run link stops the whole publication \u2014 named, never silently dropped"
+      ],
+      "fate": "green",
+      "name": "one-orphan-blocks-publication-named",
+      "refusal": "lineagegate refuses: publication blocked \u2014 1 orphan fact(s) with broken links: F-7",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "three of four resolve: 75.0% \u2014 the evaluation gate of 100% resolvable citations fails honestly"
+      ],
+      "fate": "green",
+      "name": "verification-counts-resolvable-exactly",
+      "orphans": [
+        "F-7"
+      ],
+      "resolvable_pct": 75.0,
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "source text lives behind its own permission \u2014 a fact is a reference, never a leak"
+      ],
+      "fate": "green",
+      "name": "facts-carry-references-never-embedded-text",
+      "refusal": "lineagegate refuses: facts carry references, never embedded source text",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "live immutable-archive resolution is not independently verified in this environment \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-source-archive-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "datasetforge resolves its fixture facts THROUGH lineagegate \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-datasetforge-lineage-resolution-report",
+      "report": {
+        "adopted_from_birth": "wave 69 (ADR-0137)",
+        "blocked_orphan": "F-7",
+        "commits": 0,
+        "draft": true,
+        "engine": "lineagegate:lineagegate@1.0.0",
+        "published": [
+          "F-1",
+          "F-2",
+          "F-3"
+        ],
+        "resolvable": "100%"
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 69 (ADR-0137)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/datasetforge"
+        ],
+        "locator_field_count": 5,
+        "locator_fields": [
+          "field_path",
+          "processing_run",
+          "reviewer_action",
+          "rule_or_model_version",
+          "source_version"
+        ],
+        "package": "lineagegate",
+        "posture": {
+          "embeds_source_text": false,
+          "infers_provenance": false,
+          "loses_revision_link": false,
+          "mutable_locator": false,
+          "overridden_publication": false,
+          "publishes_orphans": false,
+          "silent_drop": false
+        },
+        "scope": "datasetforge lineage-resolution-report \u2014 first site, from the rail's demo wave",
+        "version": "1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2026-12-31T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "datasetforge lineage-resolution-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 deterministic locator resolution; one orphan blocks publication, named",
+    "name": "lineagegate-lineage-resolution",
+    "pattern": "declare the locator, resolve every fact, block on the first orphan \u2014 100% resolvable is a gate",
+    "port": "packages/lineagegate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "9ecc4b01fbe5e70c7350f7d48781a5d1dab589472f733ac2b733f961518d3781",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "locator-fields-are-closed-four-eyes-data",
+        "provenance-is-declared-never-inferred",
+        "one-orphan-blocks-publication-named",
+        "verification-counts-resolvable-exactly",
+        "facts-carry-references-never-embedded-text",
+        "live-source-archive-unverified",
+        "adoption-real-datasetforge-lineage-resolution-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}
