@@ -225,3 +225,30 @@ class DatasetForge:
                              "table, not a pseudonym")
         return hashlib.sha256(f"{salt}:{patient_id}"
                               .encode()).hexdigest()[:16]
+
+
+def schema_map_report():
+    """Schema-scan to approved-map census — computed THROUGH
+    schemagate (ADR-0130). A scan proposes, a named human
+    approves, a map with unapproved columns refuses to apply
+    naming them; columns outside the map pass through NAMED."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "schemagate"))
+    import schemagate
+    cols = ["patient_id", "encounter_day", "diagnosis_code",
+            "discharge_day", "free_text_note"]
+    scan = schemagate.scan_schema("clarity-extract", cols)
+    amap = schemagate.approve_map(
+        scan, approvals=["patient_id", "encounter_day",
+                         "diagnosis_code", "discharge_day",
+                         "free_text_note"],
+        by="sch-sade")
+    applied = schemagate.apply_map(
+        amap, {"patient_id": "P1", "encounter_day": 100,
+               "diagnosis_code": "O80", "discharge_day": 102,
+               "free_text_note": "doing well"})
+    return {"engine": "schemagate:" + schemagate.VERSION,
+            "draft": True, "commits": 0,
+            "sources": sorted(schemagate.FIELD_SOURCES),
+            "sample_map": amap, "sample_applied": applied,
+            "adopted_from_birth": schemagate.ADOPTED_FROM_BIRTH}

@@ -8,6 +8,7 @@ for p in ("datasetforge", "crosslink", "pacs", "drugkb"):
     sys.path.insert(0, os.path.join(PKG, p))
 
 import crosslink  # noqa: E402
+import datasetforge  # noqa: E402
 from datasetforge import DatasetForge, ForgeError  # noqa: E402
 from pacs import PACSError, StudyRegistry  # noqa: E402
 
@@ -175,3 +176,22 @@ class TestSeam20(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSchemaMapReport(unittest.TestCase):
+    def test_computed_through_schemagate(self):
+        rep = datasetforge.schema_map_report()
+        self.assertEqual(rep["engine"], "schemagate:schemagate@1.0.0")
+        self.assertEqual(rep["commits"], 0)
+        self.assertEqual(len(rep["sources"]), 3)
+
+    def test_applied_map_names_passthrough(self):
+        rep = datasetforge.schema_map_report()
+        self.assertEqual(rep["sample_applied"]["passthrough_named"],
+                         ["free_text_note"])
+        self.assertEqual(rep["sample_applied"]["mapped"]
+                         ["diagnosis_code"], "O80")
+
+    def test_deterministic_recompute(self):
+        self.assertEqual(datasetforge.schema_map_report(),
+                         datasetforge.schema_map_report())
