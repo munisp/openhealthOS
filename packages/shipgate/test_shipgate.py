@@ -321,3 +321,20 @@ class TestDemoShipproof(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestOpsEvidenceReport(unittest.TestCase):
+    def test_report_through_opsgate(self):
+        import shipgate
+        rep = shipgate.ops_evidence_report()
+        self.assertTrue(rep["engine"].startswith("opsgate:"))
+        self.assertEqual(rep["coverage"]["status"], "COVERED")
+        self.assertTrue(rep["drill"]["replay_identical"])
+        self.assertFalse(rep["mismatch"]["replay_identical"])
+        self.assertIn("nightly-2026-12-31",
+                      rep["mismatch"]["mismatch"])
+
+    def test_report_is_draft(self):
+        import shipgate
+        rep = shipgate.ops_evidence_report()
+        self.assertTrue(rep["draft"])

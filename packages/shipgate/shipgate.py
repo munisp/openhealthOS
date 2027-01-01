@@ -390,3 +390,29 @@ def assess(index=None, entries=None) -> dict:
             "evidence_crosscheck": crosscheck,
         },
     }
+
+
+def ops_evidence_report():
+    """Ops evidence report — computed THROUGH opsgate
+    (ADR-0151). Backup-restore coverage is computed, and a
+    restore drill replays the fixture manifest byte-identically;
+    a tampered digest is NAMED."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "opsgate"))
+    import opsgate
+    coverage = opsgate.audit_area(
+        "backup-restore",
+        {"restore-drill": "drills/2026-12.json",
+         "checksum-manifest": "manifests/nightly.json"})
+    digest = "a" * 64
+    manifest = {"name": "nightly-2026-12-31", "digest": digest}
+    drill = opsgate.restore_drill(
+        manifest, lambda m: {"digest": m["digest"]})
+    mismatch = opsgate.restore_drill(
+        manifest, lambda m: {"digest": "b" * 64})
+    return {"engine": "opsgate:" + opsgate.VERSION,
+            "draft": True, "commits": 0,
+            "coverage": coverage,
+            "drill": drill,
+            "mismatch": mismatch,
+            "adopted_from_birth": opsgate.ADOPTED_FROM_BIRTH}

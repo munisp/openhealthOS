@@ -163,3 +163,19 @@ class TestConsentGateReport(unittest.TestCase):
         import appmarket  # noqa: E402
         self.assertEqual(appmarket.consent_gate_report(),
                          appmarket.consent_gate_report())
+
+
+class TestDistributionReport(unittest.TestCase):
+    def test_report_through_distgate(self):
+        import appmarket
+        rep = appmarket.distribution_report()
+        self.assertTrue(rep["engine"].startswith("distgate:"))
+        self.assertEqual(rep["within_floor"]["verdict"],
+                         "WITHIN-FLOOR")
+        self.assertEqual(rep["breach"]["verdict"], "REFUSED")
+        self.assertIn("apk_mb", rep["breach"]["refusal"])
+
+    def test_report_is_draft(self):
+        import appmarket
+        rep = appmarket.distribution_report()
+        self.assertTrue(rep["draft"])

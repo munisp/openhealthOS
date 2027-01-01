@@ -146,3 +146,19 @@ class TestProtocolImportReport(unittest.TestCase):
         self.assertIn("wave 71",
                       trialmatch.protocol_import_report()[
                           "adopted_from_birth"])
+
+
+class TestCohortLoadReport(unittest.TestCase):
+    def test_report_through_loadgate(self):
+        import trialmatch
+        rep = trialmatch.cohort_load_report()
+        self.assertTrue(rep["engine"].startswith("loadgate:"))
+        self.assertEqual(rep["result"]["profile"],
+                         "cohort-replay-100k")
+        self.assertTrue(rep["result"]["within_profile"])
+        self.assertEqual(len(rep["result"]["elapsed_ms"]), 3)
+
+    def test_report_is_draft(self):
+        import trialmatch
+        rep = trialmatch.cohort_load_report()
+        self.assertTrue(rep["draft"])

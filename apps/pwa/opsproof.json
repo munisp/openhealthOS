@@ -1,0 +1,231 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 73 (ADR-0151)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/shipgate"
+    ],
+    "area_count": 4,
+    "areas": [
+      "airgap-install",
+      "backup-restore",
+      "tenant-onboard",
+      "upgrade-rollback"
+    ],
+    "evidence_kinds": [
+      "restore-drill",
+      "checksum-manifest",
+      "runbook",
+      "smoke-test"
+    ],
+    "kind_count": 4,
+    "package": "opsgate",
+    "posture": {
+      "asserts_coverage": false,
+      "auto_passes": false,
+      "non_deterministic_drill": false,
+      "overridden_counts": false,
+      "silent_mismatch": false,
+      "unratified_areas": false,
+      "untested_backups": false
+    },
+    "scope": "shipgate ops-evidence-report \u2014 first site, from the rail's demo wave",
+    "version": "1.0.0"
+  },
+  "demo": "opsproof-demo@1.0.0",
+  "doctrine": [
+    "a backup you have never restored is a rumor",
+    "coverage is computed, never asserted",
+    "a mismatch is named, never averaged",
+    "the restorer is injected \u2014 never ambient",
+    "ops areas are closed four-eyes data",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "evidence": [
+        "ops areas are closed four-eyes data \u2014 an unknown area refuses NAMING candidates"
+      ],
+      "fate": "green",
+      "name": "areas-are-closed-four-eyes-data",
+      "refusal": "opsgate refuses: unknown ops area 'vibes-area' \u2014 absence is not a value; candidates: ['airgap-install', 'backup-restore', 'tenant-onboard', 'upgrade-rollback']",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a missing restore-drill is NAMED \u2014 coverage is computed, never asserted"
+      ],
+      "fate": "green",
+      "name": "missing-kind-refuses-named",
+      "refusal": "opsgate refuses: area 'backup-restore' is missing required evidence ['restore-drill'] \u2014 coverage is computed, never asserted",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "undeclared evidence kinds refuse NAMED \u2014 prose is never absorbed"
+      ],
+      "fate": "green",
+      "name": "undeclared-kind-refuses",
+      "refusal": "opsgate refuses: undeclared evidence kinds ['vibes'] \u2014 prose is never absorbed",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "the drill REPLAYS the backup through an injected restorer and byte-compares \u2014 the checksum is the contract"
+      ],
+      "fate": "green",
+      "name": "drill-replays-byte-identical",
+      "result": {
+        "backup": "nightly-2026-12-31",
+        "engine": "opsgate@1.0.0",
+        "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observed": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "replay_identical": true,
+        "status": "RESTORED"
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a tampered restore is NAMED by backup \u2014 never averaged into a percentage"
+      ],
+      "fate": "green",
+      "name": "mismatch-is-named",
+      "result": {
+        "backup": "nightly-2026-12-31",
+        "engine": "opsgate@1.0.0",
+        "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mismatch": "restore of 'nightly-2026-12-31' digested differently \u2014 a backup you cannot replay is a rumor",
+        "observed": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "replay_identical": false,
+        "status": "MISMATCH"
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "fidelity of these drills against live datacenter failure modes is not independently verified here \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-datacenter-variance-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "shipgate audits coverage and replays its fixture backup THROUGH opsgate \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-shipgate-ops-evidence-report",
+      "report": {
+        "adopted_from_birth": "wave 73 (ADR-0151)",
+        "commits": 0,
+        "coverage": {
+          "area": "backup-restore",
+          "counts": {
+            "required": 2
+          },
+          "covered": [
+            "checksum-manifest",
+            "restore-drill"
+          ],
+          "engine": "opsgate@1.0.0",
+          "status": "COVERED"
+        },
+        "draft": true,
+        "drill": {
+          "backup": "nightly-2026-12-31",
+          "engine": "opsgate@1.0.0",
+          "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "observed": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "replay_identical": true,
+          "status": "RESTORED"
+        },
+        "engine": "opsgate:opsgate@1.0.0",
+        "mismatch": {
+          "backup": "nightly-2026-12-31",
+          "engine": "opsgate@1.0.0",
+          "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mismatch": "restore of 'nightly-2026-12-31' digested differently \u2014 a backup you cannot replay is a rumor",
+          "observed": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "replay_identical": false,
+          "status": "MISMATCH"
+        }
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 73 (ADR-0151)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/shipgate"
+        ],
+        "area_count": 4,
+        "areas": [
+          "airgap-install",
+          "backup-restore",
+          "tenant-onboard",
+          "upgrade-rollback"
+        ],
+        "evidence_kinds": [
+          "restore-drill",
+          "checksum-manifest",
+          "runbook",
+          "smoke-test"
+        ],
+        "kind_count": 4,
+        "package": "opsgate",
+        "posture": {
+          "asserts_coverage": false,
+          "auto_passes": false,
+          "non_deterministic_drill": false,
+          "overridden_counts": false,
+          "silent_mismatch": false,
+          "unratified_areas": false,
+          "untested_backups": false
+        },
+        "scope": "shipgate ops-evidence-report \u2014 first site, from the rail's demo wave",
+        "version": "1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2026-12-31T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "shipgate ops-evidence-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 closed areas; coverage computed; drills replay through injected restorers",
+    "name": "opsgate-computed-coverage",
+    "pattern": "declare, cover, replay \u2014 a backup you have never restored is a rumor",
+    "port": "packages/opsgate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "cc98e3a9d51c26a74c953bbf501c2386e122de797ba03c9e890c72e9ee3c4d07",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "areas-are-closed-four-eyes-data",
+        "missing-kind-refuses-named",
+        "undeclared-kind-refuses",
+        "drill-replays-byte-identical",
+        "mismatch-is-named",
+        "live-datacenter-variance-unverified",
+        "adoption-real-shipgate-ops-evidence-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}

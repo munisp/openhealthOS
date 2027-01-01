@@ -140,3 +140,19 @@ class TestArchetypeReport(unittest.TestCase):
         self.assertIn("wave 72",
                       lakehouse.archetype_report()[
                           "adopted_from_birth"])
+
+
+class TestDhis2ExportReport(unittest.TestCase):
+    def test_report_through_dhisgate(self):
+        import lakehouse
+        rep = lakehouse.dhis2_export_report()
+        self.assertTrue(rep["engine"].startswith("dhisgate:"))
+        self.assertTrue(rep["replay_identical"])
+        self.assertIn("vibes", rep["unmapped_refusal"])
+        self.assertEqual(len(rep["export"]["dataValueSet"]), 2)
+
+    def test_report_is_draft(self):
+        import lakehouse
+        rep = lakehouse.dhis2_export_report()
+        self.assertTrue(rep["draft"])
+        self.assertEqual(rep["commits"], 0)

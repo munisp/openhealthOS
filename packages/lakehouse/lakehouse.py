@@ -263,3 +263,31 @@ def archetype_report():
             "unknown_slot_refusal": unknown_refusal,
             "missing_slot_refusal": missing_refusal,
             "adopted_from_birth": archegate.ADOPTED_FROM_BIRTH}
+
+
+def dhis2_export_report():
+    """DHIS2 export report — computed THROUGH dhisgate
+    (ADR-0147). Fixture monthly aggregates export to a
+    dataValueSet; an unmapped indicator refuses NAMED, and a
+    four-eyes verification rides the digest."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "dhisgate"))
+    import dhisgate
+    records = [{"indicator": "anc-1st-contact", "count": 42},
+               {"indicator": "tb-cases-notified", "count": 14}]
+    out = dhisgate.export(records, "202601", "lagos-phc-001")
+    replay = dhisgate.export(list(reversed(records)), "202601",
+                             "lagos-phc-001")
+    unmapped_refusal = None
+    try:
+        dhisgate.export([{"indicator": "vibes", "count": 1}],
+                        "202601", "lagos-phc-001")
+    except dhisgate.DhisError as exc:
+        unmapped_refusal = str(exc)
+    return {"engine": "dhisgate:" + dhisgate.VERSION,
+            "draft": True, "commits": 0,
+            "export": out,
+            "replay_identical": out["export_digest"]
+            == replay["export_digest"],
+            "unmapped_refusal": unmapped_refusal,
+            "adopted_from_birth": dhisgate.ADOPTED_FROM_BIRTH}

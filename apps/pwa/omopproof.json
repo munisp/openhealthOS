@@ -14,6 +14,7 @@
       "procedure",
       "visit"
     ],
+    "hierarchy_concept_count": 6,
     "package": "omopgate",
     "posture": {
       "absorbs_unmapped": false,
@@ -25,7 +26,7 @@
       "vocabulary_drift": false
     },
     "scope": "datasetforge omop-projection-report \u2014 first site, from the rail's demo wave",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "vocabulary_version": 20261231
   },
   "demo": "omopproof-demo@1.0.0",
@@ -125,13 +126,46 @@
         "adopted_from_birth": "wave 72 (ADR-0144)",
         "commits": 0,
         "draft": true,
-        "engine": "omopgate:omopgate@1.0.0",
+        "engine": "omopgate:omopgate@1.1.0",
+        "hierarchy": {
+          "counts": {
+            "rolled": 3,
+            "rows": 3
+          },
+          "engine": "omopgate@1.1.0",
+          "rollup_digest": "57ba68473d6e6a10780947d3f05af885624ddc87ff6f903dc0db8889352f3e63",
+          "rows": [
+            {
+              "concept_id": 316866,
+              "date": "2026-01-01",
+              "person_ref": "P-1",
+              "rolled_from": 320128,
+              "table": "condition_occurrence"
+            },
+            {
+              "concept_id": 201820,
+              "date": "2026-01-01",
+              "person_ref": "P-2",
+              "rolled_from": 201826,
+              "table": "condition_occurrence"
+            },
+            {
+              "concept_id": 1502809,
+              "date": "2026-01-02",
+              "person_ref": "P-2",
+              "rolled_from": 1503297,
+              "table": "drug_exposure"
+            }
+          ],
+          "status": "ROLLED-UP",
+          "vocabulary_version": 20261231
+        },
         "projection": {
           "counts": {
             "domains": 2,
             "rows": 3
           },
-          "engine": "omopgate@1.0.0",
+          "engine": "omopgate@1.1.0",
           "projection_digest": "a1058ef75ad3f40d2537ea0993848a34e31e83dc8b849078ff1ab1646525185d",
           "rows": [
             {
@@ -160,6 +194,7 @@
           "vocabulary_version": 20261231
         },
         "replay_identical": true,
+        "unknown_concept_refusal": "omopgate refuses: unknown concept 999999 \u2014 absence is not a value; candidates: [201820, 201826, 316866, 320128, 1502809, 1503297]",
         "unmapped_refusal": "omopgate refuses: unmapped source codes ['I10', 'MET500'] \u2014 a projection never absorbs what it cannot map"
       },
       "severity": "green"
@@ -180,6 +215,7 @@
           "procedure",
           "visit"
         ],
+        "hierarchy_concept_count": 6,
         "package": "omopgate",
         "posture": {
           "absorbs_unmapped": false,
@@ -191,7 +227,7 @@
           "vocabulary_drift": false
         },
         "scope": "datasetforge omop-projection-report \u2014 first site, from the rail's demo wave",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "vocabulary_version": 20261231
       },
       "fate": "green",
@@ -210,7 +246,7 @@
   "self_integrity": {
     "contract": "compact"
   },
-  "sha256": "2d5c4e11089aa9c57a01b9bc2e19712fb126422968720c97d94ab286578efc07",
+  "sha256": "833830102d76ad5f88f5613d9362658898ec53188eab4ea1386e89a063bc1074",
   "source": {
     "truth": {
       "drill_names": [

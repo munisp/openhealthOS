@@ -216,3 +216,22 @@ def consent_gate_report():
             "purposes": sorted(consentgate.PURPOSES),
             "sample_directive": directive, "sample_checks": checks,
             "adopted_from_birth": consentgate.ADOPTED_FROM_BIRTH}
+
+
+def distribution_report():
+    """Distribution report — computed THROUGH distgate
+    (ADR-0150). The lean fixture build passes the low-end
+    floor; a fat build refuses NAMING its breached metrics."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "distgate"))
+    import distgate
+    lean = distgate.assess({"apk_mb": 32, "cold_start_ms": 2900},
+                           "direct-apk", "low-end-android-10")
+    breach = distgate.assess({"apk_mb": 55,
+                              "cold_start_ms": 5200},
+                             "direct-apk", "low-end-android-10")
+    return {"engine": "distgate:" + distgate.VERSION,
+            "draft": True, "commits": 0,
+            "within_floor": lean,
+            "breach": breach,
+            "adopted_from_birth": distgate.ADOPTED_FROM_BIRTH}

@@ -1,0 +1,217 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 73 (ADR-0147)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/lakehouse"
+    ],
+    "data_element_count": 4,
+    "data_elements": [
+      "anc-1st-contact",
+      "anc-8-contacts",
+      "tb-cases-notified",
+      "tb-treatment-complete"
+    ],
+    "org_unit_count": 3,
+    "org_units": [
+      "fct-phc-003",
+      "kano-phc-002",
+      "lagos-phc-001"
+    ],
+    "package": "dhisgate",
+    "posture": {
+      "absorbs_unmapped": false,
+      "auto_aggregates": false,
+      "floating_period": false,
+      "non_deterministic_export": false,
+      "overridden_counts": false,
+      "silent_drops": false,
+      "unratified_units": false
+    },
+    "scope": "lakehouse dhis2-export-report \u2014 first site, from the rail's demo wave",
+    "version": "1.0.0"
+  },
+  "demo": "dhisproof-demo@1.0.0",
+  "doctrine": [
+    "a ministry report you cannot trace is a spreadsheet",
+    "an unmapped indicator is named, never absorbed",
+    "a period is pinned data, never prose",
+    "the export digest is the contract",
+    "verification is four eyes, not two",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "evidence": [
+        "org units and data elements are closed four-eyes data \u2014 an unknown unit refuses NAMING candidates"
+      ],
+      "fate": "green",
+      "name": "registries-are-closed-four-eyes-data",
+      "refusal": "dhisgate refuses: unknown org unit 'abuja-phc-999' \u2014 absence is not a value; candidates: ['fct-phc-003', 'kano-phc-002', 'lagos-phc-001']",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "'latest' and malformed periods refuse NAMED \u2014 a period is YYYYMM data, never prose"
+      ],
+      "fate": "green",
+      "name": "period-is-pinned-data",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "an unmapped indicator refuses NAMED \u2014 the export never absorbs what it cannot map"
+      ],
+      "fate": "green",
+      "name": "unmapped-indicator-refuses-named",
+      "refusal": "dhisgate refuses: unknown data element 'vibes' \u2014 absence is not a value; candidates: ['anc-1st-contact', 'anc-8-contacts', 'tb-cases-notified', 'tb-treatment-complete']",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "reversed input yields a byte-identical digest \u2014 the checksum is the contract"
+      ],
+      "export_digest": "933f3c3399e0944f75395e84555777e3e63a473a929243861f0cde3e8fce4ce7",
+      "fate": "green",
+      "name": "export-is-deterministic-byte-identical",
+      "replay_identical": true,
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "self-audit refuses; distinct eyes verify with overridden False"
+      ],
+      "fate": "green",
+      "name": "verification-is-four-eyes",
+      "refusal": "dhisgate refuses: four eyes, not two \u2014 self-audit refuses",
+      "severity": "green",
+      "verified": {
+        "auditor": "b",
+        "engine": "dhisgate@1.0.0",
+        "export_digest": "933f3c3399e0944f75395e84555777e3e63a473a929243861f0cde3e8fce4ce7",
+        "overridden": false,
+        "reporter": "a"
+      }
+    },
+    {
+      "evidence": [
+        "fidelity against a live DHIS2 aggregate server is not independently verified here \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-dhis2-server-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "lakehouse exports its fixture aggregates THROUGH dhisgate \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-lakehouse-dhis2-export-report",
+      "report": {
+        "adopted_from_birth": "wave 73 (ADR-0147)",
+        "commits": 0,
+        "draft": true,
+        "engine": "dhisgate:dhisgate@1.0.0",
+        "export": {
+          "counts": {
+            "org_unit": "lagos-phc-001",
+            "values": 2
+          },
+          "dataValueSet": [
+            {
+              "dataElement": "DE-ANC-001",
+              "orgUnit": "OU-LAS-PHC001",
+              "period": "202601",
+              "value": 42
+            },
+            {
+              "dataElement": "DE-TB-001",
+              "orgUnit": "OU-LAS-PHC001",
+              "period": "202601",
+              "value": 14
+            }
+          ],
+          "engine": "dhisgate@1.0.0",
+          "export_digest": "933f3c3399e0944f75395e84555777e3e63a473a929243861f0cde3e8fce4ce7",
+          "status": "EXPORTED"
+        },
+        "replay_identical": true,
+        "unmapped_refusal": "dhisgate refuses: unknown data element 'vibes' \u2014 absence is not a value; candidates: ['anc-1st-contact', 'anc-8-contacts', 'tb-cases-notified', 'tb-treatment-complete']"
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 73 (ADR-0147)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/lakehouse"
+        ],
+        "data_element_count": 4,
+        "data_elements": [
+          "anc-1st-contact",
+          "anc-8-contacts",
+          "tb-cases-notified",
+          "tb-treatment-complete"
+        ],
+        "org_unit_count": 3,
+        "org_units": [
+          "fct-phc-003",
+          "kano-phc-002",
+          "lagos-phc-001"
+        ],
+        "package": "dhisgate",
+        "posture": {
+          "absorbs_unmapped": false,
+          "auto_aggregates": false,
+          "floating_period": false,
+          "non_deterministic_export": false,
+          "overridden_counts": false,
+          "silent_drops": false,
+          "unratified_units": false
+        },
+        "scope": "lakehouse dhis2-export-report \u2014 first site, from the rail's demo wave",
+        "version": "1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2026-12-31T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "lakehouse dhis2-export-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 closed registries, pinned periods, canonical row order",
+    "name": "dhisgate-pinned-export",
+    "pattern": "declare, map, export \u2014 an unmapped indicator is named, never absorbed",
+    "port": "packages/dhisgate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "b4041a81720ab5ff3cc357cf09b791360433686291d00924b696ce974031d379",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "registries-are-closed-four-eyes-data",
+        "period-is-pinned-data",
+        "unmapped-indicator-refuses-named",
+        "export-is-deterministic-byte-identical",
+        "verification-is-four-eyes",
+        "live-dhis2-server-unverified",
+        "adoption-real-lakehouse-dhis2-export-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}

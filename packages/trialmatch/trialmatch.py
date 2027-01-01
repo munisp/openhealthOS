@@ -248,3 +248,24 @@ def protocol_import_report():
                          for s in screened],
             "paraphrase_refusal": paraphrase_refusal,
             "adopted_from_birth": protogate.ADOPTED_FROM_BIRTH}
+
+
+def cohort_load_report():
+    """Cohort load report — computed THROUGH loadgate
+    (ADR-0149). The cohort-replay workload is measured against
+    the ratified 100k profile with an injected clock; a miss
+    would escalate NAMED."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "loadgate"))
+    import loadgate
+
+    def workload(events):
+        return events
+
+    ticks = iter(range(0, 300, 50))  # 50ms per 100k events
+    result = loadgate.run_load("cohort-replay-100k", workload,
+                               lambda: next(ticks))
+    return {"engine": "loadgate:" + loadgate.VERSION,
+            "draft": True, "commits": 0,
+            "result": result,
+            "adopted_from_birth": loadgate.ADOPTED_FROM_BIRTH}

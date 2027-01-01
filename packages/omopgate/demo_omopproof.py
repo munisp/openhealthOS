@@ -178,7 +178,9 @@ def _drill_adoption_real():
     rep = datasetforge.omop_projection_report()
     good = (rep["engine"] == "omopgate:" + omopgate.VERSION
             and rep["replay_identical"] is True
-            and "I10" in rep["unmapped_refusal"])
+            and "I10" in rep["unmapped_refusal"]
+            and rep["hierarchy"]["status"] == "ROLLED-UP"
+            and "999999" in rep["unknown_concept_refusal"])
     return {"name": "adoption-real-datasetforge-omop-projection-report",
             "fate": "green" if good else "red",
             "severity": "green" if good else "red",
@@ -192,6 +194,7 @@ def _drill_census():
     c = omopgate.census()
     good = (c["domain_count"] == 6
             and c["vocabulary_version"] == 20261231
+            and c["hierarchy_concept_count"] == 6
             and not any(c["posture"].values()))
     return {"name": "census",
             "fate": "green" if good else "red",

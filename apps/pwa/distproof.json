@@ -1,0 +1,282 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 73 (ADR-0150)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/appmarket"
+    ],
+    "channel_count": 3,
+    "channels": [
+      "direct-apk",
+      "mdm-enterprise",
+      "play-store"
+    ],
+    "device_floors": [
+      "low-end-android-10",
+      "mid-android-13"
+    ],
+    "floor_count": 2,
+    "package": "distgate",
+    "posture": {
+      "auto_approves": false,
+      "floor_drift": false,
+      "infers_metrics": false,
+      "non_deterministic_assess": false,
+      "overridden_counts": false,
+      "ships_breach_quietly": false,
+      "unratified_channels": false
+    },
+    "scope": "appmarket distribution-report \u2014 first site, from the rail's demo wave",
+    "version": "1.0.0"
+  },
+  "demo": "distproof-demo@1.0.0",
+  "doctrine": [
+    "a build that busts its floor is a recall, not a release",
+    "a breach is never shipped quietly",
+    "the floor is a gate, not a blanket",
+    "absence of a metric is not a value",
+    "assess is a pure function of declared data",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "evidence": [
+        "channels and floors are closed four-eyes data \u2014 an unknown channel refuses NAMING candidates"
+      ],
+      "fate": "green",
+      "name": "channels-and-floors-are-closed-four-eyes-data",
+      "refusal": "distgate refuses: unknown channel 'side-channel' \u2014 absence is not a value; candidates: ['direct-apk', 'mdm-enterprise', 'play-store']",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a 55MB build on a 40MB floor REFUSES NAMING both breached metrics \u2014 never shipped quietly"
+      ],
+      "fate": "green",
+      "name": "breach-refuses-named",
+      "result": {
+        "channel": "direct-apk",
+        "checks": [
+          {
+            "floor": 40,
+            "metric": "apk_mb",
+            "observed": 55,
+            "within": false
+          },
+          {
+            "floor": 4000,
+            "metric": "cold_start_ms",
+            "observed": 5200,
+            "within": false
+          }
+        ],
+        "engine": "distgate@1.0.0",
+        "floor": "low-end-android-10",
+        "refusal": "floor breach refuses: metrics ['apk_mb', 'cold_start_ms'] exceed the 'low-end-android-10' floor \u2014 a breach is never shipped quietly",
+        "verdict": "REFUSED"
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a manifest missing a metric refuses NAMED \u2014 absence is not a value"
+      ],
+      "fate": "green",
+      "name": "missing-metric-refuses",
+      "refusal": "distgate refuses: manifest is missing metric 'cold_start_ms' \u2014 absence is not a value",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "the same build passes mid and fails low \u2014 the floor is a gate, not a blanket"
+      ],
+      "fate": "green",
+      "low": {
+        "channel": "play-store",
+        "checks": [
+          {
+            "floor": 40,
+            "metric": "apk_mb",
+            "observed": 55,
+            "within": false
+          },
+          {
+            "floor": 4000,
+            "metric": "cold_start_ms",
+            "observed": 2400,
+            "within": true
+          }
+        ],
+        "engine": "distgate@1.0.0",
+        "floor": "low-end-android-10",
+        "refusal": "floor breach refuses: metrics ['apk_mb'] exceed the 'low-end-android-10' floor \u2014 a breach is never shipped quietly",
+        "verdict": "REFUSED"
+      },
+      "mid": {
+        "channel": "play-store",
+        "checks": [
+          {
+            "floor": 60,
+            "metric": "apk_mb",
+            "observed": 55,
+            "within": true
+          },
+          {
+            "floor": 2500,
+            "metric": "cold_start_ms",
+            "observed": 2400,
+            "within": true
+          }
+        ],
+        "engine": "distgate@1.0.0",
+        "floor": "mid-android-13",
+        "verdict": "WITHIN-FLOOR"
+      },
+      "name": "mid-floor-distinguishes",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "assess is a pure function of declared data \u2014 same manifest, same verdict"
+      ],
+      "fate": "green",
+      "name": "assess-is-deterministic",
+      "replay_identical": true,
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "acceptance by a live app store review is not independently verified here \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-store-review-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "appmarket assesses its fixture builds THROUGH distgate \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-appmarket-distribution-report",
+      "report": {
+        "adopted_from_birth": "wave 73 (ADR-0150)",
+        "breach": {
+          "channel": "direct-apk",
+          "checks": [
+            {
+              "floor": 40,
+              "metric": "apk_mb",
+              "observed": 55,
+              "within": false
+            },
+            {
+              "floor": 4000,
+              "metric": "cold_start_ms",
+              "observed": 5200,
+              "within": false
+            }
+          ],
+          "engine": "distgate@1.0.0",
+          "floor": "low-end-android-10",
+          "refusal": "floor breach refuses: metrics ['apk_mb', 'cold_start_ms'] exceed the 'low-end-android-10' floor \u2014 a breach is never shipped quietly",
+          "verdict": "REFUSED"
+        },
+        "commits": 0,
+        "draft": true,
+        "engine": "distgate:distgate@1.0.0",
+        "within_floor": {
+          "channel": "direct-apk",
+          "checks": [
+            {
+              "floor": 40,
+              "metric": "apk_mb",
+              "observed": 32,
+              "within": true
+            },
+            {
+              "floor": 4000,
+              "metric": "cold_start_ms",
+              "observed": 2900,
+              "within": true
+            }
+          ],
+          "engine": "distgate@1.0.0",
+          "floor": "low-end-android-10",
+          "verdict": "WITHIN-FLOOR"
+        }
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 73 (ADR-0150)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/appmarket"
+        ],
+        "channel_count": 3,
+        "channels": [
+          "direct-apk",
+          "mdm-enterprise",
+          "play-store"
+        ],
+        "device_floors": [
+          "low-end-android-10",
+          "mid-android-13"
+        ],
+        "floor_count": 2,
+        "package": "distgate",
+        "posture": {
+          "auto_approves": false,
+          "floor_drift": false,
+          "infers_metrics": false,
+          "non_deterministic_assess": false,
+          "overridden_counts": false,
+          "ships_breach_quietly": false,
+          "unratified_channels": false
+        },
+        "scope": "appmarket distribution-report \u2014 first site, from the rail's demo wave",
+        "version": "1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2026-12-31T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "appmarket distribution-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 closed channels and floors; assess is a pure function of declared data",
+    "name": "distgate-device-floors",
+    "pattern": "declare, assess, refuse \u2014 a breach is never shipped quietly",
+    "port": "packages/distgate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "abe492975e7696d0da75bf82c6541030582c5729e7cc4f8615fd85a36e00bfef",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "channels-and-floors-are-closed-four-eyes-data",
+        "breach-refuses-named",
+        "missing-metric-refuses",
+        "mid-floor-distinguishes",
+        "assess-is-deterministic",
+        "live-store-review-unverified",
+        "adoption-real-appmarket-distribution-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}

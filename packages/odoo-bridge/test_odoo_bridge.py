@@ -3,7 +3,11 @@
 order preservation — against a fake Odoo speaking real XML-RPC on a real
 socket (no Odoo needed), plus injected proxies for failure injection."""
 import os
+import sys
 import tempfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..",
+                                "erpnext-bridge"))
 import threading
 import unittest
 import xmlrpc.client

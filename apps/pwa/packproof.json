@@ -1,0 +1,211 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 73 (ADR-0148)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/proofindex"
+    ],
+    "framework_count": 3,
+    "frameworks": [
+      "mdcn-governance",
+      "ndpc-2023",
+      "nhia-accreditation"
+    ],
+    "package": "regpack",
+    "posture": {
+      "auto_approves": false,
+      "certifies_anything": false,
+      "invents_evidence": false,
+      "non_deterministic_pack": false,
+      "overridden_counts": false,
+      "unratified_frameworks": false,
+      "waives_uncovered": false
+    },
+    "requirement_count": 8,
+    "scope": "proofindex compliance-pack-report \u2014 first site, from the rail's demo wave",
+    "version": "1.0.0"
+  },
+  "demo": "packproof-demo@1.0.0",
+  "doctrine": [
+    "a pack with a hole is not a pack",
+    "a DRAFT certifies nothing",
+    "coverage is computed, never waived",
+    "frameworks are closed four-eyes data",
+    "verification is four eyes, not two",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "evidence": [
+        "frameworks are closed four-eyes data \u2014 an unknown framework refuses NAMING candidates"
+      ],
+      "fate": "green",
+      "name": "frameworks-are-closed-four-eyes-data",
+      "refusal": "regpack refuses: unknown framework 'hipaa' \u2014 absence is not a value; candidates: ['mdcn-governance', 'ndpc-2023', 'nhia-accreditation']",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a pack with a hole is not a pack \u2014 the uncovered requirement is NAMED, never waived"
+      ],
+      "fate": "green",
+      "name": "hole-refuses-named",
+      "refusal": "regpack refuses: uncovered requirements ['breach-notification'] for 'ndpc-2023' \u2014 a pack with a hole is not a pack",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "evidence for an undeclared requirement refuses NAMED \u2014 prose is never absorbed"
+      ],
+      "fate": "green",
+      "name": "undeclared-evidence-refuses",
+      "refusal": "regpack refuses: evidence for undeclared requirements ['vibes'] \u2014 prose is never absorbed",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "the same evidence yields a byte-identical pack digest \u2014 and a DRAFT certifies nothing"
+      ],
+      "fate": "green",
+      "name": "pack-is-deterministic-byte-identical",
+      "pack_digest": "c74f208d2d03d301e2a66930e04860b603863b6bad9d6ff00d7f39cd5c512bd1",
+      "replay_identical": true,
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "self-review refuses; distinct eyes verify with overridden False"
+      ],
+      "fate": "green",
+      "name": "verification-is-four-eyes",
+      "refusal": "regpack refuses: four eyes, not two \u2014 self-review refuses",
+      "severity": "green",
+      "verified": {
+        "engine": "regpack@1.0.0",
+        "framework": "ndpc-2023",
+        "overridden": false,
+        "pack_digest": "c74f208d2d03d301e2a66930e04860b603863b6bad9d6ff00d7f39cd5c512bd1",
+        "preparer": "a",
+        "reviewer": "b"
+      }
+    },
+    {
+      "evidence": [
+        "acceptance by NDPC/MDCN/NHIA reviewers is not independently verified here \u2014 the pack is DRAFT, stated never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-regulator-review-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "proofindex assembles the NDPC fixture pack THROUGH regpack \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-proofindex-compliance-pack-report",
+      "report": {
+        "adopted_from_birth": "wave 73 (ADR-0148)",
+        "commits": 0,
+        "draft": true,
+        "engine": "regpack:regpack@1.0.0",
+        "hole_refusal": "regpack refuses: uncovered requirements ['breach-notification'] for 'ndpc-2023' \u2014 a pack with a hole is not a pack",
+        "pack": {
+          "commits": 0,
+          "counts": {
+            "requirements": 4
+          },
+          "covered": [
+            {
+              "evidence": "apps/pwa/limitproof.json",
+              "requirement": "breach-notification"
+            },
+            {
+              "evidence": "apps/pwa/consentproof.json",
+              "requirement": "consent-records"
+            },
+            {
+              "evidence": "apps/pwa/limitproof.json",
+              "requirement": "data-minimization"
+            },
+            {
+              "evidence": "apps/pwa/archeproof.json",
+              "requirement": "subject-access"
+            }
+          ],
+          "engine": "regpack@1.0.0",
+          "framework": "ndpc-2023",
+          "pack_digest": "c74f208d2d03d301e2a66930e04860b603863b6bad9d6ff00d7f39cd5c512bd1",
+          "status": "DRAFT"
+        }
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 73 (ADR-0148)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/proofindex"
+        ],
+        "framework_count": 3,
+        "frameworks": [
+          "mdcn-governance",
+          "ndpc-2023",
+          "nhia-accreditation"
+        ],
+        "package": "regpack",
+        "posture": {
+          "auto_approves": false,
+          "certifies_anything": false,
+          "invents_evidence": false,
+          "non_deterministic_pack": false,
+          "overridden_counts": false,
+          "unratified_frameworks": false,
+          "waives_uncovered": false
+        },
+        "requirement_count": 8,
+        "scope": "proofindex compliance-pack-report \u2014 first site, from the rail's demo wave",
+        "version": "1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2026-12-31T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "proofindex compliance-pack-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 closed frameworks, computed coverage, DRAFT packs",
+    "name": "regpack-evidence-packs",
+    "pattern": "declare, map, assemble \u2014 a pack with a hole is not a pack",
+    "port": "packages/regpack"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "4f3f11a52d7c4a6e960bdf5a7666e8c5ba6315f5d67c7cef9b2c9d5ba5fb7abd",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "frameworks-are-closed-four-eyes-data",
+        "hole-refuses-named",
+        "undeclared-evidence-refuses",
+        "pack-is-deterministic-byte-identical",
+        "verification-is-four-eyes",
+        "live-regulator-review-unverified",
+        "adoption-real-proofindex-compliance-pack-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}

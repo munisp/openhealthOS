@@ -318,6 +318,21 @@ PAYLOADS = [
     {"path": "apps/pwa/benchproof.json", "contract": "compact",
      "exporter": "packages/benchgate/demo_benchproof.py",
      "title": "BenchProof latency budget proof"},
+    {"path": "apps/pwa/dhisproof.json", "contract": "compact",
+     "exporter": "packages/dhisgate/demo_dhisproof.py",
+     "title": "DhisProof DHIS2 export proof"},
+    {"path": "apps/pwa/packproof.json", "contract": "compact",
+     "exporter": "packages/regpack/demo_packproof.py",
+     "title": "PackProof compliance pack proof"},
+    {"path": "apps/pwa/loadproof.json", "contract": "compact",
+     "exporter": "packages/loadgate/demo_loadproof.py",
+     "title": "LoadProof load evidence proof"},
+    {"path": "apps/pwa/distproof.json", "contract": "compact",
+     "exporter": "packages/distgate/demo_distproof.py",
+     "title": "DistProof distribution floor proof"},
+    {"path": "apps/pwa/opsproof.json", "contract": "compact",
+     "exporter": "packages/opsgate/demo_opsproof.py",
+     "title": "OpsProof operations evidence proof"},
     {"path": "apps/pwa/termproof.json", "contract": "compact",
      "exporter": "packages/termgate/demo_termgate.py",
      "title": "TermProof terms-compliance rail proof"},
@@ -644,3 +659,29 @@ def freshness_report(fresh, *, root: str = ".", payloads=None) -> dict:
             "all_fresh": not reds and not ambers,
         },
     }
+
+
+def compliance_pack_report():
+    """Compliance pack report — computed THROUGH regpack
+    (ADR-0148). NDPC requirements map to live proofindex
+    payloads; a hole would refuse NAMED, never waived."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "regpack"))
+    import regpack
+    evidence = {"consent-records": "apps/pwa/consentproof.json",
+                "data-minimization": "apps/pwa/limitproof.json",
+                "breach-notification": "apps/pwa/limitproof.json",
+                "subject-access": "apps/pwa/archeproof.json"}
+    pack = regpack.assemble("ndpc-2023", evidence)
+    hole_refusal = None
+    try:
+        regpack.assemble("ndpc-2023",
+                         {k: v for k, v in evidence.items()
+                          if k != "breach-notification"})
+    except regpack.RegpackError as exc:
+        hole_refusal = str(exc)
+    return {"engine": "regpack:" + regpack.VERSION,
+            "draft": True, "commits": 0,
+            "pack": pack,
+            "hole_refusal": hole_refusal,
+            "adopted_from_birth": regpack.ADOPTED_FROM_BIRTH}

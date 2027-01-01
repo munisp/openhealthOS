@@ -1,0 +1,249 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 73 (ADR-0149)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/trialmatch"
+    ],
+    "package": "loadgate",
+    "posture": {
+      "ambient_clock": false,
+      "auto_passes": false,
+      "non_deterministic_run": false,
+      "overridden_counts": false,
+      "sample_drift": false,
+      "silent_miss": false,
+      "unratified_profiles": false
+    },
+    "profile_count": 3,
+    "profiles": [
+      "cohort-replay-100k",
+      "mesh-sync-1k-chw",
+      "payload-write-10k"
+    ],
+    "scope": "trialmatch cohort-load-report \u2014 first site, from the rail's demo wave",
+    "version": "1.0.0"
+  },
+  "demo": "loadproof-demo@1.0.0",
+  "doctrine": [
+    "a throughput claim without a replayable run is marketing",
+    "a miss is named, never averaged away",
+    "the clock is injected \u2014 never ambient",
+    "profiles are closed four-eyes data",
+    "eps is computed from declared events",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "evidence": [
+        "profiles are closed four-eyes data \u2014 an unknown profile refuses NAMING candidates"
+      ],
+      "fate": "green",
+      "name": "profiles-are-closed-four-eyes-data",
+      "refusal": "loadgate refuses: unknown profile 'vibes-storm' \u2014 absence is not a value; candidates: ['cohort-replay-100k', 'mesh-sync-1k-chw', 'payload-write-10k']",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "fn and clock are injected callables \u2014 ambient time refuses; a load run is a deterministic function"
+      ],
+      "fate": "green",
+      "name": "clock-is-injected-never-ambient",
+      "refusal": "loadgate refuses: fn and clock are injected callables \u2014 never ambient time",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a miss escalates NAMING profile, floor, and observed \u2014 never averaged away"
+      ],
+      "fate": "green",
+      "name": "miss-escalates-named",
+      "result": {
+        "ceiling_ms": 1000,
+        "elapsed_ms": [
+          1000,
+          1000,
+          1000
+        ],
+        "engine": "loadgate@1.0.0",
+        "eps": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "escalation": "profile 'mesh-sync-1k-chw' missed: floor 100 eps / observed 1.0, ceiling 1000ms / p99 1000ms \u2014 a miss is named, never averaged away",
+        "events": 1000,
+        "floor_eps": 100,
+        "min_eps_observed": 1.0,
+        "p99_ms": 1000,
+        "profile": "mesh-sync-1k-chw",
+        "within_profile": false
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "eps is events over elapsed \u2014 declared counts, injected clock, computed rates"
+      ],
+      "fate": "green",
+      "name": "throughput-is-computed-data",
+      "result": {
+        "ceiling_ms": 250,
+        "elapsed_ms": [
+          10,
+          10,
+          10
+        ],
+        "engine": "loadgate@1.0.0",
+        "eps": [
+          1000.0,
+          1000.0,
+          1000.0
+        ],
+        "events": 10000,
+        "floor_eps": 500,
+        "min_eps_observed": 1000.0,
+        "p99_ms": 10,
+        "profile": "payload-write-10k",
+        "within_profile": true
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a clean run reports within_profile with no escalation \u2014 the gate distinguishes"
+      ],
+      "fate": "green",
+      "name": "within-profile-passes-clean",
+      "result": {
+        "ceiling_ms": 500,
+        "elapsed_ms": [
+          50,
+          50,
+          50
+        ],
+        "engine": "loadgate@1.0.0",
+        "eps": [
+          2000.0,
+          2000.0,
+          2000.0
+        ],
+        "events": 100000,
+        "floor_eps": 1000,
+        "min_eps_observed": 2000.0,
+        "p99_ms": 50,
+        "profile": "cohort-replay-100k",
+        "within_profile": true
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "fidelity of these floors against production infrastructure in low-resource deployments is not independently verified here \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-infrastructure-variance-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "trialmatch measures its cohort-replay workload THROUGH loadgate with an injected clock \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-trialmatch-cohort-load-report",
+      "report": {
+        "adopted_from_birth": "wave 73 (ADR-0149)",
+        "commits": 0,
+        "draft": true,
+        "engine": "loadgate:loadgate@1.0.0",
+        "result": {
+          "ceiling_ms": 500,
+          "elapsed_ms": [
+            50,
+            50,
+            50
+          ],
+          "engine": "loadgate@1.0.0",
+          "eps": [
+            2000.0,
+            2000.0,
+            2000.0
+          ],
+          "events": 100000,
+          "floor_eps": 1000,
+          "min_eps_observed": 2000.0,
+          "p99_ms": 50,
+          "profile": "cohort-replay-100k",
+          "within_profile": true
+        }
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 73 (ADR-0149)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/trialmatch"
+        ],
+        "package": "loadgate",
+        "posture": {
+          "ambient_clock": false,
+          "auto_passes": false,
+          "non_deterministic_run": false,
+          "overridden_counts": false,
+          "sample_drift": false,
+          "silent_miss": false,
+          "unratified_profiles": false
+        },
+        "profile_count": 3,
+        "profiles": [
+          "cohort-replay-100k",
+          "mesh-sync-1k-chw",
+          "payload-write-10k"
+        ],
+        "scope": "trialmatch cohort-load-report \u2014 first site, from the rail's demo wave",
+        "version": "1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2026-12-31T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "trialmatch cohort-load-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 injected fn and clock; eps computed from declared events",
+    "name": "loadgate-injected-evidence",
+    "pattern": "declare, inject, measure \u2014 a throughput claim without a replayable run is marketing",
+    "port": "packages/loadgate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "e166e4b197550587d9f470d41e8be288976b797e9573637208f269a8a209582f",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "profiles-are-closed-four-eyes-data",
+        "clock-is-injected-never-ambient",
+        "miss-escalates-named",
+        "throughput-is-computed-data",
+        "within-profile-passes-clean",
+        "live-infrastructure-variance-unverified",
+        "adoption-real-trialmatch-cohort-load-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}

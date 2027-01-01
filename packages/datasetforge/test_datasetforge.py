@@ -233,3 +233,17 @@ class TestOmopProjectionReport(unittest.TestCase):
         rep = datasetforge.omop_projection_report()
         self.assertIn("I10", rep["unmapped_refusal"])
         self.assertIn("wave 72", rep["adopted_from_birth"])
+
+
+class TestOmopHierarchyDepth(unittest.TestCase):
+    def test_report_includes_rollup(self):
+        import datasetforge
+        rep = datasetforge.omop_projection_report()
+        self.assertTrue(rep["engine"].startswith("omopgate:"))
+        self.assertEqual(rep["hierarchy"]["status"], "ROLLED-UP")
+        self.assertEqual(rep["hierarchy"]["counts"]["rolled"], 3)
+
+    def test_unknown_concept_refusal_named(self):
+        import datasetforge
+        rep = datasetforge.omop_projection_report()
+        self.assertIn("999999", rep["unknown_concept_refusal"])

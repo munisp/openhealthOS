@@ -82,3 +82,48 @@ class TestCensus(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestHierarchyDepth(unittest.TestCase):
+    """T19 depth (ADR-0152): computed ancestor closures and
+    deterministic rollups — never inferred."""
+
+    RECORDS = [
+        {"domain": "condition", "source_code": "E11",
+         "person_ref": "P-1", "date": "2026-01-01"},
+        {"domain": "drug", "source_code": "MET500",
+         "person_ref": "P-1", "date": "2026-01-02"}]
+    MAPPINGS = {"E11": 201826, "MET500": 1503297}
+
+    def test_ancestors_computed(self):
+        a = omopgate.ancestors(201826)
+        self.assertEqual(a["ancestors"], [201820])
+        self.assertEqual(a["depth"], 1)
+        root = omopgate.ancestors(201820)
+        self.assertEqual(root["ancestors"], [])
+        self.assertEqual(root["depth"], 0)
+
+    def test_unknown_concept_refuses_named(self):
+        with self.assertRaises(omopgate.OmopError) as ctx:
+            omopgate.ancestors(999999)
+        self.assertIn("999999", str(ctx.exception))
+
+    def test_rollup_maps_to_ancestors(self):
+        out = omopgate.rollup(self.RECORDS, self.MAPPINGS)
+        self.assertEqual(out["status"], "ROLLED-UP")
+        self.assertEqual(out["counts"]["rolled"], 2)
+        targets = {r["rolled_from"]: r["concept_id"]
+                   for r in out["rows"]}
+        self.assertEqual(targets[201826], 201820)
+        self.assertEqual(targets[1503297], 1502809)
+
+    def test_rollup_deterministic_across_order(self):
+        a = omopgate.rollup(self.RECORDS, self.MAPPINGS)
+        b = omopgate.rollup(list(reversed(self.RECORDS)),
+                            self.MAPPINGS)
+        self.assertEqual(a["rollup_digest"], b["rollup_digest"])
+
+    def test_census_counts_hierarchy(self):
+        c = omopgate.census()
+        self.assertEqual(c["hierarchy_concept_count"], 6)
+        self.assertEqual(c["version"], "1.1.0")

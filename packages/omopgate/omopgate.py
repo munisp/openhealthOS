@@ -9,7 +9,7 @@ deterministic — byte-identical digest across input order.
 Absence is not a value.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 VERSION = "omopgate@" + __version__
 
 DOMAINS = {
@@ -28,6 +28,15 @@ DOMAINS = {
 }
 
 VOCABULARY_VERSION = 20261231
+
+CONCEPT_HIERARCHY = {
+    201826: {"ancestors": (201820,), "ratified_by": ("omo-yetunde", "omo-musa")},
+    201820: {"ancestors": (), "ratified_by": ("omo-nneka", "omo-sola")},
+    320128: {"ancestors": (316866,), "ratified_by": ("omo-yetunde", "omo-nneka")},
+    316866: {"ancestors": (), "ratified_by": ("omo-musa", "omo-sola")},
+    1503297: {"ancestors": (1502809,), "ratified_by": ("omo-yetunde", "omo-sola")},
+    1502809: {"ancestors": (), "ratified_by": ("omo-nneka", "omo-musa")},
+}
 
 POSTURE = {
     "infers_concepts": False,
@@ -114,11 +123,65 @@ def project(records, mappings, registry=DOMAINS,
             "status": "PROJECTED"}
 
 
+def ancestors(concept_id, hierarchy=CONCEPT_HIERARCHY) -> dict:
+    """The ancestor closure is COMPUTED from ratified data —
+    an unknown concept REFUSES NAMED, never inferred."""
+    if isinstance(concept_id, bool) or not isinstance(concept_id, int):
+        _refuse("a concept id is a positive int, not prose")
+    if concept_id not in hierarchy:
+        _refuse("unknown concept %r — absence is not a value; "
+                "candidates: %s" % (concept_id, sorted(hierarchy)))
+    if len(hierarchy[concept_id]["ratified_by"]) < 2:
+        _refuse("concept %r is unratified — four eyes, not two"
+                % (concept_id,))
+    closure, seen, cur = [], set(), concept_id
+    while hierarchy[cur]["ancestors"]:
+        nxt = hierarchy[cur]["ancestors"][0]
+        if nxt in seen or nxt not in hierarchy:
+            _refuse("hierarchy drift at concept %r — the "
+                    "registry is malformed" % (nxt,))
+        seen.add(nxt)
+        closure.append(nxt)
+        cur = nxt
+    return {"engine": VERSION, "concept_id": concept_id,
+            "ancestors": closure, "depth": len(closure)}
+
+
+def rollup(records, mappings, hierarchy=CONCEPT_HIERARCHY) -> dict:
+    """Project, then roll every row up one ancestor level.
+    Replayable: byte-identical digest across input order."""
+    import hashlib as _hl, json as _js
+    base = project(records, mappings)
+    rows = []
+    for r in base["rows"]:
+        anc = ancestors(r["concept_id"], hierarchy)
+        target = anc["ancestors"][0] if anc["ancestors"] else r["concept_id"]
+        rows.append({"table": r["table"],
+                     "concept_id": target,
+                     "rolled_from": r["concept_id"],
+                     "person_ref": r["person_ref"],
+                     "date": r["date"]})
+    rows.sort(key=lambda x: (x["table"], x["person_ref"],
+                             x["rolled_from"]))
+    digest = _hl.sha256(_js.dumps(
+        rows, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    return {"engine": VERSION,
+            "vocabulary_version": base["vocabulary_version"],
+            "rows": rows,
+            "counts": {"rows": len(rows),
+                       "rolled": sum(1 for r in rows
+                                     if r["concept_id"]
+                                     != r["rolled_from"])},
+            "rollup_digest": digest,
+            "status": "ROLLED-UP"}
+
+
 def census() -> dict:
     return {"package": "omopgate",
             "version": __version__,
             "domains": sorted(DOMAINS),
             "domain_count": len(DOMAINS),
+            "hierarchy_concept_count": len(CONCEPT_HIERARCHY),
             "vocabulary_version": VOCABULARY_VERSION,
             "posture": dict(POSTURE),
             "adopters": list(ADOPTERS),

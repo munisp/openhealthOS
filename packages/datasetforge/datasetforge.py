@@ -312,10 +312,18 @@ def omop_projection_report():
         omopgate.project(records, {"E11": 201826})
     except omopgate.OmopError as exc:
         unmapped_refusal = str(exc)
+    hierarchy = omopgate.rollup(records, mappings)
+    unknown_concept_refusal = None
+    try:
+        omopgate.ancestors(999999)
+    except omopgate.OmopError as exc:
+        unknown_concept_refusal = str(exc)
     return {"engine": "omopgate:" + omopgate.VERSION,
             "draft": True, "commits": 0,
             "projection": a,
             "replay_identical": a["projection_digest"]
             == b["projection_digest"],
             "unmapped_refusal": unmapped_refusal,
+            "hierarchy": hierarchy,
+            "unknown_concept_refusal": unknown_concept_refusal,
             "adopted_from_birth": omopgate.ADOPTED_FROM_BIRTH}
