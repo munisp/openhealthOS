@@ -333,6 +333,24 @@ PAYLOADS = [
     {"path": "apps/pwa/opsproof.json", "contract": "compact",
      "exporter": "packages/opsgate/demo_opsproof.py",
      "title": "OpsProof operations evidence proof"},
+    {"path": "apps/pwa/a11yproof.json", "contract": "compact",
+     "exporter": "packages/a11ygate/demo_a11yproof.py",
+     "title": "A11yProof accessibility governance proof"},
+    {"path": "apps/pwa/designproof.json", "contract": "compact",
+     "exporter": "packages/designgate/demo_designproof.py",
+     "title": "DesignProof design-token governance proof"},
+    {"path": "apps/pwa/chanproof.json", "contract": "compact",
+     "exporter": "packages/channelgate/demo_chanproof.py",
+     "title": "ChanProof channel parity proof"},
+    {"path": "apps/pwa/huskproof.json", "contract": "compact",
+     "exporter": "packages/huskgate/demo_huskproof.py",
+     "title": "HuskProof shell bundle integrity proof"},
+    {"path": "apps/pwa/navproof.json", "contract": "compact",
+     "exporter": "packages/navgate/demo_navproof.py",
+     "title": "NavProof navigation governance proof"},
+    {"path": "apps/pwa/stateproof.json", "contract": "compact",
+     "exporter": "packages/stategate/demo_stateproof.py",
+     "title": "StateProof surface-state governance proof"},
     {"path": "apps/pwa/termproof.json", "contract": "compact",
      "exporter": "packages/termgate/demo_termgate.py",
      "title": "TermProof terms-compliance rail proof"},
@@ -685,3 +703,26 @@ def compliance_pack_report():
             "pack": pack,
             "hole_refusal": hole_refusal,
             "adopted_from_birth": regpack.ADOPTED_FROM_BIRTH}
+
+
+def surface_report():
+    """Surface navigation report — computed THROUGH navgate
+    (ADR-0157). The hub's canonical link set audits
+    REACHABLE; an orphan link refuses NAMED; a dropped route
+    is NAMED unreachable."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "navgate"))
+    import navgate
+    links = ["tasks", "patients", "encounters", "sync",
+             "traveler", "telemed", "radiology"]
+    reachable = navgate.audit_links(links)
+    orphan_refusal = None
+    try:
+        navgate.audit_links(links + ["narnia"])
+    except navgate.NavError as exc:
+        orphan_refusal = str(exc)
+    return {"engine": "navgate:" + navgate.VERSION,
+            "draft": True, "commits": 0,
+            "reachable": reachable,
+            "orphan_refusal": orphan_refusal,
+            "adopted_from_birth": navgate.ADOPTED_FROM_BIRTH}

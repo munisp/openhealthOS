@@ -1,0 +1,209 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 74 (ADR-0153)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/shipgate"
+    ],
+    "contrast_floor": 4.5,
+    "criteria": [
+      "contrast-minimum",
+      "focus-visible",
+      "name-role-value",
+      "reduced-motion",
+      "status-messages",
+      "target-size"
+    ],
+    "criterion_count": 6,
+    "posture": {
+      "asserts_accessibility": false,
+      "declared_contrast": false,
+      "non_deterministic_audit": false,
+      "overridden_counts": false,
+      "silent_gaps": false,
+      "unratified_criteria": false,
+      "waived_criteria": false
+    },
+    "scope": "6 WCAG criteria as four-eyes data; coverage computed; contrast a computed ratio against a pinned floor",
+    "version": "a11ygate@1.0.0"
+  },
+  "demo": "a11yproof-demo@1.0.0",
+  "doctrine": [
+    "a platform unusable by some is not world-class",
+    "coverage is computed, never asserted",
+    "contrast is a computed ratio, never an adjective",
+    "a failing pair is named with ratio and floor",
+    "criteria are closed four-eyes data",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "evidence": [
+        "6 WCAG criteria, each ratified by two named eyes \u2014 an unknown criterion refuses NAMED"
+      ],
+      "fate": "green",
+      "name": "criteria-are-closed-four-eyes-data",
+      "refusal": "a11ygate refuses: unknown criterion 'vibes' \u2014 absence is not a value; candidates: ['contrast-minimum', 'focus-visible', 'name-role-value', 'reduced-motion', 'status-messages', 'target-size']",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "coverage is computed, never asserted \u2014 a missing criterion refuses NAMED"
+      ],
+      "fate": "green",
+      "name": "missing-criterion-refuses-named",
+      "refusal": "a11ygate refuses: surface 'pwa-hub' is missing criterion evidence ['focus-visible'] \u2014 coverage is computed, never asserted",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "undeclared criteria refuse NAMED \u2014 prose is never absorbed"
+      ],
+      "fate": "green",
+      "name": "undeclared-criterion-refuses",
+      "refusal": "a11ygate refuses: undeclared criteria ['vibes'] \u2014 prose is never absorbed",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "contrast is a computed WCAG ratio \u2014 never a designer's adjective"
+      ],
+      "fate": "green",
+      "name": "contrast-computed-not-declared",
+      "result": {
+        "aa_normal": true,
+        "bg": "#ffffff",
+        "engine": "a11ygate@1.0.0",
+        "fg": "#000000",
+        "floor": 4.5,
+        "ratio": 21.0
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a failing pair refuses NAMED with its ratio and the floor \u2014 never shipped quietly"
+      ],
+      "fate": "green",
+      "name": "failing-pair-named-with-ratio",
+      "refusal": "a11ygate refuses: contrast #777777 on #ffffff is 4.48 \u2014 below the 4.50 AA floor; the pair is NAMED, not shipped",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "behavior against live screen readers and assistive technology is not independently verified here \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-screen-reader-behavior-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "shipgate audits coverage and gates contrast THROUGH a11ygate \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-shipgate-a11y-report",
+      "report": {
+        "adopted_from_birth": "wave 74 (ADR-0153)",
+        "commits": 0,
+        "coverage": {
+          "counts": {
+            "criteria": 6
+          },
+          "covered": [
+            "contrast-minimum",
+            "focus-visible",
+            "name-role-value",
+            "reduced-motion",
+            "status-messages",
+            "target-size"
+          ],
+          "engine": "a11ygate@1.0.0",
+          "status": "COVERED",
+          "surface": "pwa-hub"
+        },
+        "draft": true,
+        "engine": "a11ygate:a11ygate@1.0.0",
+        "named_failure": "a11ygate refuses: contrast #777777 on #ffffff is 4.48 \u2014 below the 4.50 AA floor; the pair is NAMED, not shipped",
+        "passing_pair": {
+          "aa_normal": true,
+          "bg": "#ffffff",
+          "engine": "a11ygate@1.0.0",
+          "fg": "#1b5e20",
+          "floor": 4.5,
+          "ratio": 7.87
+        }
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 74 (ADR-0153)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/shipgate"
+        ],
+        "contrast_floor": 4.5,
+        "criteria": [
+          "contrast-minimum",
+          "focus-visible",
+          "name-role-value",
+          "reduced-motion",
+          "status-messages",
+          "target-size"
+        ],
+        "criterion_count": 6,
+        "posture": {
+          "asserts_accessibility": false,
+          "declared_contrast": false,
+          "non_deterministic_audit": false,
+          "overridden_counts": false,
+          "silent_gaps": false,
+          "unratified_criteria": false,
+          "waived_criteria": false
+        },
+        "scope": "6 WCAG criteria as four-eyes data; coverage computed; contrast a computed ratio against a pinned floor",
+        "version": "a11ygate@1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2027-01-01T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "shipgate a11y-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 closed criteria; coverage computed; contrast a computed ratio",
+    "name": "a11ygate-computed-coverage",
+    "pattern": "declare, cover, compute \u2014 a platform that cannot prove it is usable by everyone is not world-class",
+    "port": "packages/a11ygate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "27921e4c301735493e609c11d8b5e72e9dfa3c554834b62eb19b912c54dea863",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "criteria-are-closed-four-eyes-data",
+        "missing-criterion-refuses-named",
+        "undeclared-criterion-refuses",
+        "contrast-computed-not-declared",
+        "failing-pair-named-with-ratio",
+        "live-screen-reader-behavior-unverified",
+        "adoption-real-shipgate-a11y-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}

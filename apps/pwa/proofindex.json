@@ -167,7 +167,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "fa9fa8f07c8b23cf0729ee67472e1a521ac6aa6ed7eb943f9508028e84406f06",
+        "presented": "217aa1bd5896b60dc7204bbdebcf82d5db114ef94180014945c99e4692601af4",
         "payload_version": "refreshproof-demo@1.0.0"
       },
       {
@@ -178,7 +178,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "e778e905c39fb370cfbedde03be8e7a88eb40b96f85d17d4b10718ac5ea9170e",
+        "presented": "29fadcb1bc2f509e7f4b29fad4d7c555e6d18a2b9342e67da31310009b102255",
         "payload_version": "shellproof-demo@1.0.0"
       },
       {
@@ -189,7 +189,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "14a81e5e13a679bd8be92e496d709378398883ef1d3de99cd41cc7eb231a36b0",
+        "presented": "29adbe2c0172c8a0462ecff07a15723a11b9ac804117a355167d32d39657ae4d",
         "payload_version": "adrproof-demo@1.0.0"
       },
       {
@@ -200,7 +200,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "eceb2c85d56639b313b2dc8ac9556c42502293e3bb02d00b082c43ecd897702b",
+        "presented": "15f1880dd93b8d605f5a068375da8d2de4c7753c81f74784cd9556779c2d3059",
         "payload_version": "ledgerproof-demo@1.0.0"
       },
       {
@@ -211,7 +211,7 @@
         "status": "verified",
         "severity": "green",
         "detail": "sha256 matches the recorded compact contract",
-        "presented": "592e410c0c8d57a0f3b323ee66680f59654eb8a1094125a75c5668848aa52045",
+        "presented": "db94cacebd968f7da321645bc9fccf15240e15832783b6c6aa16e9e315259c6d",
         "payload_version": null
       },
       {
@@ -886,6 +886,72 @@
         "payload_version": null
       },
       {
+        "path": "apps/pwa/a11yproof.json",
+        "title": "A11yProof accessibility governance proof",
+        "contract": "compact",
+        "exporter": "packages/a11ygate/demo_a11yproof.py",
+        "status": "verified",
+        "severity": "green",
+        "detail": "sha256 matches the recorded compact contract",
+        "presented": "27921e4c301735493e609c11d8b5e72e9dfa3c554834b62eb19b912c54dea863",
+        "payload_version": null
+      },
+      {
+        "path": "apps/pwa/designproof.json",
+        "title": "DesignProof design-token governance proof",
+        "contract": "compact",
+        "exporter": "packages/designgate/demo_designproof.py",
+        "status": "verified",
+        "severity": "green",
+        "detail": "sha256 matches the recorded compact contract",
+        "presented": "45cc936ce522c99113ad600df597dc88bae0871e07af46fab0afa5257007fd89",
+        "payload_version": null
+      },
+      {
+        "path": "apps/pwa/chanproof.json",
+        "title": "ChanProof channel parity proof",
+        "contract": "compact",
+        "exporter": "packages/channelgate/demo_chanproof.py",
+        "status": "verified",
+        "severity": "green",
+        "detail": "sha256 matches the recorded compact contract",
+        "presented": "8f42ce1ad851dae47e63394619f945c0c3ccff056f57a3aa3584108a25c8b41b",
+        "payload_version": null
+      },
+      {
+        "path": "apps/pwa/huskproof.json",
+        "title": "HuskProof shell bundle integrity proof",
+        "contract": "compact",
+        "exporter": "packages/huskgate/demo_huskproof.py",
+        "status": "verified",
+        "severity": "green",
+        "detail": "sha256 matches the recorded compact contract",
+        "presented": "8801f75e803bcefc28e3b54f68d5162627177cf4780b5652b2d419976a2d2cfb",
+        "payload_version": null
+      },
+      {
+        "path": "apps/pwa/navproof.json",
+        "title": "NavProof navigation governance proof",
+        "contract": "compact",
+        "exporter": "packages/navgate/demo_navproof.py",
+        "status": "verified",
+        "severity": "green",
+        "detail": "sha256 matches the recorded compact contract",
+        "presented": "13024b87d760120bf2953f164474e03c787e394c7cd488dd69d2dfa807dc6e72",
+        "payload_version": null
+      },
+      {
+        "path": "apps/pwa/stateproof.json",
+        "title": "StateProof surface-state governance proof",
+        "contract": "compact",
+        "exporter": "packages/stategate/demo_stateproof.py",
+        "status": "verified",
+        "severity": "green",
+        "detail": "sha256 matches the recorded compact contract",
+        "presented": "62c7f3fed1ada69be73afc15596edfcae536f9fd515c68a8ea7f59307249ee5a",
+        "payload_version": null
+      },
+      {
         "path": "apps/pwa/termproof.json",
         "title": "TermProof terms-compliance rail proof",
         "contract": "compact",
@@ -1074,8 +1140,8 @@
       }
     ],
     "summary": {
-      "total": 97,
-      "verified": 97,
+      "total": 103,
+      "verified": 103,
       "drift": 0,
       "absent": 0,
       "red": 0,
@@ -1083,8 +1149,8 @@
       "all_verified": true
     },
     "coverage": {
-      "stamped_on_disk": 98,
-      "registered": 97,
+      "stamped_on_disk": 104,
+      "registered": 103,
       "self_excluded": [
         {
           "path": "apps/pwa/proofindex.json",
@@ -1095,7 +1161,7 @@
       "complete": true
     },
     "contracts": {
-      "compact": 89,
+      "compact": 95,
       "spaced-utf8": 8
     }
   },
@@ -1149,5 +1215,5 @@
     "proofindex": "proofindex@1.2.0",
     "demo": "proofindex-demo@1.1.0"
   },
-  "sha256": "6c44501161bfb65839090fe1b4caa9f04070657de9912b01fb7d5ebeb82288a3"
+  "sha256": "80516d409e35316a0dc45d3882d2fa01062dfd91368c82c7b0fac4af02609579"
 }

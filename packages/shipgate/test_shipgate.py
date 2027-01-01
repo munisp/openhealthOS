@@ -338,3 +338,31 @@ class TestOpsEvidenceReport(unittest.TestCase):
         import shipgate
         rep = shipgate.ops_evidence_report()
         self.assertTrue(rep["draft"])
+
+
+class TestA11yReport(unittest.TestCase):
+    def test_report_through_a11ygate(self):
+        import shipgate
+        rep = shipgate.a11y_report()
+        self.assertTrue(rep["engine"].startswith("a11ygate:"))
+        self.assertEqual(rep["coverage"]["status"], "COVERED")
+        self.assertTrue(rep["passing_pair"]["aa_normal"])
+        self.assertIn("4.48", rep["named_failure"])
+
+    def test_report_is_draft(self):
+        import shipgate
+        self.assertTrue(shipgate.a11y_report()["draft"])
+
+
+class TestDesignReport(unittest.TestCase):
+    def test_report_through_designgate(self):
+        import shipgate
+        rep = shipgate.design_report()
+        self.assertTrue(rep["engine"].startswith("designgate:"))
+        self.assertEqual(rep["verified"]["status"], "VERIFIED")
+        self.assertIn("color-accent", rep["drift_refusal"])
+        self.assertTrue(rep["contrast"]["all_pass"])
+
+    def test_report_is_draft(self):
+        import shipgate
+        self.assertTrue(shipgate.design_report()["draft"])

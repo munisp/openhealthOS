@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OpenHealth Hub — every surface, one front door</title>
+<meta name="description" content="OpenHealth Hub — the unified front door: clinical surfaces, channels, and proof, one tap away, offline-first.">
+<meta name="theme-color" content="#1b5e20">
+<link rel="stylesheet" href="../design-tokens.css">
+<link rel="stylesheet" href="css/depth-theme.css">
+<link id="brandcss" rel="stylesheet" href="css/brand.cv.css">
+<style>
+  :root { --hub-accent: #1b5e20; --hub-warn: #8a5200; }
+  body { margin: 0; font-family: inherit; }
+  .hub-hero {
+    background: linear-gradient(135deg, var(--hub-accent) 0%, #0d3311 100%);
+    color: #fff; padding: 28px 20px 22px; border-radius: 0 0 18px 18px;
+  }
+  .hub-hero h1 { margin: 0 0 6px; font-size: 1.45rem; }
+  .hub-hero p { margin: 0; opacity: .92; font-size: .92rem; }
+  .hub-status { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .hub-pill {
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25);
+    padding: 4px 12px; border-radius: 999px; font-size: .78rem;
+  }
+  .hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 12px; padding: 18px; }
+  .hub-card {
+    display: block; text-decoration: none; color: #1a1a1a;
+    background: #fff; border: 1px solid #e3e3e3; border-radius: 14px;
+    padding: 16px 14px; min-height: 44px; /* WCAG target-size */
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .hub-card:focus-visible { outline: 3px solid var(--hub-accent); outline-offset: 2px; }
+  .hub-card:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,.1); }
+  .hub-card .ic { font-size: 1.35rem; }
+  .hub-card b { display: block; margin: 8px 0 4px; font-size: .95rem; color: #1a1a1a; }
+  .hub-card span { font-size: .78rem; color: #444; }
+  .hub-card .gap { color: var(--hub-warn); font-weight: 600; }
+  .hub-section { padding: 6px 18px 0; }
+  .hub-section h2 { font-size: 1.02rem; margin: 12px 0 4px; }
+  .hub-note { font-size: .8rem; color: #555; margin: 0 0 8px; }
+  @media (prefers-reduced-motion: reduce) {
+    .hub-card { transition: none; }
+    .hub-card:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div id="offline-banner" class="banner" role="status"></div>
+
+<header class="hub-hero">
+  <h1>OpenHealth Hub</h1>
+  <p>Every surface, one front door — offline-first, low-bandwidth, named gaps never hidden.</p>
+  <div class="hub-status" role="status" aria-live="polite">
+    <span class="hub-pill" id="net-pill">connectivity…</span>
+    <span class="hub-pill" id="proof-pill">proof…</span>
+    <span class="hub-pill" id="route-pill">routes…</span>
+  </div>
+</header>
+
+<main>
+  <section class="hub-section" aria-labelledby="t-surfaces">
+    <h2 id="t-surfaces">Clinical surfaces</h2>
+    <p class="hub-note">Reachability is computed by navgate — a page you cannot reach is a feature that does not exist.</p>
+  </section>
+  <div class="hub-grid" id="surface-grid" aria-busy="true">
+    <p id="loading-note">Loading surfaces…</p>
+  </div>
+
+  <section class="hub-section" aria-labelledby="t-channels">
+    <h2 id="t-channels">Channels — same refusal grammar everywhere</h2>
+    <p class="hub-note">Parity is computed by channelgate; gaps are named by channel and capability, never averaged.</p>
+  </section>
+  <div class="hub-grid" id="channel-grid"></div>
+
+  <section class="hub-section" aria-labelledby="t-proof">
+    <h2 id="t-proof">Proof</h2>
+    <p class="hub-note">This page fetches the navgate-stamped payload; the checksum is the contract.</p>
+  </section>
+  <div class="hub-grid" id="proof-grid"></div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const banner = $("offline-banner");
+const paintNet = () => {
+  const off = !navigator.onLine;
+  banner.textContent = off ? "OFFLINE — cached data; every action queues and replays." : "";
+  $("net-pill").textContent = off ? "offline — queueing" : "online";
+};
+addEventListener("online", paintNet);
+addEventListener("offline", paintNet);
+paintNet();
+
+const SURFACES = [
+  { code: "tasks", page: "./index.html#/tasks", ic: "✓", label: "Tasks", desc: "Ward work, prioritized" },
+  { code: "patients", page: "./index.html#/patients", ic: "◉", label: "Patients", desc: "Search, register, merge" },
+  { code: "encounters", page: "./index.html#/encounters", ic: "✚", label: "Encounters", desc: "Charting and orders" },
+  { code: "sync", page: "./index.html#/sync", ic: "↻", label: "Sync", desc: "Outbox, conflicts, replay" },
+  { code: "traveler", page: "./traveler.html", ic: "✈", label: "Traveler VHC", desc: "Verify health certificates" },
+  { code: "telemed", page: "./telemed.html", ic: "☎", label: "Telemed", desc: "Low-bandwidth consults" },
+  { code: "radiology", page: "./radiology.html", ic: "▣", label: "Radiology", desc: "Imaging worklist" },
+];
+const CHANNELS = [
+  { ic: "❖", label: "WhatsApp", href: "https://wa.me/", desc: "consent-proof · refusal-grammar · identity-proof · rich-media", gap: "offline-queue" },
+  { ic: "✱", label: "USSD", href: "tel:*123%23", desc: "consent-proof · refusal-grammar", gap: "identity-proof · offline-queue · rich-media" },
+  { ic: "☏", label: "Voice", href: "tel:", desc: "consent-proof · refusal-grammar · identity-proof", gap: "offline-queue · rich-media" },
+  { ic: "▣", label: "PWA", href: "./index.html", desc: "all five capabilities — the reference set", gap: null },
+];
+
+function renderSurfaces(payload) {
+  const routes = payload.adapter.routes;
+  const grid = $("surface-grid");
+  grid.setAttribute("aria-busy", "false");
+  grid.innerHTML = SURFACES.map((s) => {
+    const reachable = routes.includes(s.code);
+    return '<a class="hub-card" href="' + esc(s.page) + '">' +
+      '<div class="ic" aria-hidden="true">' + s.ic + "</div><b>" + esc(s.label) +
+      "</b><span>" + esc(s.desc) + (reachable ? "" : " — UNREACHABLE (named)") + "</span></a>";
+  }).join("");
+}
+
+function renderChannels() {
+  $("channel-grid").innerHTML = CHANNELS.map((c) =>
+    '<a class="hub-card" href="' + esc(c.href) + '">' +
+    '<div class="ic" aria-hidden="true">' + c.ic + "</div><b>" + esc(c.label) +
+    "</b><span>" + esc(c.desc) + "</span>" +
+    (c.gap ? '<span class="gap">gap (named): ' + esc(c.gap) + "</span>" : "") +
+    "</a>").join("");
+}
+
+function renderProof(p) {
+  $("proof-grid").innerHTML =
+    '<a class="hub-card" href="./navproof.html"><div class="ic" aria-hidden="true">⌘</div><b>NavProof</b><span>sha256 ' +
+    esc(p.sha256.slice(0, 12)) + "… · " + esc(p.adapter.route_count) + " routes ratified</span></a>" +
+    '<a class="hub-card" href="./a11yproof.html"><div class="ic" aria-hidden="true">♿</div><b>A11yProof</b><span>6 WCAG criteria · contrast floor 4.5 computed</span></a>' +
+    '<a class="hub-card" href="./stateproof.html"><div class="ic" aria-hidden="true">▤</div><b>StateProof</b><span>loading · empty · error · offline — named, never blank</span></a>';
+  $("proof-pill").textContent = "sha " + p.sha256.slice(0, 8) + "…";
+  $("route-pill").textContent = p.adapter.route_count + " routes";
+}
+
+function renderError(e) {
+  const grid = $("surface-grid");
+  grid.setAttribute("aria-busy", "false");
+  grid.innerHTML = '<div class="hub-card" role="alert"><b>Could not load proof payload</b><span>' +
+    esc(e) + " — the error state is a surface, not a blank panel.</span></div>";
+}
+
+fetch("./navproof.json", { cache: "no-store" })
+  .then((r) => r.json())
+  .then((p) => { renderSurfaces(p); renderChannels(); renderProof(p); })
+  .catch(renderError);
+</script>
+</body>
+</html>

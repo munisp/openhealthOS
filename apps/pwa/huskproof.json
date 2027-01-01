@@ -1,0 +1,219 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 74 (ADR-0156)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/appmarket"
+    ],
+    "posture": {
+      "declared_digests": false,
+      "non_deterministic_verify": false,
+      "overridden_counts": false,
+      "prose_absorbed": false,
+      "silent_rebundle": false,
+      "unratified_shells": false,
+      "unverified_bundles": false
+    },
+    "scope": "2 native shells; bundle digests byte-compared against the PWA \u2014 drift named by shell",
+    "shell_count": 2,
+    "shells": [
+      "android-shell",
+      "ios-shell"
+    ],
+    "version": "huskgate@1.0.0"
+  },
+  "demo": "huskproof-demo@1.0.0",
+  "doctrine": [
+    "a shell that bundles bytes it cannot prove wraps a rumor",
+    "the checksum is the contract",
+    "drift is named by shell, never re-bundled silently",
+    "shells are closed four-eyes data",
+    "digests are 64 hex, never prose",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "evidence": [
+        "2 native shells, each ratified by two named eyes \u2014 an unknown shell refuses NAMED"
+      ],
+      "fate": "green",
+      "name": "shells-are-closed-four-eyes-data",
+      "refusal": "huskgate refuses: unknown shell 'windows-shell' \u2014 absence is not a value; candidates: ['android-shell', 'ios-shell']",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "an undeclared shell refuses NAMED \u2014 prose is never absorbed"
+      ],
+      "fate": "green",
+      "name": "undeclared-shell-refuses",
+      "refusal": "huskgate refuses: undeclared shells ['vibes-shell'] \u2014 prose is never absorbed",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a digest is 64 hex chars \u2014 prose digests refuse"
+      ],
+      "fate": "green",
+      "name": "bad-digest-refuses",
+      "refusal": "huskgate refuses: bundle digest is 64 hex chars, not prose",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "the bundle digest byte-matches the PWA \u2014 the checksum is the contract"
+      ],
+      "fate": "green",
+      "name": "bundle-byte-identical-verified",
+      "result": {
+        "bundle_script": "apps/android-shell/bundle-pwa.sh",
+        "engine": "huskgate@1.0.0",
+        "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "identical": true,
+        "observed": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "shell": "android-shell",
+        "status": "VERIFIED"
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a drifting bundle is NAMED by shell \u2014 never re-bundled silently"
+      ],
+      "fate": "green",
+      "name": "drift-named-by-shell",
+      "result": {
+        "bundle_script": "apps/ios-shell/bundle-pwa.sh",
+        "engine": "huskgate@1.0.0",
+        "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "identical": false,
+        "named": "shell 'ios-shell' bundles bbbbbbbbbbbb\u2026 but the PWA is aaaaaaaaaaaa\u2026 \u2014 drift NAMED, rebundle refused",
+        "observed": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "shell": "ios-shell",
+        "status": "DRIFT"
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "fidelity of store-distributed binaries against these fixture digests is not independently verified here \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-store-binary-fidelity-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "appmarket verifies bundles and names drift THROUGH huskgate \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-appmarket-shell-integrity-report",
+      "report": {
+        "adopted_from_birth": "wave 74 (ADR-0156)",
+        "commits": 0,
+        "draft": true,
+        "drift": {
+          "bundle_script": "apps/ios-shell/bundle-pwa.sh",
+          "engine": "huskgate@1.0.0",
+          "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "identical": false,
+          "named": "shell 'ios-shell' bundles bbbbbbbbbbbb\u2026 but the PWA is aaaaaaaaaaaa\u2026 \u2014 drift NAMED, rebundle refused",
+          "observed": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "shell": "ios-shell",
+          "status": "DRIFT"
+        },
+        "engine": "huskgate:huskgate@1.0.0",
+        "verified": {
+          "drift": [],
+          "engine": "huskgate@1.0.0",
+          "shells": {
+            "android-shell": {
+              "bundle_script": "apps/android-shell/bundle-pwa.sh",
+              "engine": "huskgate@1.0.0",
+              "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "identical": true,
+              "observed": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "shell": "android-shell",
+              "status": "VERIFIED"
+            },
+            "ios-shell": {
+              "bundle_script": "apps/ios-shell/bundle-pwa.sh",
+              "engine": "huskgate@1.0.0",
+              "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "identical": true,
+              "observed": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "shell": "ios-shell",
+              "status": "VERIFIED"
+            }
+          },
+          "status": "VERIFIED"
+        }
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 74 (ADR-0156)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/appmarket"
+        ],
+        "posture": {
+          "declared_digests": false,
+          "non_deterministic_verify": false,
+          "overridden_counts": false,
+          "prose_absorbed": false,
+          "silent_rebundle": false,
+          "unratified_shells": false,
+          "unverified_bundles": false
+        },
+        "scope": "2 native shells; bundle digests byte-compared against the PWA \u2014 drift named by shell",
+        "shell_count": 2,
+        "shells": [
+          "android-shell",
+          "ios-shell"
+        ],
+        "version": "huskgate@1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2027-01-01T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "appmarket shell-integrity-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 closed shells; bundle digests byte-compared against the PWA",
+    "name": "huskgate-byte-compared-bundles",
+    "pattern": "declare, bundle, byte-compare \u2014 a shell that bundles bytes it cannot prove wraps a rumor",
+    "port": "packages/huskgate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "8801f75e803bcefc28e3b54f68d5162627177cf4780b5652b2d419976a2d2cfb",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "shells-are-closed-four-eyes-data",
+        "undeclared-shell-refuses",
+        "bad-digest-refuses",
+        "bundle-byte-identical-verified",
+        "drift-named-by-shell",
+        "live-store-binary-fidelity-unverified",
+        "adoption-real-appmarket-shell-integrity-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}

@@ -1,0 +1,263 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 74 (ADR-0154)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/shipgate"
+    ],
+    "pair_count": 3,
+    "posture": {
+      "declared_contrast": false,
+      "non_deterministic_digest": false,
+      "overridden_counts": false,
+      "prose_absorbed": false,
+      "silent_drift": false,
+      "ungoverned_tokens": false,
+      "unratified_tokens": false
+    },
+    "scope": "6 design tokens as four-eyes data; drift named by token; contrast verified THROUGH a11ygate",
+    "theme_digest": "eb1878996fa309c159850d74477e60981cbd9975497cf15616a01d25b33d660a",
+    "token_count": 6,
+    "tokens": [
+      "color-accent",
+      "color-ink",
+      "color-surface",
+      "color-warn",
+      "radius-md",
+      "space-md"
+    ],
+    "version": "designgate@1.0.0"
+  },
+  "demo": "designproof-demo@1.0.0",
+  "doctrine": [
+    "a theme you cannot re-derive is a rumor",
+    "the checksum is the contract",
+    "drift is named by token, never absorbed",
+    "contrast is verified THROUGH a11ygate",
+    "tokens are closed four-eyes data",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "evidence": [
+        "6 design tokens, each ratified by two named eyes \u2014 an unknown token refuses NAMED"
+      ],
+      "fate": "green",
+      "name": "tokens-are-closed-four-eyes-data",
+      "refusal": "designgate refuses: unknown token 'color-vibes' \u2014 absence is not a value; candidates: ['color-accent', 'color-ink', 'color-surface', 'color-warn', 'radius-md', 'space-md']",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "drift is NAMED by token \u2014 the checksum is the contract"
+      ],
+      "fate": "green",
+      "name": "theme-drift-named-by-token",
+      "refusal": "designgate refuses: theme drift NAMED by token: ['color-accent'] \u2014 the checksum is the contract",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "undeclared tokens refuse NAMED \u2014 prose is never absorbed"
+      ],
+      "fate": "green",
+      "name": "undeclared-token-refuses",
+      "refusal": "designgate refuses: undeclared tokens ['color-vibes'] \u2014 prose is never absorbed",
+      "severity": "green"
+    },
+    {
+      "digest": "eb1878996fa309c159850d74477e60981cbd9975497cf15616a01d25b33d660a",
+      "evidence": [
+        "the theme digest is computed over the canonical token set \u2014 byte-identical across runs"
+      ],
+      "fate": "green",
+      "name": "digest-byte-identical-across-runs",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "every token contrast pair is gated THROUGH a11ygate \u2014 a seam adopted by its own estate"
+      ],
+      "fate": "green",
+      "name": "contrast-through-a11ygate-seam",
+      "report": {
+        "all_pass": true,
+        "checks": [
+          {
+            "aa_normal": true,
+            "bg": "#ffffff",
+            "fg": "#1a1a1a",
+            "floor": 4.5,
+            "pair": [
+              "color-ink",
+              "color-surface"
+            ],
+            "ratio": 17.4
+          },
+          {
+            "aa_normal": true,
+            "bg": "#ffffff",
+            "fg": "#1b5e20",
+            "floor": 4.5,
+            "pair": [
+              "color-accent",
+              "color-surface"
+            ],
+            "ratio": 7.87
+          },
+          {
+            "aa_normal": true,
+            "bg": "#ffffff",
+            "fg": "#8a5200",
+            "floor": 4.5,
+            "pair": [
+              "color-warn",
+              "color-surface"
+            ],
+            "ratio": 6.39
+          }
+        ],
+        "engine": "designgate@1.0.0 via a11ygate@1.0.0"
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "fidelity of token ratios against live rendered pixels on real devices is not independently verified here \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-rendered-contrast-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "shipgate verifies the theme and names drift THROUGH designgate \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-shipgate-design-report",
+      "report": {
+        "adopted_from_birth": "wave 74 (ADR-0154)",
+        "commits": 0,
+        "contrast": {
+          "all_pass": true,
+          "checks": [
+            {
+              "aa_normal": true,
+              "bg": "#ffffff",
+              "fg": "#1a1a1a",
+              "floor": 4.5,
+              "pair": [
+                "color-ink",
+                "color-surface"
+              ],
+              "ratio": 17.4
+            },
+            {
+              "aa_normal": true,
+              "bg": "#ffffff",
+              "fg": "#1b5e20",
+              "floor": 4.5,
+              "pair": [
+                "color-accent",
+                "color-surface"
+              ],
+              "ratio": 7.87
+            },
+            {
+              "aa_normal": true,
+              "bg": "#ffffff",
+              "fg": "#8a5200",
+              "floor": 4.5,
+              "pair": [
+                "color-warn",
+                "color-surface"
+              ],
+              "ratio": 6.39
+            }
+          ],
+          "engine": "designgate@1.0.0 via a11ygate@1.0.0"
+        },
+        "draft": true,
+        "drift_refusal": "designgate refuses: theme drift NAMED by token: ['color-accent'] \u2014 the checksum is the contract",
+        "engine": "designgate:designgate@1.0.0",
+        "verified": {
+          "digest": "eb1878996fa309c159850d74477e60981cbd9975497cf15616a01d25b33d660a",
+          "engine": "designgate@1.0.0",
+          "status": "VERIFIED",
+          "tokens": 6
+        }
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 74 (ADR-0154)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/shipgate"
+        ],
+        "pair_count": 3,
+        "posture": {
+          "declared_contrast": false,
+          "non_deterministic_digest": false,
+          "overridden_counts": false,
+          "prose_absorbed": false,
+          "silent_drift": false,
+          "ungoverned_tokens": false,
+          "unratified_tokens": false
+        },
+        "scope": "6 design tokens as four-eyes data; drift named by token; contrast verified THROUGH a11ygate",
+        "theme_digest": "eb1878996fa309c159850d74477e60981cbd9975497cf15616a01d25b33d660a",
+        "token_count": 6,
+        "tokens": [
+          "color-accent",
+          "color-ink",
+          "color-surface",
+          "color-warn",
+          "radius-md",
+          "space-md"
+        ],
+        "version": "designgate@1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2027-01-01T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "shipgate design-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 closed tokens; digest computed over the canonical set; contrast THROUGH a11ygate",
+    "name": "designgate-canonical-theme",
+    "pattern": "declare, digest, verify \u2014 a theme you cannot re-derive is a rumor",
+    "port": "packages/designgate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "45cc936ce522c99113ad600df597dc88bae0871e07af46fab0afa5257007fd89",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "tokens-are-closed-four-eyes-data",
+        "theme-drift-named-by-token",
+        "undeclared-token-refuses",
+        "digest-byte-identical-across-runs",
+        "contrast-through-a11ygate-seam",
+        "live-rendered-contrast-unverified",
+        "adoption-real-shipgate-design-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}

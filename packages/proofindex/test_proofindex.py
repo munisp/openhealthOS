@@ -106,8 +106,8 @@ class TestVerifyAllRealTree(unittest.TestCase):
 
     def test_every_payload_verified(self):
         report = verify_all(root=REPO_ROOT, generated_at="T")
-        self.assertEqual(report["summary"]["total"], 97)
-        self.assertEqual(report["summary"]["verified"], 97)
+        self.assertEqual(report["summary"]["total"], 103)
+        self.assertEqual(report["summary"]["verified"], 103)
         self.assertTrue(report["summary"]["all_verified"])
         for v in report["payloads"]:
             self.assertEqual(v["status"], "verified", v["path"])
@@ -115,7 +115,7 @@ class TestVerifyAllRealTree(unittest.TestCase):
     def test_contract_census(self):
         report = verify_all(root=REPO_ROOT, generated_at="T")
         self.assertEqual(report["contracts"],
-                         {"compact": 89, "spaced-utf8": 8})
+                         {"compact": 95, "spaced-utf8": 8})
 
     def test_absent_is_stated_not_raised(self):
         ghost = {"path": "apps/pwa/definitely-not-here.json",
@@ -157,7 +157,7 @@ class TestDemoProofindex(unittest.TestCase):
         self.assertTrue(p["flags"]["all_verified"])
         self.assertTrue(p["flags"]["coverage_complete"])
         self.assertTrue(p["flags"]["drills_named"])
-        self.assertEqual(len(p["registry"]["payloads"]), 97)
+        self.assertEqual(len(p["registry"]["payloads"]), 103)
         self.assertEqual({d["verdict"] for d in p["drills"]},
                          {"drift", "non-canonical-stamp",
                           "contract-mismatch", "absent",
@@ -417,6 +417,18 @@ EXPORTERS = [
      _MEM % "__import__('demo_distproof').run_demo()"),
     ("opsproof", "packages/opsgate",
      _MEM % "__import__('demo_opsproof').run_demo()"),
+    ("a11yproof", "packages/a11ygate",
+     _MEM % "__import__('demo_a11yproof').run_demo()"),
+    ("designproof", "packages/designgate",
+     _MEM % "__import__('demo_designproof').run_demo()"),
+    ("chanproof", "packages/channelgate",
+     _MEM % "__import__('demo_chanproof').run_demo()"),
+    ("huskproof", "packages/huskgate",
+     _MEM % "__import__('demo_huskproof').run_demo()"),
+    ("navproof", "packages/navgate",
+     _MEM % "__import__('demo_navproof').run_demo()"),
+    ("stateproof", "packages/stategate",
+     _MEM % "__import__('demo_stateproof').run_demo()"),
     ("termproof", "packages/termgate",
      _MEM % "__import__('demo_termgate').run_demo()"),
     ("portal", "packages/ips",
@@ -717,3 +729,18 @@ class TestCompliancePackReport(unittest.TestCase):
         import proofindex
         rep = proofindex.compliance_pack_report()
         self.assertIn("breach-notification", rep["hole_refusal"])
+
+
+class TestSurfaceReport(unittest.TestCase):
+    def test_report_through_navgate(self):
+        import proofindex
+        rep = proofindex.surface_report()
+        self.assertTrue(rep["engine"].startswith("navgate:"))
+        self.assertEqual(rep["reachable"]["status"],
+                         "REACHABLE")
+        self.assertIn("narnia", rep["orphan_refusal"])
+
+    def test_report_is_draft(self):
+        import proofindex
+        rep = proofindex.surface_report()
+        self.assertTrue(rep["draft"])

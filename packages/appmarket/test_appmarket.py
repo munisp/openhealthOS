@@ -179,3 +179,18 @@ class TestDistributionReport(unittest.TestCase):
         import appmarket
         rep = appmarket.distribution_report()
         self.assertTrue(rep["draft"])
+
+
+class TestShellIntegrityReport(unittest.TestCase):
+    def test_report_through_huskgate(self):
+        import appmarket
+        rep = appmarket.shell_integrity_report()
+        self.assertTrue(rep["engine"].startswith("huskgate:"))
+        self.assertEqual(rep["verified"]["status"], "VERIFIED")
+        self.assertFalse(rep["drift"]["identical"])
+        self.assertIn("ios-shell", rep["drift"]["named"])
+
+    def test_report_is_draft(self):
+        import appmarket
+        rep = appmarket.shell_integrity_report()
+        self.assertTrue(rep["draft"])

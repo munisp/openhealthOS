@@ -226,3 +226,20 @@ def disclosure_limit_report():
             "over_disclosure": over,
             "within_allowance": clean,
             "adopted_from_birth": limitgate.ADOPTED_FROM_BIRTH}
+
+
+def surface_states_report():
+    """Surface-state report — computed THROUGH stategate
+    (ADR-0158). Hub and tasks hold all four states; the
+    traveler surface's missing offline state is NAMED —
+    never a blank panel."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "stategate"))
+    import stategate
+    audit = stategate.audit_all()
+    hub = stategate.audit_surface("hub")
+    return {"engine": "stategate:" + stategate.VERSION,
+            "draft": True, "commits": 0,
+            "audit": audit,
+            "hub": hub,
+            "adopted_from_birth": stategate.ADOPTED_FROM_BIRTH}

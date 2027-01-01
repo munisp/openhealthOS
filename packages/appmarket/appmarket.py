@@ -235,3 +235,24 @@ def distribution_report():
             "within_floor": lean,
             "breach": breach,
             "adopted_from_birth": distgate.ADOPTED_FROM_BIRTH}
+
+
+def shell_integrity_report():
+    """Shell-integrity report — computed THROUGH huskgate
+    (ADR-0156). Both native shells verify byte-identical
+    against the fixture PWA digest; a drifted ios bundle is
+    NAMED by shell, never re-bundled silently."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "huskgate"))
+    import huskgate
+    digest = "a" * 64
+    other = "b" * 64
+    verified = huskgate.audit_shells(
+        {"android-shell": {"pwa": digest, "bundle": digest},
+         "ios-shell": {"pwa": digest, "bundle": digest}})
+    drift = huskgate.verify_bundle("ios-shell", digest, other)
+    return {"engine": "huskgate:" + huskgate.VERSION,
+            "draft": True, "commits": 0,
+            "verified": verified,
+            "drift": drift,
+            "adopted_from_birth": huskgate.ADOPTED_FROM_BIRTH}

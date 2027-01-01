@@ -143,3 +143,18 @@ class TestDisclosureLimitReport(unittest.TestCase):
         self.assertIn("wave 72",
                       xrelease.disclosure_limit_report()[
                           "adopted_from_birth"])
+
+
+class TestSurfaceStatesReport(unittest.TestCase):
+    def test_report_through_stategate(self):
+        import xrelease
+        rep = xrelease.surface_states_report()
+        self.assertTrue(rep["engine"].startswith("stategate:"))
+        self.assertEqual(rep["audit"]["gapped_surfaces"],
+                         ["traveler"])
+        self.assertEqual(rep["hub"]["status"], "COVERED")
+
+    def test_report_is_draft(self):
+        import xrelease
+        rep = xrelease.surface_states_report()
+        self.assertTrue(rep["draft"])

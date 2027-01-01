@@ -1,0 +1,426 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 74 (ADR-0155)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/travelpass"
+    ],
+    "capabilities": [
+      "consent-proof",
+      "identity-proof",
+      "offline-queue",
+      "refusal-grammar",
+      "rich-media"
+    ],
+    "capability_count": 5,
+    "channel_count": 4,
+    "channels": [
+      "pwa",
+      "ussd",
+      "voice",
+      "whatsapp"
+    ],
+    "posture": {
+      "asserts_parity": false,
+      "averaged_scores": false,
+      "non_deterministic_parity": false,
+      "overridden_counts": false,
+      "silent_gaps": false,
+      "undeclared_capabilities": false,
+      "unratified_channels": false
+    },
+    "scope": "4 channels \u00d7 5 capabilities; parity computed; gaps named by channel and capability",
+    "version": "channelgate@1.0.0"
+  },
+  "demo": "chanproof-demo@1.0.0",
+  "doctrine": [
+    "a patient on USSD deserves the same refusal grammar",
+    "parity is computed, never asserted",
+    "gaps are named by channel and capability",
+    "feature claims are evidence, not marketing",
+    "channels are closed four-eyes data",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "evidence": [
+        "4 channels \u00d7 5 capabilities, each ratified by two named eyes \u2014 an unknown channel refuses NAMED"
+      ],
+      "fate": "green",
+      "name": "channels-are-closed-four-eyes-data",
+      "refusal": "channelgate refuses: unknown channel 'smoke-signals' \u2014 absence is not a value; candidates: ['pwa', 'ussd', 'voice', 'whatsapp']",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "parity gaps are NAMED by channel and capability \u2014 never averaged into a score"
+      ],
+      "fate": "green",
+      "name": "gaps-named-by-channel-capability",
+      "report": {
+        "channels": {
+          "pwa": {
+            "capabilities": [
+              "consent-proof",
+              "identity-proof",
+              "offline-queue",
+              "refusal-grammar",
+              "rich-media"
+            ],
+            "gaps": [],
+            "status": "FULL"
+          },
+          "ussd": {
+            "capabilities": [
+              "consent-proof",
+              "refusal-grammar"
+            ],
+            "gaps": [
+              "identity-proof",
+              "offline-queue",
+              "rich-media"
+            ],
+            "status": "GAPPED"
+          },
+          "voice": {
+            "capabilities": [
+              "consent-proof",
+              "identity-proof",
+              "refusal-grammar"
+            ],
+            "gaps": [
+              "offline-queue",
+              "rich-media"
+            ],
+            "status": "GAPPED"
+          },
+          "whatsapp": {
+            "capabilities": [
+              "consent-proof",
+              "identity-proof",
+              "refusal-grammar",
+              "rich-media"
+            ],
+            "gaps": [
+              "offline-queue"
+            ],
+            "status": "GAPPED"
+          }
+        },
+        "engine": "channelgate@1.0.0",
+        "gap_names": {
+          "ussd": [
+            "identity-proof",
+            "offline-queue",
+            "rich-media"
+          ],
+          "voice": [
+            "offline-queue",
+            "rich-media"
+          ],
+          "whatsapp": [
+            "offline-queue"
+          ]
+        },
+        "gapped_channels": [
+          "ussd",
+          "voice",
+          "whatsapp"
+        ],
+        "reference": [
+          "consent-proof",
+          "identity-proof",
+          "offline-queue",
+          "refusal-grammar",
+          "rich-media"
+        ]
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "an undeclared capability refuses NAMED \u2014 feature claims are evidence, not marketing"
+      ],
+      "fate": "green",
+      "name": "undeclared-capability-refuses",
+      "refusal": "channelgate refuses: undeclared capability 'telepathy' \u2014 candidates: ['consent-proof', 'identity-proof', 'offline-queue', 'refusal-grammar', 'rich-media']",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "parity is COMPUTED from the registry \u2014 the PWA reference set, gaps derived never declared"
+      ],
+      "fate": "green",
+      "name": "parity-computed-not-asserted",
+      "report": {
+        "channels": {
+          "pwa": {
+            "capabilities": [
+              "consent-proof",
+              "identity-proof",
+              "offline-queue",
+              "refusal-grammar",
+              "rich-media"
+            ],
+            "gaps": [],
+            "status": "FULL"
+          },
+          "ussd": {
+            "capabilities": [
+              "consent-proof",
+              "refusal-grammar"
+            ],
+            "gaps": [
+              "identity-proof",
+              "offline-queue",
+              "rich-media"
+            ],
+            "status": "GAPPED"
+          },
+          "voice": {
+            "capabilities": [
+              "consent-proof",
+              "identity-proof",
+              "refusal-grammar"
+            ],
+            "gaps": [
+              "offline-queue",
+              "rich-media"
+            ],
+            "status": "GAPPED"
+          },
+          "whatsapp": {
+            "capabilities": [
+              "consent-proof",
+              "identity-proof",
+              "refusal-grammar",
+              "rich-media"
+            ],
+            "gaps": [
+              "offline-queue"
+            ],
+            "status": "GAPPED"
+          }
+        },
+        "engine": "channelgate@1.0.0",
+        "gap_names": {
+          "ussd": [
+            "identity-proof",
+            "offline-queue",
+            "rich-media"
+          ],
+          "voice": [
+            "offline-queue",
+            "rich-media"
+          ],
+          "whatsapp": [
+            "offline-queue"
+          ]
+        },
+        "gapped_channels": [
+          "ussd",
+          "voice",
+          "whatsapp"
+        ],
+        "reference": [
+          "consent-proof",
+          "identity-proof",
+          "offline-queue",
+          "refusal-grammar",
+          "rich-media"
+        ]
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a channel claiming a capability it does not hold refuses NAMED \u2014 never implied"
+      ],
+      "fate": "green",
+      "name": "unheld-claim-refuses-named",
+      "refusal": "channelgate refuses: channel 'ussd' does not hold 'rich-media' \u2014 the claim is refused NAMED, never implied",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "behavior against live Meta WhatsApp and telco USSD gateways is not independently verified here \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-gateway-behavior-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "travelpass computes parity and refuses unheld claims THROUGH channelgate \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-travelpass-channel-parity-report",
+      "report": {
+        "adopted_from_birth": "wave 74 (ADR-0155)",
+        "commits": 0,
+        "draft": true,
+        "engine": "channelgate:channelgate@1.0.0",
+        "held": {
+          "capability": "refusal-grammar",
+          "channel": "ussd",
+          "engine": "channelgate@1.0.0",
+          "status": "HELD"
+        },
+        "parity": {
+          "channels": {
+            "pwa": {
+              "capabilities": [
+                "consent-proof",
+                "identity-proof",
+                "offline-queue",
+                "refusal-grammar",
+                "rich-media"
+              ],
+              "gaps": [],
+              "status": "FULL"
+            },
+            "ussd": {
+              "capabilities": [
+                "consent-proof",
+                "refusal-grammar"
+              ],
+              "gaps": [
+                "identity-proof",
+                "offline-queue",
+                "rich-media"
+              ],
+              "status": "GAPPED"
+            },
+            "voice": {
+              "capabilities": [
+                "consent-proof",
+                "identity-proof",
+                "refusal-grammar"
+              ],
+              "gaps": [
+                "offline-queue",
+                "rich-media"
+              ],
+              "status": "GAPPED"
+            },
+            "whatsapp": {
+              "capabilities": [
+                "consent-proof",
+                "identity-proof",
+                "refusal-grammar",
+                "rich-media"
+              ],
+              "gaps": [
+                "offline-queue"
+              ],
+              "status": "GAPPED"
+            }
+          },
+          "engine": "channelgate@1.0.0",
+          "gap_names": {
+            "ussd": [
+              "identity-proof",
+              "offline-queue",
+              "rich-media"
+            ],
+            "voice": [
+              "offline-queue",
+              "rich-media"
+            ],
+            "whatsapp": [
+              "offline-queue"
+            ]
+          },
+          "gapped_channels": [
+            "ussd",
+            "voice",
+            "whatsapp"
+          ],
+          "reference": [
+            "consent-proof",
+            "identity-proof",
+            "offline-queue",
+            "refusal-grammar",
+            "rich-media"
+          ]
+        },
+        "refusal": "channelgate refuses: channel 'ussd' does not hold 'rich-media' \u2014 the claim is refused NAMED, never implied"
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 74 (ADR-0155)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/travelpass"
+        ],
+        "capabilities": [
+          "consent-proof",
+          "identity-proof",
+          "offline-queue",
+          "refusal-grammar",
+          "rich-media"
+        ],
+        "capability_count": 5,
+        "channel_count": 4,
+        "channels": [
+          "pwa",
+          "ussd",
+          "voice",
+          "whatsapp"
+        ],
+        "posture": {
+          "asserts_parity": false,
+          "averaged_scores": false,
+          "non_deterministic_parity": false,
+          "overridden_counts": false,
+          "silent_gaps": false,
+          "undeclared_capabilities": false,
+          "unratified_channels": false
+        },
+        "scope": "4 channels \u00d7 5 capabilities; parity computed; gaps named by channel and capability",
+        "version": "channelgate@1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2027-01-01T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "travelpass vhchannel channel-parity-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 closed channels; parity computed; gaps named by capability",
+    "name": "channelgate-computed-parity",
+    "pattern": "declare, compute, name \u2014 a patient on USSD deserves the same refusal grammar as a patient on glass",
+    "port": "packages/channelgate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "8f42ce1ad851dae47e63394619f945c0c3ccff056f57a3aa3584108a25c8b41b",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "channels-are-closed-four-eyes-data",
+        "gaps-named-by-channel-capability",
+        "undeclared-capability-refuses",
+        "parity-computed-not-asserted",
+        "unheld-claim-refuses-named",
+        "live-gateway-behavior-unverified",
+        "adoption-real-travelpass-channel-parity-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}

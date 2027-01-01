@@ -1,0 +1,331 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 74 (ADR-0158)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/xrelease"
+    ],
+    "posture": {
+      "blank_panels": false,
+      "non_deterministic_audit": false,
+      "overridden_counts": false,
+      "prose_absorbed": false,
+      "silent_missing_states": false,
+      "undeclared_states": false,
+      "unratified_surfaces": false
+    },
+    "scope": "4 states \u00d7 3 surfaces; missing states named, never blank panels",
+    "state_count": 4,
+    "states": [
+      "empty",
+      "error",
+      "loading",
+      "offline"
+    ],
+    "surface_count": 3,
+    "surfaces": [
+      "hub",
+      "tasks",
+      "traveler"
+    ],
+    "version": "stategate@1.0.0"
+  },
+  "demo": "stateproof-demo@1.0.0",
+  "doctrine": [
+    "world-class UX is defined by its worst states",
+    "coverage is computed, never asserted",
+    "a missing state is named, never a blank panel",
+    "states are closed four-eyes data",
+    "every surface declares its worst states",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "evidence": [
+        "4 states \u00d7 3 surfaces, each ratified by two named eyes \u2014 an unknown surface refuses NAMED"
+      ],
+      "fate": "green",
+      "name": "states-are-closed-four-eyes-data",
+      "refusal": "stategate refuses: unknown surface 'narnia' \u2014 absence is not a value; candidates: ['hub', 'tasks', 'traveler']",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a missing state is NAMED \u2014 never rendered as a blank panel"
+      ],
+      "fate": "green",
+      "name": "missing-state-named",
+      "result": {
+        "engine": "stategate@1.0.0",
+        "held": [
+          "empty",
+          "error",
+          "loading"
+        ],
+        "missing": [
+          "offline"
+        ],
+        "status": "GAPPED",
+        "surface": "traveler"
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "absence is not a value \u2014 an unknown surface refuses NAMED"
+      ],
+      "fate": "green",
+      "name": "unknown-surface-refuses",
+      "refusal": "stategate refuses: unknown surface 'narnia' \u2014 absence is not a value; candidates: ['hub', 'tasks', 'traveler']",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "coverage is COMPUTED against the closed state set \u2014 never asserted"
+      ],
+      "fate": "green",
+      "name": "covered-surfaces-computed",
+      "result": {
+        "hub": {
+          "engine": "stategate@1.0.0",
+          "held": [
+            "empty",
+            "error",
+            "loading",
+            "offline"
+          ],
+          "missing": [],
+          "status": "COVERED",
+          "surface": "hub"
+        },
+        "tasks": {
+          "engine": "stategate@1.0.0",
+          "held": [
+            "empty",
+            "error",
+            "loading",
+            "offline"
+          ],
+          "missing": [],
+          "status": "COVERED",
+          "surface": "tasks"
+        }
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "the estate audit names every gap by surface and state"
+      ],
+      "fate": "green",
+      "name": "audit-all-names-gaps",
+      "report": {
+        "engine": "stategate@1.0.0",
+        "gap_names": {
+          "traveler": [
+            "offline"
+          ]
+        },
+        "gapped_surfaces": [
+          "traveler"
+        ],
+        "surfaces": {
+          "hub": {
+            "engine": "stategate@1.0.0",
+            "held": [
+              "empty",
+              "error",
+              "loading",
+              "offline"
+            ],
+            "missing": [],
+            "status": "COVERED",
+            "surface": "hub"
+          },
+          "tasks": {
+            "engine": "stategate@1.0.0",
+            "held": [
+              "empty",
+              "error",
+              "loading",
+              "offline"
+            ],
+            "missing": [],
+            "status": "COVERED",
+            "surface": "tasks"
+          },
+          "traveler": {
+            "engine": "stategate@1.0.0",
+            "held": [
+              "empty",
+              "error",
+              "loading"
+            ],
+            "missing": [
+              "offline"
+            ],
+            "status": "GAPPED",
+            "surface": "traveler"
+          }
+        }
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "fidelity of declared states against live device behavior (low bandwidth, killed processes) is not independently verified here \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-device-state-coverage-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "xrelease audits surface states THROUGH stategate \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-xrelease-surface-states-report",
+      "report": {
+        "adopted_from_birth": "wave 74 (ADR-0158)",
+        "audit": {
+          "engine": "stategate@1.0.0",
+          "gap_names": {
+            "traveler": [
+              "offline"
+            ]
+          },
+          "gapped_surfaces": [
+            "traveler"
+          ],
+          "surfaces": {
+            "hub": {
+              "engine": "stategate@1.0.0",
+              "held": [
+                "empty",
+                "error",
+                "loading",
+                "offline"
+              ],
+              "missing": [],
+              "status": "COVERED",
+              "surface": "hub"
+            },
+            "tasks": {
+              "engine": "stategate@1.0.0",
+              "held": [
+                "empty",
+                "error",
+                "loading",
+                "offline"
+              ],
+              "missing": [],
+              "status": "COVERED",
+              "surface": "tasks"
+            },
+            "traveler": {
+              "engine": "stategate@1.0.0",
+              "held": [
+                "empty",
+                "error",
+                "loading"
+              ],
+              "missing": [
+                "offline"
+              ],
+              "status": "GAPPED",
+              "surface": "traveler"
+            }
+          }
+        },
+        "commits": 0,
+        "draft": true,
+        "engine": "stategate:stategate@1.0.0",
+        "hub": {
+          "engine": "stategate@1.0.0",
+          "held": [
+            "empty",
+            "error",
+            "loading",
+            "offline"
+          ],
+          "missing": [],
+          "status": "COVERED",
+          "surface": "hub"
+        }
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 74 (ADR-0158)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/xrelease"
+        ],
+        "posture": {
+          "blank_panels": false,
+          "non_deterministic_audit": false,
+          "overridden_counts": false,
+          "prose_absorbed": false,
+          "silent_missing_states": false,
+          "undeclared_states": false,
+          "unratified_surfaces": false
+        },
+        "scope": "4 states \u00d7 3 surfaces; missing states named, never blank panels",
+        "state_count": 4,
+        "states": [
+          "empty",
+          "error",
+          "loading",
+          "offline"
+        ],
+        "surface_count": 3,
+        "surfaces": [
+          "hub",
+          "tasks",
+          "traveler"
+        ],
+        "version": "stategate@1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2027-01-01T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "xrelease surface-states-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 closed states; coverage computed; missing states named",
+    "name": "stategate-computed-state-coverage",
+    "pattern": "declare, cover, name \u2014 world-class UX is defined by its worst states",
+    "port": "packages/stategate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "62c7f3fed1ada69be73afc15596edfcae536f9fd515c68a8ea7f59307249ee5a",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "states-are-closed-four-eyes-data",
+        "missing-state-named",
+        "unknown-surface-refuses",
+        "covered-surfaces-computed",
+        "audit-all-names-gaps",
+        "live-device-state-coverage-unverified",
+        "adoption-real-xrelease-surface-states-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}

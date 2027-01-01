@@ -151,3 +151,27 @@ def verify_by_code(vreg, *, cover_ref, day, lane):
 
 def report():
     return {"version": CHANNEL_VERSION, "states": len(STATES)}
+
+
+def channel_parity_report():
+    """Channel parity report — computed THROUGH channelgate
+    (ADR-0155). Parity across pwa/whatsapp/ussd/voice is
+    COMPUTED; gaps are NAMED by channel and capability, and
+    a ussd rich-media claim refuses NAMED."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "channelgate"))
+    import channelgate
+    parity = channelgate.parity_report()
+    held = channelgate.assert_capability("ussd",
+                                         "refusal-grammar")
+    refusal = None
+    try:
+        channelgate.assert_capability("ussd", "rich-media")
+    except channelgate.ChannelError as exc:
+        refusal = str(exc)
+    return {"engine": "channelgate:" + channelgate.VERSION,
+            "draft": True, "commits": 0,
+            "parity": parity,
+            "held": held,
+            "refusal": refusal,
+            "adopted_from_birth": channelgate.ADOPTED_FROM_BIRTH}

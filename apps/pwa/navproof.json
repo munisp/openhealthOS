@@ -1,0 +1,226 @@
+{
+  "adapter": {
+    "adopted_from_birth": "wave 74 (ADR-0157)",
+    "adopter_count": 1,
+    "adopters": [
+      "packages/proofindex"
+    ],
+    "hub": "hub",
+    "posture": {
+      "dead_routes": false,
+      "non_deterministic_audit": false,
+      "overridden_counts": false,
+      "prose_absorbed": false,
+      "silent_orphans": false,
+      "unratified_routes": false,
+      "unregistered_surfaces": false
+    },
+    "route_count": 8,
+    "routes": [
+      "encounters",
+      "hub",
+      "patients",
+      "radiology",
+      "sync",
+      "tasks",
+      "telemed",
+      "traveler"
+    ],
+    "scope": "8 user surfaces as four-eyes data; orphan links refuse named; unreachable routes named",
+    "version": "navgate@1.0.0"
+  },
+  "demo": "navproof-demo@1.0.0",
+  "doctrine": [
+    "a page you cannot reach is a feature that does not exist",
+    "reachability is computed, never asserted",
+    "orphan links refuse named",
+    "the hub is the one front door",
+    "routes are closed four-eyes data",
+    "absence is not a value"
+  ],
+  "drills": [
+    {
+      "evidence": [
+        "8 user surfaces, each ratified by two named eyes \u2014 an unknown route refuses NAMED"
+      ],
+      "fate": "green",
+      "name": "routes-are-closed-four-eyes-data",
+      "refusal": "navgate refuses: unknown route 'narnia' \u2014 absence is not a value; candidates: ['encounters', 'hub', 'patients', 'radiology', 'sync', 'tasks', 'telemed', 'traveler']",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "an orphan link refuses NAMED \u2014 a page you cannot reach is a feature that does not exist"
+      ],
+      "fate": "green",
+      "name": "orphan-link-refuses-named",
+      "refusal": "navgate refuses: orphan links NAMED: ['narnia'] \u2014 a page you cannot reach is a feature that does not exist",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "a registered route no link reaches is NAMED unreachable \u2014 never silently dropped"
+      ],
+      "fate": "green",
+      "name": "unreachable-route-named",
+      "result": {
+        "engine": "navgate@1.0.0",
+        "hub": "hub",
+        "linked": [
+          "encounters",
+          "patients",
+          "radiology",
+          "sync",
+          "tasks",
+          "traveler"
+        ],
+        "status": "GAPPED",
+        "unreachable": [
+          "telemed"
+        ]
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "the hub is the one front door \u2014 every surface reachable in one tap"
+      ],
+      "fate": "green",
+      "name": "hub-front-door-reachable",
+      "result": {
+        "engine": "navgate@1.0.0",
+        "hub": "hub",
+        "linked": [
+          "encounters",
+          "patients",
+          "radiology",
+          "sync",
+          "tasks",
+          "telemed",
+          "traveler"
+        ],
+        "status": "REACHABLE",
+        "unreachable": []
+      },
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "links are declared data \u2014 prose refuses"
+      ],
+      "fate": "green",
+      "name": "prose-links-refuse",
+      "refusal": "navgate refuses: links are declared data, not prose",
+      "severity": "green"
+    },
+    {
+      "evidence": [
+        "fidelity of this audit against live user navigation flows is not independently verified here \u2014 stated, never claimed"
+      ],
+      "fate": "amber",
+      "name": "live-user-navigation-flows-unverified",
+      "severity": "amber"
+    },
+    {
+      "evidence": [
+        "proofindex audits reachability THROUGH navgate \u2014 adopted from birth"
+      ],
+      "fate": "green",
+      "name": "adoption-real-proofindex-surface-report",
+      "report": {
+        "adopted_from_birth": "wave 74 (ADR-0157)",
+        "commits": 0,
+        "draft": true,
+        "engine": "navgate:navgate@1.0.0",
+        "orphan_refusal": "navgate refuses: orphan links NAMED: ['narnia'] \u2014 a page you cannot reach is a feature that does not exist",
+        "reachable": {
+          "engine": "navgate@1.0.0",
+          "hub": "hub",
+          "linked": [
+            "encounters",
+            "patients",
+            "radiology",
+            "sync",
+            "tasks",
+            "telemed",
+            "traveler"
+          ],
+          "status": "REACHABLE",
+          "unreachable": []
+        }
+      },
+      "severity": "green"
+    },
+    {
+      "census": {
+        "adopted_from_birth": "wave 74 (ADR-0157)",
+        "adopter_count": 1,
+        "adopters": [
+          "packages/proofindex"
+        ],
+        "hub": "hub",
+        "posture": {
+          "dead_routes": false,
+          "non_deterministic_audit": false,
+          "overridden_counts": false,
+          "prose_absorbed": false,
+          "silent_orphans": false,
+          "unratified_routes": false,
+          "unregistered_surfaces": false
+        },
+        "route_count": 8,
+        "routes": [
+          "encounters",
+          "hub",
+          "patients",
+          "radiology",
+          "sync",
+          "tasks",
+          "telemed",
+          "traveler"
+        ],
+        "scope": "8 user surfaces as four-eyes data; orphan links refuse named; unreachable routes named",
+        "version": "navgate@1.0.0"
+      },
+      "fate": "green",
+      "name": "census",
+      "severity": "green"
+    }
+  ],
+  "generated_at": "2027-01-01T00:00:00Z",
+  "mechanism": {
+    "adopted_by": "proofindex surface-report \u2014 first site, from the rail's demo wave",
+    "engine": "stdlib-exact \u2014 closed routes; reachability computed; orphans refuse named",
+    "name": "navgate-computed-reachability",
+    "pattern": "declare, link, audit \u2014 a page you cannot reach is a feature that does not exist",
+    "port": "packages/navgate"
+  },
+  "self_integrity": {
+    "contract": "compact"
+  },
+  "sha256": "13024b87d760120bf2953f164474e03c787e394c7cd488dd69d2dfa807dc6e72",
+  "source": {
+    "truth": {
+      "drill_names": [
+        "routes-are-closed-four-eyes-data",
+        "orphan-link-refuses-named",
+        "unreachable-route-named",
+        "hub-front-door-reachable",
+        "prose-links-refuse",
+        "live-user-navigation-flows-unverified",
+        "adoption-real-proofindex-surface-report",
+        "census"
+      ],
+      "severities": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "amber",
+        "green",
+        "green"
+      ]
+    }
+  }
+}

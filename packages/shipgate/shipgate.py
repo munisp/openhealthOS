@@ -416,3 +416,55 @@ def ops_evidence_report():
             "drill": drill,
             "mismatch": mismatch,
             "adopted_from_birth": opsgate.ADOPTED_FROM_BIRTH}
+
+
+def a11y_report():
+    """Accessibility report — computed THROUGH a11ygate
+    (ADR-0153). PWA-hub coverage is computed, the brand
+    accent pair passes the computed contrast gate, and a
+    failing grey pair is NAMED with its ratio and floor."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "a11ygate"))
+    import a11ygate
+    evidence = {c: "audits/pwa-hub/%s.md" % c
+                for c in a11ygate.CRITERIA}
+    coverage = a11ygate.audit_surface("pwa-hub", evidence)
+    passing = a11ygate.contrast_gate("#1b5e20", "#ffffff")
+    named_failure = None
+    try:
+        a11ygate.contrast_gate("#777777", "#ffffff")
+    except a11ygate.A11yError as exc:
+        named_failure = str(exc)
+    return {"engine": "a11ygate:" + a11ygate.VERSION,
+            "draft": True, "commits": 0,
+            "coverage": coverage,
+            "passing_pair": passing,
+            "named_failure": named_failure,
+            "adopted_from_birth": a11ygate.ADOPTED_FROM_BIRTH}
+
+
+def design_report():
+    """Design-token report — computed THROUGH designgate
+    (ADR-0154). The canonical theme verifies byte-identical;
+    a drifted accent is NAMED by token; token contrast is
+    gated THROUGH a11ygate — the seam adopted by its own
+    estate."""
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), "..", "designgate"))
+    import designgate
+    declared = {k: v["value"]
+                for k, v in designgate.TOKENS.items()}
+    verified = designgate.verify_theme(declared)
+    drift_refusal = None
+    try:
+        designgate.verify_theme(
+            dict(declared, **{"color-accent": "#0000ff"}))
+    except designgate.DesignError as exc:
+        drift_refusal = str(exc)
+    contrast = designgate.token_contrast_report()
+    return {"engine": "designgate:" + designgate.VERSION,
+            "draft": True, "commits": 0,
+            "verified": verified,
+            "drift_refusal": drift_refusal,
+            "contrast": contrast,
+            "adopted_from_birth": designgate.ADOPTED_FROM_BIRTH}
